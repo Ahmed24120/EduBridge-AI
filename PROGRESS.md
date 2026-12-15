@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
 | 2026-12-15 00:39 | ahmed | 5 | Machine d'états pure `transition(state, event)` + `LessonFlowService` (signals) ; échec au re-check → nouvelle stratégie non essayée, sinon « still hard » ; 19 tests | 5286bd4 |
 | 2026-12-15 00:37 | ahmed | 4 | 2 cours de démo (cycle de l'eau 4 sections, fractions 3 sections) : 4 adaptations par section, FR + AR, 1 check + 2 re-checks ; importés dans le bundle et validés | c544d37 |
 | 2026-12-15 00:34 | ahmed | 3 | Modèles partagés (Zod) : Lesson/Section/Question/Option→BarrierType, 4 adaptations, BarrierMap ; `parseLesson` / `parseBarrierMap` sans exception ; 19 tests du schéma | 5bf05b8 |
@@ -30,8 +31,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 3 | Modèles partagés `src/app/shared/models.ts` (Lesson, Section, Question, Option→BarrierType, BarrierType, Adaptation, BarrierMapEntry) + validation des données (schéma) | test unitaire du schéma passe | | ✅ 5bf05b8 |
 | 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ✅ c544d37 |
 | 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ✅ 5286bd4 |
-| 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | 🔄 ahmed · 2026-12-15 00:39 |
-| 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ⬜ |
+| 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ✅ 7ad8160 |
+| 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | 🔄 ahmed · 2026-12-15 00:46 |
 | 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ⬜ |
 | 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ⬜ |
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ⬜ |
@@ -69,6 +70,10 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Machine de la boucle : fonction pure `transition` dans `src/app/flow/lesson-flow.ts` (testable cas par cas), service fin `LessonFlowService`. La logique « autre stratégie après un nouvel échec » y est déjà (étape 11 = l'écran « Barrier cleared » + tests UI).
 - Classifieur injecté par le token `BARRIER_CLASSIFIER` : l'étape 9 n'a qu'à fournir `classifyBarrier`, sans toucher la machine. La machine garantit qu'une stratégie n'est jamais répétée et qu'elle existe dans la section.
 - Un « still hard » peut avoir 0 obstacle essayé (texte collé sans adaptation) : le schéma BarrierMap l'accepte.
+- Zod importé avec `import * as z from 'zod'` (pas `import { z }`) : sinon toutes les traductions de Zod entrent dans le bundle (+264 kB).
+- `LessonAnalyzer` (`src/app/core/lesson-analyzer.ts`) = point de branchement du texte collé. Il échoue tant que l'étape 16 n'est pas faite → carte « We couldn't prepare this lesson right now » + « Use a demo lesson » (DESIGN.md §4).
+- Styles de composant dépendant du thème : utiliser `:host-context([data-theme='dark'])`, jamais `[data-theme='dark'] .x` (l'encapsulation Angular l'empêche de marcher).
+- Après chaque navigation, le focus va sur le `h1` de la page (ou la cible du `#fragment`) pour que les lecteurs d'écran annoncent le changement.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
