@@ -21,8 +21,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
-| 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ⬜ |
-| 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | ⬜ |
+| 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ✅ a859293 |
+| 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | 🔄 ahmed · 2026-12-15 00:25 |
 | 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | ⬜ |
 | 3 | Modèles partagés `src/app/shared/models.ts` (Lesson, Section, Question, Option→BarrierType, BarrierType, Adaptation, BarrierMapEntry) + validation des données (schéma) | test unitaire du schéma passe | | ⬜ |
 | 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ⬜ |
