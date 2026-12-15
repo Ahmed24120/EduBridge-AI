@@ -1,0 +1,382 @@
+{
+  "id": "water-cycle",
+  "title": "The water cycle",
+  "language": "en",
+  "source": "demo",
+  "sections": [
+    {
+      "id": "evaporation",
+      "title": "Evaporation",
+      "paragraphs": [
+        "Water on Earth is always moving. The Sun heats the water in oceans, lakes and rivers. When the water gets warm enough, some of it turns into an invisible gas called water vapour.",
+        "This change from a liquid to a gas is called evaporation. Warm water vapour is lighter than the air around it, so it rises into the atmosphere."
+      ],
+      "keyTerms": ["invisible", "water vapour", "evaporation", "atmosphere"],
+      "check": {
+        "id": "evaporation-check",
+        "prompt": "What makes water evaporate?",
+        "options": [
+          { "id": "a", "text": "Heat from the Sun warms the water." },
+          { "id": "b", "text": "The water becomes a gas that you can easily see.", "barrier": "VOCABULARY" },
+          { "id": "c", "text": "The water must first freeze into ice.", "barrier": "MISSING_PREREQUISITE" },
+          { "id": "d", "text": "The vapour rises first, and then the Sun heats it.", "barrier": "DENSITY" }
+        ],
+        "correctOptionId": "a"
+      },
+      "recheck": [
+        {
+          "id": "evaporation-recheck-1",
+          "prompt": "What is water vapour?",
+          "options": [
+            { "id": "a", "text": "Water in the form of a gas." },
+            { "id": "b", "text": "A kind of cloud that you can touch.", "barrier": "VOCABULARY" },
+            { "id": "c", "text": "Water that is heavier than air.", "barrier": "LANGUAGE" },
+            { "id": "d", "text": "Rain that falls into rivers.", "barrier": "DENSITY" }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "evaporation-recheck-2",
+          "prompt": "Why does water vapour rise into the sky?",
+          "options": [
+            { "id": "a", "text": "Because it is lighter than the air around it." },
+            { "id": "b", "text": "Because it is heavier than the air around it.", "barrier": "LANGUAGE" },
+            { "id": "c", "text": "Because gases always fall down.", "barrier": "MISSING_PREREQUISITE" },
+            { "id": "d", "text": "Because the atmosphere is a kind of ocean.", "barrier": "VOCABULARY" }
+          ],
+          "correctOptionId": "a"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "The Sun warms the water in seas, lakes and rivers. Some of the warm water changes into water vapour. Water vapour is water as a gas. It is invisible: you cannot see it.",
+            "We call this change evaporation. The warm vapour is light, so it goes up into the atmosphere, the layer of air around the Earth."
+          ],
+          "glossary": [
+            { "term": "invisible", "definition": "something you cannot see" },
+            { "term": "water vapour", "definition": "water in the form of a gas" },
+            { "term": "evaporation", "definition": "when a liquid changes into a gas because it gets warm" },
+            { "term": "atmosphere", "definition": "the layer of air all around the Earth" }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "L'eau sur Terre est toujours en mouvement. Le Soleil chauffe l'eau des océans, des lacs et des rivières. Quand l'eau devient assez chaude, une partie se transforme en un gaz invisible appelé vapeur d'eau.",
+                "Ce passage de l'état liquide à l'état gazeux s'appelle l'évaporation. La vapeur d'eau chaude est plus légère que l'air qui l'entoure, donc elle monte dans l'atmosphère."
+              ]
+            },
+            {
+              "lang": "ar",
+              "paragraphs": [
+                "الماء على الأرض في حركة دائمة. تُسخّن الشمس مياه المحيطات والبحيرات والأنهار. وعندما يصبح الماء دافئًا بما يكفي، يتحول جزء منه إلى غاز غير مرئي يُسمّى بخار الماء.",
+                "يُسمّى هذا التحول من الحالة السائلة إلى الحالة الغازية التبخّر. وبخار الماء الدافئ أخفّ من الهواء المحيط به، لذلك يصعد إلى الغلاف الجوي."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "The three states of water",
+          "explanation": "Water can be a solid (ice), a liquid (the water you drink) or a gas (water vapour). Heat makes it change from one state to the next: ice melts into water, and warm water turns into vapour.",
+          "example": "When you boil water in a pot, the water level goes down. The missing water did not disappear: it became vapour and went into the air."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "The Sun heats the water in oceans, lakes and rivers.",
+            "Some of the warm water turns into a gas called water vapour. You cannot see it.",
+            "This change from liquid to gas is called evaporation.",
+            "Water vapour is lighter than air, so it rises into the sky."
+          ]
+        }
+      }
+    },
+    {
+      "id": "condensation",
+      "title": "Condensation",
+      "paragraphs": [
+        "As water vapour rises, the air around it gets colder. Cold air cannot hold as much vapour as warm air, so the vapour cools down and turns back into tiny drops of liquid water.",
+        "This change from a gas to a liquid is called condensation. Billions of these tiny droplets gather around specks of dust and form clouds."
+      ],
+      "keyTerms": ["condensation", "droplets", "specks"],
+      "check": {
+        "id": "condensation-check",
+        "prompt": "How do clouds form?",
+        "options": [
+          { "id": "a", "text": "Water vapour cools down and becomes tiny drops of water." },
+          { "id": "b", "text": "Warm air pushes dust up until it becomes a cloud.", "barrier": "DENSITY" },
+          { "id": "c", "text": "Water vapour gets hotter as it goes up.", "barrier": "LANGUAGE" },
+          { "id": "d", "text": "Big pieces of rock collect water in the sky.", "barrier": "VOCABULARY" }
+        ],
+        "correctOptionId": "a"
+      },
+      "recheck": [
+        {
+          "id": "condensation-recheck-1",
+          "prompt": "What is condensation?",
+          "options": [
+            { "id": "a", "text": "A gas changing into a liquid." },
+            { "id": "b", "text": "A liquid changing into a gas.", "barrier": "MISSING_PREREQUISITE" },
+            { "id": "c", "text": "Dust flying in the wind.", "barrier": "VOCABULARY" },
+            { "id": "d", "text": "Clouds turning into vapour.", "barrier": "DENSITY" }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "condensation-recheck-2",
+          "prompt": "What happens to water vapour when the air gets colder?",
+          "options": [
+            { "id": "a", "text": "It turns back into tiny drops of liquid water." },
+            { "id": "b", "text": "It can hold more vapour, so nothing changes.", "barrier": "LANGUAGE" },
+            { "id": "c", "text": "It turns straight into rain on the ground.", "barrier": "DENSITY" },
+            { "id": "d", "text": "It becomes dust.", "barrier": "VOCABULARY" }
+          ],
+          "correctOptionId": "a"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "High in the sky, the air is cold. The water vapour gets cold too, and it changes back into very small drops of water called droplets.",
+            "This change from gas back to liquid is called condensation. The droplets stick to tiny specks of dust. Many, many droplets together make a cloud."
+          ],
+          "glossary": [
+            { "term": "condensation", "definition": "when a gas changes into a liquid because it gets cold" },
+            { "term": "droplets", "definition": "very small drops of liquid" },
+            { "term": "specks", "definition": "very small pieces, like tiny bits of dust" }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "Quand la vapeur d'eau monte, l'air autour d'elle devient plus froid. L'air froid ne peut pas contenir autant de vapeur que l'air chaud, donc la vapeur se refroidit et redevient de minuscules gouttes d'eau liquide.",
+                "Ce passage de l'état gazeux à l'état liquide s'appelle la condensation. Des milliards de ces gouttelettes se rassemblent autour de grains de poussière et forment les nuages."
+              ]
+            },
+            {
+              "lang": "ar",
+              "paragraphs": [
+                "عندما يصعد بخار الماء، يصبح الهواء من حوله أبرد. لا يستطيع الهواء البارد أن يحمل من البخار ما يحمله الهواء الدافئ، فيبرد البخار ويعود قطرات صغيرة جدًا من الماء السائل.",
+                "يُسمّى هذا التحول من الحالة الغازية إلى الحالة السائلة التكاثف. وتتجمع مليارات من هذه القطيرات حول ذرات الغبار فتتكوّن السحب."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "Cooling changes a gas into a liquid",
+          "explanation": "Heat turns liquid water into vapour. The opposite also works: when vapour loses heat and gets cold, it turns back into liquid water.",
+          "example": "Take a cold bottle out of the fridge. After a minute, small drops appear on the outside. They come from the vapour in the air, which touched the cold bottle and became liquid."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "Water vapour rises into the sky.",
+            "Higher up, the air is colder.",
+            "The vapour cools down and becomes tiny drops of water.",
+            "This change from gas to liquid is called condensation.",
+            "The tiny drops gather around dust and make clouds."
+          ]
+        }
+      }
+    },
+    {
+      "id": "precipitation",
+      "title": "Precipitation",
+      "paragraphs": [
+        "Inside a cloud, the droplets bump into each other and join together. Little by little they grow bigger and heavier.",
+        "When the drops become too heavy for the air to hold them up, they fall to the ground. Water that falls from clouds is called precipitation: it can be rain, snow, sleet or hail, depending on the temperature."
+      ],
+      "keyTerms": ["precipitation", "sleet", "hail", "temperature"],
+      "check": {
+        "id": "precipitation-check",
+        "prompt": "Why does rain fall from a cloud?",
+        "options": [
+          { "id": "a", "text": "The drops join together until they are too heavy to stay up." },
+          { "id": "b", "text": "The cloud gets warm and turns into vapour.", "barrier": "MISSING_PREREQUISITE" },
+          { "id": "c", "text": "Precipitation is the wind that pushes clouds.", "barrier": "VOCABULARY" },
+          { "id": "d", "text": "The drops get smaller and lighter.", "barrier": "LANGUAGE" }
+        ],
+        "correctOptionId": "a"
+      },
+      "recheck": [
+        {
+          "id": "precipitation-recheck-1",
+          "prompt": "Which of these is a kind of precipitation?",
+          "options": [
+            { "id": "a", "text": "Snow" },
+            { "id": "b", "text": "Water vapour", "barrier": "DENSITY" },
+            { "id": "c", "text": "Dust", "barrier": "VOCABULARY" },
+            { "id": "d", "text": "A river", "barrier": "MISSING_PREREQUISITE" }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "precipitation-recheck-2",
+          "prompt": "What decides if precipitation falls as rain or as snow?",
+          "options": [
+            { "id": "a", "text": "The temperature." },
+            { "id": "b", "text": "The size of the cloud only.", "barrier": "DENSITY" },
+            { "id": "c", "text": "How much dust there is.", "barrier": "LANGUAGE" },
+            { "id": "d", "text": "The colour of the sky.", "barrier": "VOCABULARY" }
+          ],
+          "correctOptionId": "a"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "In a cloud, the tiny drops hit each other and stick together. They become bigger and heavier.",
+            "When they are too heavy, they fall. Any water that falls from a cloud is called precipitation. It can be rain, snow, sleet or hail. Which one it is depends on the temperature, how hot or cold the air is."
+          ],
+          "glossary": [
+            { "term": "precipitation", "definition": "any water that falls from clouds to the ground" },
+            { "term": "sleet", "definition": "a mix of rain and snow, or rain that freezes while it falls" },
+            { "term": "hail", "definition": "small balls of ice that fall from clouds" },
+            { "term": "temperature", "definition": "how hot or cold something is" }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "À l'intérieur d'un nuage, les gouttelettes se heurtent et s'unissent. Petit à petit, elles deviennent plus grosses et plus lourdes.",
+                "Quand les gouttes deviennent trop lourdes pour que l'air les retienne, elles tombent au sol. L'eau qui tombe des nuages s'appelle les précipitations : ce peut être de la pluie, de la neige, de la neige fondue ou de la grêle, selon la température."
+              ]
+            },
+            {
+              "lang": "ar",
+              "paragraphs": [
+                "داخل السحابة، تصطدم القطيرات ببعضها وتتّحد. وشيئًا فشيئًا تصبح أكبر وأثقل.",
+                "وعندما تصبح القطرات أثقل من أن يحملها الهواء، تسقط على الأرض. ويُسمّى الماء الذي يسقط من السحب الهطول: وقد يكون مطرًا أو ثلجًا أو مطرًا متجمدًا أو بَرَدًا، بحسب درجة الحرارة."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "Heavy things fall, light things can float",
+          "explanation": "Air can hold up things that are very light, like tiny droplets. When something becomes heavier than what the air can hold, gravity pulls it down to the ground.",
+          "example": "A tiny feather can float in the air for a long time, but a stone falls at once. Cloud droplets are like feathers; raindrops are like small stones."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "In a cloud, tiny droplets bump into each other.",
+            "They join together and grow bigger and heavier.",
+            "When they are too heavy, the air cannot hold them up.",
+            "They fall to the ground. This is called precipitation.",
+            "If the air is warm it falls as rain; if it is very cold it can fall as snow, sleet or hail."
+          ]
+        }
+      }
+    },
+    {
+      "id": "collection",
+      "title": "Collection",
+      "paragraphs": [
+        "When precipitation reaches the ground, the water collects in different places. Some of it flows over the land into rivers, lakes and oceans; this is called runoff.",
+        "Some of it soaks into the soil and becomes groundwater, which can stay underground for a long time. Later, the Sun heats this water again, and the whole cycle starts over."
+      ],
+      "keyTerms": ["runoff", "soaks", "groundwater", "cycle"],
+      "check": {
+        "id": "collection-check",
+        "prompt": "What is groundwater?",
+        "options": [
+          { "id": "a", "text": "Rain water that soaked into the soil and stays underground." },
+          { "id": "b", "text": "Water that flows over the land into rivers.", "barrier": "DENSITY" },
+          { "id": "c", "text": "Water that is made by the ground itself.", "barrier": "VOCABULARY" },
+          { "id": "d", "text": "Water that stops the cycle forever.", "barrier": "LANGUAGE" }
+        ],
+        "correctOptionId": "a"
+      },
+      "recheck": [
+        {
+          "id": "collection-recheck-1",
+          "prompt": "Why is it called the water cycle?",
+          "options": [
+            { "id": "a", "text": "Because the same water goes round again and again." },
+            { "id": "b", "text": "Because water only moves once, from the sky to the sea.", "barrier": "MISSING_PREREQUISITE" },
+            { "id": "c", "text": "Because a cycle is a kind of river.", "barrier": "VOCABULARY" },
+            { "id": "d", "text": "Because groundwater never comes back up.", "barrier": "LANGUAGE" }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "collection-recheck-2",
+          "prompt": "What is runoff?",
+          "options": [
+            { "id": "a", "text": "Water that flows over the land into rivers, lakes and oceans." },
+            { "id": "b", "text": "Water that goes deep into the soil.", "barrier": "DENSITY" },
+            { "id": "c", "text": "People running away from the rain.", "barrier": "VOCABULARY" },
+            { "id": "d", "text": "Vapour rising into the sky.", "barrier": "MISSING_PREREQUISITE" }
+          ],
+          "correctOptionId": "a"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "Rain and snow land on the ground. Some water moves over the land and goes into rivers, lakes and seas. This moving water is called runoff.",
+            "Some water soaks into the soil: it goes slowly down into the earth, like water into a sponge. This water under the ground is called groundwater. Later, the Sun heats the water again, and the cycle, the same steps again and again, starts over."
+          ],
+          "glossary": [
+            { "term": "runoff", "definition": "water that flows over the land into rivers, lakes and seas" },
+            { "term": "soaks", "definition": "goes slowly into something, like water into a sponge" },
+            { "term": "groundwater", "definition": "water that is under the ground" },
+            { "term": "cycle", "definition": "steps that happen again and again in the same order" }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "Quand les précipitations atteignent le sol, l'eau s'accumule à différents endroits. Une partie s'écoule sur le sol jusqu'aux rivières, aux lacs et aux océans : c'est le ruissellement.",
+                "Une autre partie s'infiltre dans le sol et devient de l'eau souterraine, qui peut rester sous terre longtemps. Plus tard, le Soleil chauffe à nouveau cette eau, et tout le cycle recommence."
+              ]
+            },
+            {
+              "lang": "ar",
+              "paragraphs": [
+                "عندما يصل الهطول إلى الأرض، يتجمّع الماء في أماكن مختلفة. فيجري جزء منه على سطح الأرض نحو الأنهار والبحيرات والمحيطات، ويُسمّى ذلك الجريان السطحي.",
+                "ويتسرّب جزء آخر إلى التربة فيصبح مياهًا جوفية قد تبقى تحت الأرض مدة طويلة. وبعد ذلك تُسخّن الشمس هذا الماء من جديد، فتبدأ الدورة كلها مرة أخرى."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "What a cycle is",
+          "explanation": "A cycle is a list of steps that come back to the start and repeat. Nothing is lost: the same water keeps moving through the same steps.",
+          "example": "Day and night are a cycle: morning, afternoon, evening, night, and then morning again. The water cycle is the same idea: evaporation, condensation, precipitation, collection, and then evaporation again."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "Rain or snow reaches the ground.",
+            "Some water flows over the land into rivers, lakes and oceans. This is runoff.",
+            "Some water soaks into the soil. This is groundwater.",
+            "Later, the Sun heats the water again.",
+            "The cycle starts over with evaporation."
+          ]
+        }
+      }
+    }
+  ]
+}
