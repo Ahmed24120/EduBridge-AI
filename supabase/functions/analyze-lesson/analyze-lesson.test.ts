@@ -33,6 +33,7 @@ function draft(overrides: Partial<LessonDraft> = {}): LessonDraft {
         startParagraph: 0,
         keyTerms: ['photosynthesis', 'chlorophyll', 'not in the text'],
         check: question('What does chlorophyll do?'),
+        more: [question('What is chlorophyll?'), question('Where does the energy come from?'), question('What colour is chlorophyll?')],
         recheck: [question('Why are leaves green?'), question('Where does the energy come from?')],
       },
       {
@@ -40,6 +41,7 @@ function draft(overrides: Partial<LessonDraft> = {}): LessonDraft {
         startParagraph: 2,
         keyTerms: ['glucose', 'by-product'],
         check: question('What is glucose?'),
+        more: [question('What does the plant make?'), question('What is released?'), question('Who breathes oxygen?')],
         recheck: [question('What does the plant release?'), question('Why do animals need plants?'), question('Extra')],
       },
     ],
@@ -213,7 +215,7 @@ describe('language of a pasted lesson (bug: English text with the Arabic button)
     const d: LessonDraft = {
       sourceLanguage: 'fr',
       title: 'غذاء النبات',
-      sections: [{ title: 'الغذاء', startParagraph: 0, keyTerms: [], check: q(), recheck: [q()] }],
+      sections: [{ title: 'الغذاء', startParagraph: 0, keyTerms: [], check: q(), more: [q(), q(), q()], recheck: [q()] }],
     };
     const result = draftToLesson(d, splitLesson(text), 'fr', 'pasted-ar');
     if (!result.ok) throw new Error(result.error);
@@ -454,5 +456,48 @@ describe('v2.1: hints and "why" for wrong options (optional)', () => {
     const { ANALYZE_SYSTEM_PROMPT } = await import('./prompt.ts');
     expect(ANALYZE_SYSTEM_PROMPT).toContain('WITHOUT giving the answer');
     expect(ANALYZE_SYSTEM_PROMPT).toContain('"why"');
+  });
+});
+
+describe('v2.2: a quiz of 4 to 7 questions per section', () => {
+  const q = (prompt: string): DraftQuestion => ({
+    prompt,
+    hint: 'Read the section again.',
+    options: [
+      { text: 'The right answer', barrier: null },
+      { text: 'A word mix-up', barrier: 'VOCABULARY', why: 'Not what the word means here.' },
+      { text: 'A missing idea', barrier: 'MISSING_PREREQUISITE', why: 'The section explains it differently.' },
+    ],
+  });
+
+  it('quiz = check + the extra questions, ids unique, first is the check', () => {
+    const d = draft();
+    d.sections[0].more = [q('What does the leaf need?'), q('Where does the water come from?'), q('What is released?')];
+    const result = draftToLesson(d, splitLesson(LESSON_TEXT), 'en', 'pasted-x');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const s = result.value.sections[0];
+    expect(s.quiz?.length).toBe(4);
+    expect(s.quiz?.[0]).toEqual(s.check);
+    expect(new Set(s.quiz!.map((x) => x.id)).size).toBe(4);
+    expect(s.quiz!.every((x) => x.correctOptionId)).toBe(true);
+    // A section without extra questions (older answers in the cache) has no quiz: the one-question loop.
+    const old = draft();
+    old.sections[1].more = [];
+    const oldResult = draftToLesson(old, splitLesson(LESSON_TEXT), 'en', 'pasted-y');
+    expect(oldResult.ok && oldResult.value.sections[1].quiz).toBeUndefined();
+  });
+
+  it('at most 7 questions, whatever the model writes', () => {
+    const d = draft();
+    d.sections[0].more = Array.from({ length: 10 }, (_, i) => q(`Question ${i}?`));
+    const result = draftToLesson(d, splitLesson(LESSON_TEXT), 'en', 'pasted-x');
+    expect(result.ok && result.value.sections[0].quiz?.length).toBe(7);
+  });
+
+  it('the prompt asks for one question per important idea, 4 to 7 in total', async () => {
+    const { ANALYZE_SYSTEM_PROMPT } = await import('./prompt.ts');
+    expect(ANALYZE_SYSTEM_PROMPT).toContain('4 to 7 questions in total');
+    expect(ANALYZE_SYSTEM_PROMPT).toContain('Never two questions on the same idea');
   });
 });

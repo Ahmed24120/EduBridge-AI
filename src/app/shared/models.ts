@@ -144,6 +144,11 @@ export const sectionSchema = z
     check: questionSchema,
     /** New questions on the same section after an adaptation (RE-CHECK), used in order. */
     recheck: z.array(questionSchema).min(1),
+    /**
+     * Optional (v2.2): the bite's quiz, 4 to 7 questions, one per important idea. Its first question is
+     * `check`. Without it, the quiz is just [check] and the loop works exactly as before.
+     */
+    quiz: z.array(questionSchema).min(1).max(7).optional(),
     adaptations: sectionAdaptationsSchema,
   })
   .superRefine((s, ctx) => {
@@ -156,6 +161,16 @@ export const sectionSchema = z
     const questionIds = [s.check.id, ...s.recheck.map((q) => q.id)];
     if (new Set(questionIds).size !== questionIds.length) {
       ctx.addIssue({ code: 'custom', message: 'Question ids must be unique in a section.', path: ['recheck'] });
+    }
+    if (s.quiz) {
+      if (s.quiz[0].id !== s.check.id) {
+        ctx.addIssue({ code: 'custom', message: 'The first quiz question is the check question.', path: ['quiz', 0] });
+      }
+      const quizIds = s.quiz.map((q) => q.id);
+      const recheckIds = new Set(s.recheck.map((q) => q.id));
+      if (new Set(quizIds).size !== quizIds.length || quizIds.some((qid) => recheckIds.has(qid))) {
+        ctx.addIssue({ code: 'custom', message: 'Quiz question ids must be unique and differ from re-checks.', path: ['quiz'] });
+      }
     }
     // Side by side: each translation has one paragraph per original paragraph.
     s.adaptations.LANGUAGE?.translations.forEach((t, i) => {

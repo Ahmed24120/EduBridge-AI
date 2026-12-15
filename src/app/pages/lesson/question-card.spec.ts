@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { singleQuestionLesson } from '../../flow/testing';
 import { LessonPage } from './lesson-page';
 
 describe('Question screen', () => {
@@ -15,7 +16,8 @@ describe('Question screen', () => {
       providers: [provideRouter([]), { provide: LiveAnnouncer, useValue: { announce } }],
     }).compileComponents();
     flow = TestBed.inject(LessonFlowService);
-    flow.startDemo(demo);
+    // The one-question loop (lessons without a quiz); the v2.2 quiz has its own tests below.
+    flow.start(singleQuestionLesson(demo));
     flow.startCheck();
     const fixture = TestBed.createComponent(LessonPage);
     await fixture.whenStable();
@@ -159,6 +161,77 @@ describe('Question screen', () => {
       el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
       await fixture.whenStable();
       expect(el.querySelector('.hint')).toBeNull();
+    });
+  });
+
+  describe('v2.2 quiz (demo lessons)', () => {
+    async function renderQuiz() {
+      announce = vi.fn().mockResolvedValue(undefined);
+      await TestBed.configureTestingModule({
+        imports: [LessonPage],
+        providers: [provideRouter([]), { provide: LiveAnnouncer, useValue: { announce } }],
+      }).compileComponents();
+      flow = TestBed.inject(LessonFlowService);
+      flow.startDemo('water-cycle');
+      flow.startCheck();
+      const fixture = TestBed.createComponent(LessonPage);
+      await fixture.whenStable();
+      return { fixture, el: fixture.nativeElement as HTMLElement };
+    }
+    const settle = async (fixture: { whenStable(): Promise<unknown> }) => {
+      await new Promise((r) => setTimeout(r));
+      await fixture.whenStable();
+    };
+    const button = (el: HTMLElement, text: string) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim().startsWith(text)) ?? null;
+
+    it('"Question 1 of 4" with an accessible progress bar', async () => {
+      const { el } = await renderQuiz();
+      const total = flow.quiz()!.questions.length;
+      expect(el.querySelector('#quiz-label')?.textContent).toContain(`Question 1 of ${total}`);
+      const bar = el.querySelector('.quiz-progress [role="progressbar"]')!;
+      expect(bar.getAttribute('aria-valuetext')).toBe(`Question 1 of ${total}`);
+    });
+
+    it('a wrong answer: "Your answer", "Right answer", the explanation, announced; then "Next question" keeps going', async () => {
+      const { fixture, el } = await renderQuiz();
+      const q = flow.question()!;
+      const wrong = q.options.find((o) => o.barrier && o.why)!;
+      pick(el, wrong.id);
+      el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+      await settle(fixture);
+      expect(flow.phase()).toBe('answered');
+      expect(el.querySelector('.option--chosen-wrong')?.textContent).toContain('Your answer');
+      expect(el.querySelector('.option--correct')?.textContent).toContain('Right answer');
+      expect(el.querySelector('.why-not')?.textContent).toContain(wrong.why!);
+      expect(el.querySelector<HTMLFieldSetElement>('fieldset')!.disabled).toBe(true);
+      expect(announce.mock.calls.some((c) => String(c[0]).startsWith('Not this one.'))).toBe(true);
+      expect(document.activeElement?.textContent).toContain('Next question');
+
+      button(el, 'Next question')!.click();
+      await settle(fixture);
+      expect(flow.phase()).toBe('check');
+      expect(el.querySelector('#quiz-label')?.textContent).toContain('Question 2 of');
+      // A new question starts clean: no chosen answer, hints back.
+      expect(el.querySelector<HTMLInputElement>('input[type="radio"]:checked')).toBeNull();
+      expect(button(el, 'Show a hint')).not.toBeNull();
+    });
+
+    it('all right: "Finish the quiz", then "All 4 right!" and "Next bite"', async () => {
+      const { fixture, el } = await renderQuiz();
+      const total = flow.quiz()!.questions.length;
+      for (let i = 0; i < total; i++) {
+        pick(el, flow.question()!.correctOptionId);
+        el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+        expect(el.querySelector('.success')?.textContent).toContain('Right!');
+        const label = i === total - 1 ? 'Finish the quiz' : 'Next question';
+        button(el, label)!.click();
+        await settle(fixture);
+      }
+      expect(flow.phase()).toBe('passed');
+      expect(el.querySelector('.success')?.textContent).toContain(`All ${total} right! You understood this bite.`);
+      expect(button(el, 'Next bite')).not.toBeNull();
     });
   });
 });

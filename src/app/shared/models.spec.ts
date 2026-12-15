@@ -216,4 +216,15 @@ describe('barrier map schema', () => {
     q.options.find((o) => o.id === q.correctOptionId)!.why = 'This one is right.';
     expect(parseLesson(lesson).ok).toBe(false);
   });
+
+  it('v2.2: a quiz is optional; its first question must be the check, ids unique and different from re-checks', () => {
+    const lesson = validLesson();
+    const s = lesson.sections[0];
+    s.quiz = [s.check, { ...s.check, id: 'q2' }];
+    expect(parseLesson(lesson).ok).toBe(true);
+    s.quiz = [{ ...s.check, id: 'other' }];
+    expect(parseLesson(lesson).ok).toBe(false);
+    s.quiz = [s.check, { ...s.check, id: s.recheck[0].id }];
+    expect(parseLesson(lesson).ok).toBe(false);
+  });
 });

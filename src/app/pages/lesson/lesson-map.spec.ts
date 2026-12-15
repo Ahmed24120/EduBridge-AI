@@ -5,6 +5,7 @@ import { AI_FETCH } from '../../core/ai-api';
 import { BarrierMapStore } from '../../core/barrier-map.store';
 import { LessonParts } from '../../core/lesson-parts';
 import { WordNotebook } from '../../core/word-notebook';
+import { answerQuiz } from '../../flow/testing';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { InsightsPage } from '../insights/insights-page';
@@ -18,16 +19,17 @@ function playFractions(flow: LessonFlowService): void {
 
 /** Same answers as playFractions, on a lesson already started (the fractions content). */
 function playThrough(flow: LessonFlowService): void {
+  // Bite 1: all right.
   flow.startCheck();
-  flow.answer(flow.question()!.correctOptionId);
+  answerQuiz(flow);
   flow.next();
-
+  // Bite 2: one wrong answer, adaptation, then the re-check is right.
   flow.startCheck();
-  flow.answer(flow.question()!.options.find((o) => o.barrier)!.id);
+  answerQuiz(flow, true);
   flow.tryAgain();
   flow.answer(flow.question()!.correctOptionId);
   flow.next();
-
+  // Bite 3: "too much at once", then two failed re-checks.
   flow.notUnderstood('DENSITY');
   for (let i = 0; i < 2; i++) {
     flow.tryAgain();
@@ -143,7 +145,7 @@ describe('End of lesson: "This lesson in 3 lines"', () => {
     flow.startDemo('adding-fractions');
     for (let i = 0; i < 3; i++) {
       flow.startCheck();
-      flow.answer(flow.question()!.correctOptionId);
+      answerQuiz(flow);
       flow.next();
     }
     const fixture = TestBed.createComponent(LessonPage);

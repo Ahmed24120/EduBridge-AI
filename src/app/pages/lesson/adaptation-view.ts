@@ -149,11 +149,7 @@ export class AdaptationView {
   });
 
   /** How we got here: a first wrong answer, a new failure, or the student's own "I didn't get this". */
-  private readonly origin = computed(() => {
-    const state = this.flow.state();
-    if (!state || state.lastOptionId === null) return 'reported';
-    return state.tried.length > 1 ? 'failed-again' : 'wrong';
-  });
+  private readonly origin = computed(() => this.flow.adaptOrigin() ?? 'reported');
   protected readonly title = computed(() =>
     this.origin() === 'failed-again' ? 'Another way to see it' : "Let's try another way",
   );
@@ -163,6 +159,8 @@ export class AdaptationView {
         return 'Thanks for telling us.';
       case 'failed-again':
         return 'Still not quite, and that is fine.';
+      case 'quiz':
+        return "Some answers were not quite right, and that's useful to know.";
       default:
         return "Not quite, and that's useful to know.";
     }

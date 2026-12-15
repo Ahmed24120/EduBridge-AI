@@ -163,7 +163,129 @@
             "So 3/4 of a pizza is 3 slices of a pizza cut into 4 equal slices."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "fraction-check",
+          "prompt": "In the fraction 2/5, what does the 5 tell you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The whole is divided into 5 equal parts."
+            },
+            {
+              "id": "b",
+              "text": "We take 5 of the parts.",
+              "barrier": "VOCABULARY",
+              "why": "The parts we take are counted by the top number, the 2."
+            },
+            {
+              "id": "c",
+              "text": "We must subtract 2 from 5.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "A fraction is not a subtraction: 2/5 means 2 parts out of 5."
+            },
+            {
+              "id": "d",
+              "text": "There are 2 pizzas cut into 5 slices each.",
+              "barrier": "DENSITY",
+              "why": "2/5 is about one whole cut into 5 parts, not two pizzas."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "The bottom number counts the equal parts of the whole."
+        },
+        {
+          "id": "fraction-quiz-2",
+          "prompt": "What does a fraction describe?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A number bigger than one whole.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The text says a fraction describes a part of a whole."
+            },
+            {
+              "id": "b",
+              "text": "A part of a whole."
+            },
+            {
+              "id": "c",
+              "text": "Two numbers added together.",
+              "barrier": "DENSITY",
+              "why": "A fraction is not an addition: it is a part of a whole."
+            },
+            {
+              "id": "d",
+              "text": "Only a pizza.",
+              "barrier": "VOCABULARY",
+              "why": "The pizza is just an example; a fraction can be a part of any whole."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Read the very first sentence."
+        },
+        {
+          "id": "fraction-quiz-3",
+          "prompt": "In 3/4 of a pizza, how many slices do we take?",
+          "options": [
+            {
+              "id": "a",
+              "text": "4",
+              "barrier": "VOCABULARY",
+              "why": "4 is the denominator: the number of equal slices in the whole pizza."
+            },
+            {
+              "id": "b",
+              "text": "7",
+              "barrier": "DENSITY",
+              "why": "We do not add 3 and 4; we take 3 of the 4 slices."
+            },
+            {
+              "id": "c",
+              "text": "1",
+              "barrier": "LANGUAGE",
+              "why": "1 slice is left; we take 3."
+            },
+            {
+              "id": "d",
+              "text": "3"
+            }
+          ],
+          "correctOptionId": "d",
+          "hint": "The top number tells how many parts we take."
+        },
+        {
+          "id": "fraction-quiz-4",
+          "prompt": "What must be true about the parts of the whole?",
+          "options": [
+            {
+              "id": "a",
+              "text": "They are equal."
+            },
+            {
+              "id": "b",
+              "text": "They can have any size.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "In a fraction the whole is divided into EQUAL parts."
+            },
+            {
+              "id": "c",
+              "text": "There are always 4 of them.",
+              "barrier": "DENSITY",
+              "why": "4 is only for 3/4; the denominator can be any number."
+            },
+            {
+              "id": "d",
+              "text": "They are all eaten.",
+              "barrier": "LANGUAGE",
+              "why": "We take only some parts, given by the numerator."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Look at the word before \"parts\"."
+        }
+      ]
     },
     {
       "id": "equivalent-fractions",
@@ -320,7 +442,129 @@
             "So the amount does not change: 1/2 = 2/4 = 3/6."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "equivalent-check",
+          "prompt": "Which fraction is equivalent to 1/3?",
+          "options": [
+            {
+              "id": "a",
+              "text": "2/6"
+            },
+            {
+              "id": "b",
+              "text": "2/3",
+              "barrier": "DENSITY",
+              "why": "2/3 is twice as much as 1/3: only the top was multiplied."
+            },
+            {
+              "id": "c",
+              "text": "1/6",
+              "barrier": "VOCABULARY",
+              "why": "1/6 is half of 1/3: only the bottom was multiplied."
+            },
+            {
+              "id": "d",
+              "text": "3/1",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "3/1 is the fraction upside down: it means 3 wholes."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Multiply the top and the bottom of 1/3 by the same number."
+        },
+        {
+          "id": "equivalent-quiz-2",
+          "prompt": "When are two fractions equivalent?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When they have the same denominator.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Equivalent fractions can have different denominators, like 1/2 and 2/4."
+            },
+            {
+              "id": "b",
+              "text": "When their numbers look the same.",
+              "barrier": "VOCABULARY",
+              "why": "1/2 and 3/6 look different but are equivalent."
+            },
+            {
+              "id": "c",
+              "text": "When they show the same amount."
+            },
+            {
+              "id": "d",
+              "text": "When one is twice as big.",
+              "barrier": "LANGUAGE",
+              "why": "Equivalent means the SAME amount, not twice as much."
+            }
+          ],
+          "correctOptionId": "c",
+          "hint": "Read the first sentence of this part."
+        },
+        {
+          "id": "equivalent-quiz-3",
+          "prompt": "Which list shows equivalent fractions from the text?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1/2 = 1/3 = 1/4",
+              "barrier": "VOCABULARY",
+              "why": "These are different amounts; the text's example is 1/2 = 2/4 = 3/6."
+            },
+            {
+              "id": "b",
+              "text": "1/2 = 2/4 = 3/6"
+            },
+            {
+              "id": "c",
+              "text": "1/2 = 2/2 = 3/2",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Only the top changed here; both numbers must be multiplied."
+            },
+            {
+              "id": "d",
+              "text": "2/4 = 4/2",
+              "barrier": "DENSITY",
+              "why": "4/2 is the fraction upside down: it is 2 wholes."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "The text gives an example with three fractions."
+        },
+        {
+          "id": "equivalent-quiz-4",
+          "prompt": "Why does the amount not change when we cut the pizza into more slices?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because we eat more slices.",
+              "barrier": "LANGUAGE",
+              "why": "We have more slices, but we do not eat more pizza."
+            },
+            {
+              "id": "b",
+              "text": "Because the pizza gets bigger.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The pizza stays the same size."
+            },
+            {
+              "id": "c",
+              "text": "Because the numbers stay the same.",
+              "barrier": "VOCABULARY",
+              "why": "The numbers change (1/2 becomes 3/6); the amount stays the same."
+            },
+            {
+              "id": "d",
+              "text": "Because there are more parts, but each part is smaller."
+            }
+          ],
+          "correctOptionId": "d",
+          "hint": "Think about the size of each slice."
+        }
+      ]
     },
     {
       "id": "adding-different-denominators",
@@ -483,7 +727,129 @@
             "Add the top numbers and keep the 6: 3/6 + 2/6 = 5/6."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "adding-check",
+          "prompt": "What is 1/2 + 1/3?",
+          "options": [
+            {
+              "id": "a",
+              "text": "5/6"
+            },
+            {
+              "id": "b",
+              "text": "2/5",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Adding the tops and the bottoms does not work: halves and thirds are different sizes."
+            },
+            {
+              "id": "c",
+              "text": "2/6",
+              "barrier": "DENSITY",
+              "why": "2/6 only adds the tops; 1/2 is 3/6 and 1/3 is 2/6."
+            },
+            {
+              "id": "d",
+              "text": "1/6",
+              "barrier": "VOCABULARY",
+              "why": "1/6 is smaller than each of the two fractions; a sum must be bigger."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Change both fractions to sixths first."
+        },
+        {
+          "id": "adding-quiz-2",
+          "prompt": "When can you add fractions directly?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When they have the same denominator."
+            },
+            {
+              "id": "b",
+              "text": "When they have the same numerator.",
+              "barrier": "VOCABULARY",
+              "why": "The numerator is the top number; you need the same bottom number."
+            },
+            {
+              "id": "c",
+              "text": "Always, by adding tops and bottoms.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Adding tops and bottoms gives a wrong answer when the denominators differ."
+            },
+            {
+              "id": "d",
+              "text": "Never.",
+              "barrier": "LANGUAGE",
+              "why": "You can, when the denominators are the same: 1/5 + 2/5 = 3/5."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Look at the example 1/5 + 2/5."
+        },
+        {
+          "id": "adding-quiz-3",
+          "prompt": "What is a common denominator?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The bigger of the two denominators.",
+              "barrier": "DENSITY",
+              "why": "For 2 and 3 the bigger one is 3, but 3 is not divided exactly by 2."
+            },
+            {
+              "id": "b",
+              "text": "The two denominators added together.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "2 + 3 = 5, and 5 cannot be divided exactly by 2 or by 3."
+            },
+            {
+              "id": "c",
+              "text": "A number that both denominators divide into exactly."
+            },
+            {
+              "id": "d",
+              "text": "A denominator that everyone uses.",
+              "barrier": "VOCABULARY",
+              "why": "Here \"common\" means shared by both fractions."
+            }
+          ],
+          "correctOptionId": "c",
+          "hint": "Read the end of the first paragraph."
+        },
+        {
+          "id": "adding-quiz-4",
+          "prompt": "What is 1/2 rewritten with the denominator 6?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1/6",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Only the bottom changed; 1/6 is smaller than 1/2."
+            },
+            {
+              "id": "b",
+              "text": "3/6"
+            },
+            {
+              "id": "c",
+              "text": "2/6",
+              "barrier": "DENSITY",
+              "why": "2/6 is 1/3; 1/2 is 3/6."
+            },
+            {
+              "id": "d",
+              "text": "6/2",
+              "barrier": "VOCABULARY",
+              "why": "6/2 is upside down: it means 3 wholes."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Multiply the top and the bottom by the same number."
+        }
+      ]
     }
   ]
 }

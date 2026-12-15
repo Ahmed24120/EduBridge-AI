@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { singleQuestionLesson } from '../../flow/testing';
 import { LessonPage } from './lesson-page';
 
 describe('Re-check, "Barrier cleared" and another strategy (UI)', () => {
@@ -17,7 +18,7 @@ describe('Re-check, "Barrier cleared" and another strategy (UI)', () => {
       providers: [provideRouter([]), { provide: LiveAnnouncer, useValue: { announce } }],
     }).compileComponents();
     flow = TestBed.inject(LessonFlowService);
-    flow.startDemo('water-cycle');
+    flow.start(singleQuestionLesson('water-cycle')); // the one-question loop (see question-card.spec for the quiz)
     fixture = TestBed.createComponent(LessonPage);
     el = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
