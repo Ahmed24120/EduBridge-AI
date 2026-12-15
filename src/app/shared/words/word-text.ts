@@ -103,7 +103,8 @@ export class WordText implements OnDestroy {
     const target = event.target as HTMLElement;
     if (!target.classList.contains('w')) return;
     const count = this.words().length;
-    const index = this.active();
+    // The word that received the key (it has the focus), not a remembered index.
+    const index = Number(target.dataset['i']);
     const forward = this.dir() === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     const backward = this.dir() === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     let next: number;

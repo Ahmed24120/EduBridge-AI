@@ -2,19 +2,20 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { SpeechService } from '../../../core/speech.service';
 import { Icon } from '../../../shared/icon/icon';
+import { WordText } from '../../../shared/words/word-text';
 import { DensityAdaptation, LessonLanguage } from '../../../shared/models';
 import { ReadAloud } from '../read-aloud';
 
 /** DENSITY: small numbered steps, revealed one at a time, each one can be read aloud. */
 @Component({
   selector: 'app-density-view',
-  imports: [Icon, ReadAloud],
+  imports: [Icon, ReadAloud, WordText],
   template: `
     <p class="text-label-lg" id="step-count">Step {{ shown() }} of {{ steps().length }}</p>
     <ol class="steps text-reading" aria-describedby="step-count" [attr.lang]="lang()" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">
       @for (step of visibleSteps(); track $index; let i = $index) {
         <li class="steps__item" [class.is-current]="i === shown() - 1" [class.is-reading]="i === shown() - 1 && speech.isReading('density')">
-          {{ step }}
+          <app-word-text [text]="step" [lang]="lang()" />
         </li>
       }
     </ol>

@@ -1,12 +1,13 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { WordText } from '../../shared/words/word-text';
 import { Icon } from '../../shared/icon/icon';
 
 /** CHECK / RE-CHECK phase: one question as large radio cards, then the success feedback. */
 @Component({
   selector: 'app-question-card',
-  imports: [Icon],
+  imports: [Icon, WordText],
   templateUrl: './question-card.html',
   styleUrl: './question-card.scss',
 })

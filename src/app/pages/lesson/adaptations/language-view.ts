@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { HelpLanguageService } from '../../../core/help-language.service';
 import { SpeechService } from '../../../core/speech.service';
 import { LanguageAdaptation, LessonLanguage } from '../../../shared/models';
+import { WordText } from '../../../shared/words/word-text';
 import { ReadAloud } from '../read-aloud';
 
 const NAMES: Record<LessonLanguage, string> = { en: 'English', fr: 'Français', ar: 'العربية' };
@@ -10,7 +11,7 @@ const dirOf = (lang: LessonLanguage) => (lang === 'ar' ? 'rtl' : 'ltr');
 /** LANGUAGE: original and translation side by side, paragraph by paragraph (stacked on mobile). */
 @Component({
   selector: 'app-language-view',
-  imports: [ReadAloud],
+  imports: [ReadAloud, WordText],
   template: `
     @if (adaptation().translations.length > 1) {
       <div role="group" aria-label="Translation language" class="segmented">
@@ -37,14 +38,16 @@ const dirOf = (lang: LessonLanguage) => (lang === 'ar' ? 'rtl' : 'ltr');
         {{ names[translation().lang] }}
       </h3>
       @for (text of paragraphs(); track $index; let i = $index) {
-        <p class="text-reading pairs__cell" [attr.lang]="original()" [attr.dir]="dirOf(original())">{{ text }}</p>
+        <p class="text-reading pairs__cell" [attr.lang]="original()" [attr.dir]="dirOf(original())">
+          <app-word-text [text]="text" [lang]="original()" />
+        </p>
         <p
           class="text-reading pairs__cell pairs__cell--translation"
           [class.is-reading]="speech.isReading(speechKey(), i)"
           [attr.lang]="translation().lang"
           [attr.dir]="dirOf(translation().lang)"
         >
-          {{ translation().paragraphs[i] }}
+          <app-word-text [text]="translation().paragraphs[i]" [lang]="translation().lang" />
         </p>
       }
     </div>
