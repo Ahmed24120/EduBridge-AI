@@ -1,0 +1,96 @@
+<div class="page practice">
+  <header class="practice__bar">
+    <a routerLink="/review" class="btn btn--text">
+      <app-icon name="close" />
+      Close practice
+    </a>
+    @if (!finished() && queue().length) {
+      <p class="text-label-lg practice__position">Question {{ index() + 1 }} of {{ queue().length }}</p>
+    }
+  </header>
+
+  @if (current(); as m) {
+    <section class="card practice__card" aria-labelledby="practice-title">
+      <p class="text-label-sm text-muted">
+        <span [attr.lang]="langDir(m.sectionTitle).lang" [attr.dir]="langDir(m.sectionTitle).dir">{{ m.sectionTitle }}</span> ·
+        <span [attr.lang]="langDir(m.lessonTitle).lang" [attr.dir]="langDir(m.lessonTitle).dir">{{ m.lessonTitle }}</span>
+      </p>
+      <form id="practice-form" novalidate (submit)="check($event)">
+        <fieldset class="practice__fieldset" [attr.lang]="m.language" [attr.dir]="dirOf(m.language)" [disabled]="checked()" [attr.aria-describedby]="missing() ? 'practice-error' : null">
+          <legend>
+            <h1 #title id="practice-title" class="text-title-lg" tabindex="-1">{{ m.question.prompt }}</h1>
+          </legend>
+          <div class="practice__options">
+            @for (option of options(); track option.id) {
+              <label
+                class="option"
+                [class.option--correct]="checked() && option.id === m.question.correctOptionId"
+                [class.option--chosen-wrong]="checked() && option.id === chosen() && option.id !== m.question.correctOptionId"
+              >
+                <input type="radio" name="practice-answer" [value]="option.id" [checked]="chosen() === option.id" (change)="choose(option.id)" />
+                <span class="text-body-lg">{{ option.text }}</span>
+                @if (checked() && option.id === m.question.correctOptionId) {
+                  <span class="option__status text-label-lg" lang="en" dir="ltr"><app-icon name="check" /> Right answer</span>
+                }
+                @if (checked() && option.id === chosen() && option.id !== m.question.correctOptionId) {
+                  <span class="option__status option__status--wrong text-label-lg" lang="en" dir="ltr"><app-icon name="close" /> Your answer</span>
+                }
+              </label>
+            }
+          </div>
+        </fieldset>
+        @if (missing()) {
+          <p id="practice-error" class="inline-error text-label-lg"><app-icon name="error" /> Choose an answer first.</p>
+        }
+      </form>
+
+      @if (checked()) {
+        @if (right()) {
+          <div class="practice__fixed" role="status">
+            <svg class="practice__art" viewBox="0 0 200 90" aria-hidden="true" focusable="false">
+              <path d="M10 74 H190" fill="none" stroke="#6FD3AD" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" />
+              <circle cx="100" cy="66" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
+              <path class="practice__arch" d="M24 72 C 60 6, 140 6, 176 72" fill="none" stroke="#F2B544" stroke-width="8" stroke-linecap="round" />
+              <circle cx="178" cy="72" r="10" fill="#6FD3AD" stroke="#1B2420" stroke-width="2" />
+              <path d="M173 72 l4 4 l7 -8" fill="none" stroke="#1B2420" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <p class="text-title-lg">Fixed!</p>
+          </div>
+        } @else {
+          <div class="why-not" role="status">
+            <h2 class="text-title-md">Not yet</h2>
+            @if (chosenOption()?.why; as why) {
+              <p class="text-body-lg" [attr.lang]="m.language" [attr.dir]="dirOf(m.language)">{{ why }}</p>
+            }
+            <p class="text-body-md">The right answer is marked. This question will come back tomorrow.</p>
+          </div>
+        }
+      }
+    </section>
+
+    <div class="action-bar">
+      @if (!checked()) {
+        <button type="submit" form="practice-form" class="btn skeuo-amber">Check</button>
+      } @else {
+        <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
+          {{ index() + 1 >= queue().length ? 'See how it went' : 'Next question' }}
+          <app-icon name="arrow-forward" />
+        </button>
+      }
+    </div>
+  } @else if (finished()) {
+    <section class="card card--success practice__card" aria-labelledby="practice-done">
+      <h1 #title id="practice-done" class="text-headline-lg" tabindex="-1">Practice done</h1>
+      <p class="text-body-lg">
+        You fixed {{ fixed() }} of {{ queue().length }} {{ queue().length === 1 ? 'question' : 'questions' }}.
+        @if (queue().length - fixed() > 0) {
+          {{ queue().length - fixed() }} will come back tomorrow.
+        }
+      </p>
+      <p class="text-body-md">A question you fix comes back after 1 day, then 3 days, then 7 days.</p>
+    </section>
+    <div class="action-bar">
+      <a routerLink="/review" class="btn skeuo-amber">Back to Review</a>
+    </div>
+  }
+</div>

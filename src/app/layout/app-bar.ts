@@ -15,7 +15,7 @@ interface NavItem {
 /** The 4 entries of the app (DESIGN.md §5). "Start" belongs to Learn. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Learn', path: '/', icon: 'menu-book', paths: ['/', '/start'] },
-  { label: 'Words', path: '/words', icon: 'bookmark', paths: ['/words'] },
+  { label: 'Review', path: '/review', icon: 'replay', paths: ['/review', '/words'] },
   { label: 'Insights', path: '/insights', icon: 'lightbulb', paths: ['/insights', '/map'] },
   { label: 'Settings', path: '/settings', icon: 'settings', paths: ['/settings'] },
 ];

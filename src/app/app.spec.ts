@@ -38,18 +38,18 @@ describe('App shell', () => {
     expect(el.querySelector('footer')).toBeNull();
   });
 
-  it('nav has exactly 4 entries (Learn, Words, Insights, Settings), each with icon and visible label', async () => {
+  it('nav has exactly 4 entries (Learn, Review, Insights, Settings), each with icon and visible label', async () => {
     const { el } = await render();
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.app-bar__list a'));
-    expect(links.map((l) => l.textContent?.trim())).toEqual(['Learn', 'Words', 'Insights', 'Settings']);
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/words', '/insights', '/settings']);
+    expect(links.map((l) => l.textContent?.trim())).toEqual(['Learn', 'Review', 'Insights', 'Settings']);
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/review', '/insights', '/settings']);
     expect(links.every((l) => l.querySelector('svg[aria-hidden="true"]'))).toBe(true);
   });
 
   it('marks the current entry with aria-current="page"; Start belongs to Learn', async () => {
     const { el, fixture } = await render('/words');
     const current = () => Array.from(el.querySelectorAll('.app-bar__list a[aria-current="page"]')).map((a) => a.textContent?.trim());
-    expect(current()).toEqual(['Words']);
+    expect(current()).toEqual(['Review']); // the words list belongs to Review
 
     await TestBed.inject(Router).navigateByUrl('/start');
     await fixture.whenStable();

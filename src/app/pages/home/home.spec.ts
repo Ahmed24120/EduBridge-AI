@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ResumeStore } from '../../core/resume-store';
+import { MistakeNotebook } from '../../core/mistake-notebook';
 import { WordNotebook } from '../../core/word-notebook';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -146,5 +147,24 @@ describe('Learn screen', () => {
       expect(el.querySelector('.learn__review')).toBeNull();
       expect(Array.from(el.querySelectorAll('.skeuo-amber')).map((b) => b.textContent?.trim())).toEqual(['Start a lesson']);
     });
+  });
+
+  it('questions to fix are due: "Practise my questions" is the primary action', async () => {
+    const lesson = getDemoLesson('water-cycle')!;
+    const section = lesson.sections[0];
+    TestBed.inject(MistakeNotebook).add({
+      lessonId: lesson.id,
+      lessonTitle: lesson.title,
+      sectionTitle: section.title,
+      language: 'en',
+      paragraphs: section.paragraphs,
+      question: section.check,
+      chosenOptionId: section.check.options.find((o) => o.barrier)!.id,
+    });
+    const el = await render();
+    expect(el.querySelector('.learn__review')?.textContent).toContain('1 question is ready to practise');
+    const primary = el.querySelectorAll<HTMLAnchorElement>('.skeuo-amber');
+    expect(primary).toHaveLength(1);
+    expect(primary[0].getAttribute('href')).toBe('/review/questions');
   });
 });
