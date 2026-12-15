@@ -18,6 +18,7 @@ Règle de reprise : une étape 🔄 sans commit depuis plus de 3 heures peut êt
 ## Étapes (dans l'ordre)
 
 Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans backend**. C'est la priorité absolue.
+Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (mots cliquables) → 21-23 (PDF/photo, textes longs) → 24 (audit). Si le temps manque, on coupe dans cet ordre : 23 (textes longs), puis la photo, puis le PDF ; jamais 18, jamais le Demo mode.
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
@@ -38,15 +39,20 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déployée, testée en vrai) |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ✅ 3d5166b (déployée, testée en vrai) |
 | 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | ✅ 49c6730 (testée en vrai, EN + AR) |
-| 17 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM | Déployer la fonction | ⬜ |
-| 18 | Écran d'import (DESIGN.md §5 écran 2) : bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
-| 19 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ⬜ |
-| 20 | Audit accessibilité (axe, clavier, 3 thèmes, arabe RTL, 360px, reduced-motion) + README (problème, pour qui, How it works, AI usage, outils, lancer en local) + gel : bugs seulement, script vidéo ≤ 3 min, checklist Devpost | rapport axe sans erreur grave + README avec ces sections | Tester avec un lecteur d'écran, enregistrer la vidéo, soumettre sur Devpost | ⬜ |
+| 17 | Règles et périmètre écrits par l'IA sur demande de la propriétaire : PROJECT.md (§3, §4 points 10-13, §5, §7, §8, §9), DESIGN.md (§5 écrans 2 et 3), AGENTS.md (§6) | `grep -c "langue d'aide" PROJECT.md` > 0 | | ✅ 6992101 |
+| 18 | Bugs de langue : `lang`/`dir` = langue réelle du texte (écriture + `sourceLanguage` du LLM) ; Markdown nettoyé (un titre `#` = titre de section) ; texte et questions dans la langue du texte ; choix « My language » (langue d'aide, AR par défaut) ; LANGUAGE traduit vers la langue d'aide, traduction refusée si copie ou mauvaise écriture (1 nouvel essai puis message clair) | tests « anglais + aide AR » et « arabe + aide FR » + vrai essai dans l'app | Rien (l'IA déploie les fonctions) | 🔄 ahmed · 2026-12-15 17:45 |
+| 19 | Edge Function `explain` : mot ou phrase + paragraphe de contexte + langue du texte + langue d'aide → traduction + sens dans ce contexte (JSON Zod, réponse courte), cache Postgres, mêmes limites | `npm run test:functions` (faux LLM) + appel réel | | ⬜ |
+| 20 | Mots cliquables (DESIGN.md §5 écran 3) : un arrêt Tab par paragraphe + flèches (RTL), bulle CDK Overlay non modale (traduction, sens, « Explain this sentence », mots cliquables + « Back »), sélection → « Explain this », glossaire des cours de démo ; mot consulté = signal DETECT (traduction → LANGUAGE, sens → VOCABULARY) | build + tests (clavier, bulle, classifieur) + vrai essai | | ⬜ |
+| 21 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM + appel réel | | ⬜ |
+| 22 | Écran d'import (DESIGN.md §5 écran 2) : 60 000 caractères, bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, « Text language » / « My language », clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
+| 23 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ⬜ |
+| 24 | Audit accessibilité (axe, clavier, 3 thèmes, arabe RTL, 360px, reduced-motion) + README (problème, pour qui, How it works, AI usage, outils, lancer en local) + gel : bugs seulement, script vidéo ≤ 3 min, checklist Devpost | rapport axe sans erreur grave + README avec ces sections | Tester avec un lecteur d'écran, enregistrer la vidéo, soumettre sur Devpost | ⬜ |
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 17:45 | ahmed | 17 | PROJECT.md, DESIGN.md et AGENTS.md mis à jour par l'IA sur demande écrite de la propriétaire (PDF/photo, textes longs, langue d'aide, mots cliquables, nouvelle règle §8) ; nouvelle liste d'étapes 17-24 | 6992101 |
 | 2026-12-15 17:20 | ahmed | 16 | Texte collé branché sur les fonctions : analyse (10 s), adaptation générée quand l'élève bloque (écran d'attente), erreurs en message simple + « Try again » / « Use a demo lesson » ; parcours réel vérifié (anglais et arabe RTL, 3 thèmes, 360 px, panne simulée) | 49c6730 |
 | 2026-12-15 16:55 | ahmed | 15 | Edge Function `adapt-section` (4 types, schéma partagé, cache + limites communs dans `_shared/guarded.ts`), déployée et testée en vrai : les 4 types répondent (3,6 à 76 s) | 3d5166b |
 | 2026-12-15 07:13 | ahmed | 14 | Edge Function `analyze-lesson` : paragraphes numérotés côté serveur (texte jamais réécrit), le LLM choisit les débuts de section et écrit les questions, validation Zod partagée + 1 nouvel essai, limite par visiteur / plafond journalier / cache en Postgres ; 25 tests avec faux LLM | d3f01a2 |
@@ -112,7 +118,6 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 - Gemini gratuit saturé : le 2026-12-15, une analyse (cours en arabe) a échoué après ~90 s, puis le même texte a réussi en 11 s. L'élève voit une carte d'erreur claire et peut renvoyer ou prendre un cours de démo.
 - Gemini gratuit est parfois lent : une adaptation LANGUAGE a pris 76 s (modèle saturé, passage au suivant). Le contenu généré peut contenir des erreurs (un exemple faux a été vu puis le prompt corrigé) : c'est une aide, à présenter comme telle.
-- Étapes 17 à 19 (nouveau périmètre : PDF/photo, textes longs) : le 2026-12-15, la version de PROJECT.md (§4 points 10-11) et de DESIGN.md (§5 écran 2) annoncée par l'équipe n'était pas encore enregistrée dans le repo. Ces étapes commencent quand elle l'est.
 - Étape 14 : déployée et testée sur le projet Supabase `gtmxwdoscijeurysabpe` (2026-12-15) : vrai cours en 7 s (HTTP 200), 2e appel identique en 0,8 s (cache), erreurs 400/405/CORS ok. Pas encore testé en vrai : la limite par visiteur (10/h) et le plafond journalier (200). La clé Gemini est dans les secrets Supabase ; l'ancienne clé, apparue dans la conversation, doit être supprimée dans AI Studio (👤).
 - Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). Note affichée sous la zone de texte depuis l'étape 16 (« Free AI service: Google may read what you send… »). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
