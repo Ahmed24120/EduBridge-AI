@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { ReadingSettingsService } from './core/reading-settings.service';
 import { ThemeService } from './core/theme.service';
 import { SiteFooter } from './layout/site-footer';
 import { SiteHeader } from './layout/site-header';
@@ -15,8 +16,9 @@ export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // Apply the saved / system theme as soon as the app starts.
+    // Apply the saved / system theme and the reading settings as soon as the app starts.
     inject(ThemeService);
+    inject(ReadingSettingsService);
 
     // After each page change (not the first load), move focus to the new page so screen readers
     // announce it: the #fragment target if there is one, else the page <h1>.

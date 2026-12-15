@@ -6,3 +6,11 @@
 
 // Hides the CDK LiveAnnouncer region visually (it must stay readable by screen readers).
 @include cdk.a11y-visually-hidden();
+
+// Positioning for CDK dialogs (reading settings).
+@include cdk.overlay();
+
+.settings-backdrop {
+  background: rgb(27 36 32 / 50%);
+}
+

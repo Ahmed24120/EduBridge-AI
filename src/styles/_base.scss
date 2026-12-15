@@ -163,6 +163,18 @@ textarea {
   box-shadow: 0 0 0 6px var(--focus-halo);
 }
 
+// ---------- Links in text ----------
+.text-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 // ---------- Helpers ----------
 .sr-only {
   position: absolute;
