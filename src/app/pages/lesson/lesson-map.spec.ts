@@ -58,7 +58,7 @@ describe('Barrier map', () => {
     expect(items[1].textContent).toContain('Cleared');
     expect(items[2].querySelectorAll('.badge').length).toBe(2);
     expect(items[2].textContent).toContain('Still hard');
-    expect(el.textContent).toContain('You understood 2 of 3 sections. 1 barrier was cleared along the way. 1 section is still hard.');
+    expect(el.textContent).toContain('You understood 2 of 3 bites. 1 barrier was cleared along the way. 1 bite is still hard.');
   });
 
   it('is saved in localStorage after each section, and /map shows it', async () => {

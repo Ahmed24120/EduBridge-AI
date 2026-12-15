@@ -1,10 +1,13 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
 
-// Start, lesson and map screens are loaded on demand (they hold Zod and the demo lessons),
+// Every screen is loaded on demand (they hold Zod and the demo lessons),
 // and preloaded right after the home page (see app.config.ts), so the demo never waits on them.
 export const routes: Routes = [
-  { path: '', component: Home, title: 'EduBridge AI · Find where the lesson stops making sense' },
+  {
+    path: '',
+    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+    title: 'Learn · EduBridge AI',
+  },
   {
     path: 'start',
     loadComponent: () => import('./pages/start/start').then((m) => m.Start),

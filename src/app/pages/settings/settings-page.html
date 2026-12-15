@@ -1,6 +1,10 @@
-<div class="settings">
-  <section class="reading-surface settings__card" aria-labelledby="settings-title">
+<div class="page settings">
+  <header class="page-header">
     <h1 id="settings-title" class="text-headline-lg" tabindex="-1">Settings</h1>
+    <p class="text-body-lg">How the text looks, and your language.</p>
+  </header>
+
+  <section class="card settings__card" aria-labelledby="settings-title">
 
     <div class="settings__field">
       <div class="settings__label-row">
@@ -52,9 +56,9 @@
       <p class="text-body-md text-muted">
         Used for translations and explanations. The lesson and its questions stay in the language of the text.
       </p>
-      <div class="settings__choices">
+      <div class="chip-group">
         @for (choice of languages; track choice.value) {
-          <label class="settings__choice" [attr.lang]="choice.value" [attr.dir]="choice.dir">
+          <label class="chip" [attr.lang]="choice.value" [attr.dir]="choice.dir">
             <input
               type="radio"
               name="help-language"
@@ -69,11 +73,11 @@
     </fieldset>
 
     <div>
-      <button type="button" class="btn skeuo-surface" (click)="reading.reset()">Reset text settings</button>
+      <button type="button" class="btn btn--secondary" (click)="reading.reset()">Reset text settings</button>
     </div>
   </section>
 
-  <section class="reading-surface settings__card" aria-labelledby="about-title">
+  <section class="card settings__card" aria-labelledby="about-title">
     <h2 id="about-title" class="text-title-lg">About</h2>
     <p class="text-body-md">EduBridge AI · Built by students for Ryze Hacks 2026</p>
     <p class="text-body-md text-muted">

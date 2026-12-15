@@ -1,14 +1,11 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BarrierMapStore } from '../../core/barrier-map.store';
 import { AiError } from '../../core/ai-api';
 import { LessonParts } from '../../core/lesson-parts';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
 import { Icon } from '../../shared/icon/icon';
 import { HelpLanguageService } from '../../core/help-language.service';
-import { DEMO_LESSONS } from '../../demo/demo-lessons';
-import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { detectLanguage } from '../../shared/language';
 import { LessonLanguage, MAX_LESSON_CHARS, MAX_SOURCE_CHARS } from '../../shared/models';
 
@@ -27,17 +24,13 @@ interface LanguageChoice {
 export class Start {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly parts = inject(LessonParts);
-  private readonly flow = inject(LessonFlowService);
   private readonly router = inject(Router);
   private readonly extractor = inject(TextExtractor);
 
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('lessonText');
-  private readonly demoList = viewChild.required<ElementRef<HTMLElement>>('demoList');
 
   protected readonly maxChars = MAX_SOURCE_CHARS;
   protected readonly maxCharsLabel = MAX_SOURCE_CHARS.toLocaleString('en');
-  protected readonly demoLessons = DEMO_LESSONS;
-  protected readonly savedMap = inject(BarrierMapStore).load();
   protected readonly languages: LanguageChoice[] = [
     { value: 'en', label: 'English', dir: 'ltr' },
     { value: 'fr', label: 'Français', dir: 'ltr' },
@@ -216,22 +209,8 @@ export class Start {
     this.textarea().nativeElement.focus();
   }
 
-  protected startDemo(id: string): void {
-    if (this.flow.startDemo(id)) {
-      void this.router.navigate(['/lesson']);
-    }
-  }
-
   protected chooseTextLanguage(language: LessonLanguage): void {
     this.chosenTextLanguage.set(language);
-  }
-
-  protected languageName(code: LessonLanguage): string {
-    return this.languages.find((l) => l.value === code)?.label ?? code;
-  }
-
-  protected focusDemos(): void {
-    this.demoList().nativeElement.querySelector('button')?.focus();
   }
 
   private levelOf(length: number): number {

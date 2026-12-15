@@ -88,8 +88,10 @@ describe('Start screen', () => {
     expect(el.querySelector('#lesson-error')).toBeNull();
     expect(announce).toHaveBeenCalled();
 
-    card!.querySelector('button')!.click();
-    expect(document.activeElement?.closest('.demo-list')).not.toBeNull();
+    // The way out is the Learn screen, at its demo lessons.
+    const way = card!.querySelector('a')!;
+    expect(way.textContent?.trim()).toBe('Use a demo lesson');
+    expect(way.getAttribute('href')).toBe('/#demo-lessons');
   });
 
   it('shows the message written by the AI function (e.g. rate limit)', async () => {
@@ -170,17 +172,6 @@ describe('Start screen', () => {
     type(el, 'a'.repeat(MAX_SOURCE_CHARS));
     expect(announce).toHaveBeenCalledTimes(2);
     expect(announce.mock.calls[1][0]).toContain('Character limit reached');
-  });
-
-  it('a demo lesson starts the loop and opens the lesson screen', async () => {
-    const { el } = await render();
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const demoButtons = el.querySelectorAll<HTMLButtonElement>('.demo-card');
-    expect(demoButtons.length).toBe(2);
-
-    demoButtons[0].click();
-    expect(TestBed.inject(LessonFlowService).lesson()?.id).toBe('water-cycle');
-    expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
   describe('import a PDF or a photo', () => {
     const ARABIC = 'دورة الماء\n\nيتبخر الماء من البحار والأنهار بفعل حرارة الشمس، فيصعد إلى الهواء على شكل بخار.';

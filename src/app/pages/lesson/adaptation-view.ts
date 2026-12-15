@@ -16,7 +16,7 @@ import { VocabularyView } from './adaptations/vocabulary-view';
   imports: [BarrierBadge, Icon, RouterLink, VocabularyView, LanguageView, PrerequisiteView, DensityView],
   template: `
     @if (flow.barrier(); as barrier) {
-      <section class="reading-surface adapt" aria-labelledby="adapt-title" [attr.aria-busy]="loading()">
+      <section class="card adapt" aria-labelledby="adapt-title" [attr.aria-busy]="loading()">
         <header class="adapt__header">
           <h2 #heading id="adapt-title" class="text-headline-md" tabindex="-1">{{ title() }}</h2>
           <app-barrier-badge [type]="barrier" />
@@ -39,10 +39,7 @@ import { VocabularyView } from './adaptations/vocabulary-view';
             }
           }
 
-          <div class="adapt__actions">
-            <p class="text-body-md text-muted">When you are ready, answer a new question about this part.</p>
-            <button type="button" class="btn skeuo-amber" (click)="flow.tryAgain()">Try again</button>
-          </div>
+          <p class="adapt__ready text-body-md text-muted">When you are ready, answer a new question about this part.</p>
         } @else if (flow.adaptationStatus() === 'failed') {
           <div class="error-card">
             <h3 class="text-title-lg">
@@ -52,7 +49,7 @@ import { VocabularyView } from './adaptations/vocabulary-view';
             <p class="text-body-md">{{ flow.adaptationError() }}</p>
             <div class="error-card__actions">
               <button type="button" class="btn skeuo-amber" (click)="flow.retryAdaptation()">Try again</button>
-              <a class="btn skeuo-surface" routerLink="/start" fragment="demo-lessons">Use a demo lesson</a>
+              <a class="btn btn--secondary" routerLink="/" fragment="demo-lessons">Use a demo lesson</a>
             </div>
           </div>
         } @else {
@@ -62,18 +59,23 @@ import { VocabularyView } from './adaptations/vocabulary-view';
           </div>
         }
       </section>
+
+      @if (flow.adaptation()) {
+        <div class="action-bar">
+          <button type="button" class="btn skeuo-amber" (click)="flow.tryAgain()">Try again</button>
+        </div>
+      }
     }
   `,
   styles: `
+    :host {
+      display: contents;
+    }
+
     .adapt {
       display: flex;
       flex-direction: column;
       gap: var(--space-5);
-      padding: var(--space-4);
-
-      @media (min-width: 768px) {
-        padding: var(--space-5);
-      }
     }
 
     .adapt__header {
@@ -96,12 +98,9 @@ import { VocabularyView } from './adaptations/vocabulary-view';
       border-radius: var(--radius-md);
     }
 
-    .adapt__actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-3);
-      padding-top: var(--space-4);
+    .adapt__ready {
+      margin: 0;
+      padding-top: var(--space-3);
       border-top: 1px solid var(--outline-variant);
     }
   `,

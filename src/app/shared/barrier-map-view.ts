@@ -13,7 +13,7 @@ import { BarrierMap } from './models';
     <ol class="map-list">
       @for (entry of map().entries; track entry.sectionId) {
         <li class="map-item">
-          <h3 class="text-title-lg" [attr.lang]="langOf(entry.sectionTitle)" [attr.dir]="dirOf(langOf(entry.sectionTitle))">
+          <h3 class="text-title-md" [attr.lang]="langOf(entry.sectionTitle)" [attr.dir]="dirOf(langOf(entry.sectionTitle))">
             {{ entry.sectionTitle }}
           </h3>
           <div class="map-item__row">
@@ -62,10 +62,10 @@ import { BarrierMap } from './models';
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
-      padding: var(--space-3) var(--space-4);
-      border: 2px solid var(--outline);
+      padding: var(--space-3);
+      border: var(--card-border);
       border-radius: var(--radius-md);
-      background: var(--surface-container);
+      background: var(--surface-reading);
     }
 
     .map-item__row {
@@ -92,6 +92,10 @@ import { BarrierMap } from './models';
       gap: var(--space-2);
     }
 
+    .status {
+      margin: 0;
+    }
+
     .status--ok {
       color: var(--success);
     }
@@ -111,9 +115,9 @@ export class BarrierMapView {
     const understood = entries.filter((e) => e.status !== 'still-hard').length;
     const cleared = entries.filter((e) => e.status === 'cleared').length;
     const stillHard = entries.length - understood;
-    const parts = [`You understood ${understood} of ${entries.length} sections.`];
+    const parts = [`You understood ${understood} of ${entries.length} bites.`];
     if (cleared) parts.push(`${cleared} ${cleared === 1 ? 'barrier was' : 'barriers were'} cleared along the way.`);
-    if (stillHard) parts.push(`${stillHard} ${stillHard === 1 ? 'section is' : 'sections are'} still hard.`);
+    if (stillHard) parts.push(`${stillHard} ${stillHard === 1 ? 'bite is' : 'bites are'} still hard.`);
     return parts.join(' ');
   });
 }

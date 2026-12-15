@@ -41,7 +41,7 @@ describe('Re-check, "Barrier cleared" and another strategy (UI)', () => {
 
   const badgeText = () => el.querySelector('.adapt__header .badge')?.textContent?.trim();
 
-  it('re-check passed: "Barrier cleared" card, announced, then next section', async () => {
+  it('re-check passed: "Barrier cleared" card, announced, then next bite', async () => {
     await click('Check my understanding');
     await answerInUi(false);
     expect(flow.phase()).toBe('adapt');
@@ -55,7 +55,7 @@ describe('Re-check, "Barrier cleared" and another strategy (UI)', () => {
     expect(el.querySelector('.result')?.textContent).toContain('helped you past this part');
     expect(announce.mock.calls.some((c) => String(c[0]).startsWith('Barrier cleared'))).toBe(true);
 
-    await click('Next section');
+    await click('Next bite');
     expect(flow.phase()).toBe('read');
     expect(flow.progress()?.current).toBe(2);
   });

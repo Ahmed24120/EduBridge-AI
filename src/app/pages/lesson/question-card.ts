@@ -55,7 +55,7 @@ export class QuestionCard {
     // The next screen depends on where the loop went (cleared / still hard announce themselves).
     switch (this.flow.phase()) {
       case 'passed':
-        this.announcer.announce('Correct! You understood this section.');
+        this.announcer.announce('Correct! You understood this bite.');
         // Wait for the success banner to render, then move focus to its button.
         setTimeout(() => this.nextButton()?.nativeElement.focus());
         break;

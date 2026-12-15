@@ -10,7 +10,7 @@ import { Icon } from '../../shared/icon/icon';
   selector: 'app-section-result',
   imports: [Icon, BarrierBadge],
   template: `
-    <section class="reading-surface result" [class.result--cleared]="cleared()" aria-labelledby="result-title">
+    <section class="card result" [class.card--success]="cleared()" aria-labelledby="result-title">
       @if (cleared()) {
         <span class="result__icon" aria-hidden="true"><app-icon name="check-circle" size="56px" /></span>
         <h2 #heading id="result-title" class="text-headline-md" tabindex="-1">Barrier cleared</h2>
@@ -30,31 +30,32 @@ import { Icon } from '../../shared/icon/icon';
         }
         <p class="text-body-lg">It is marked on your barrier map, so you can come back to it later.</p>
       }
+    </section>
+
+    <div class="action-bar">
       <button type="button" class="btn skeuo-amber" (click)="flow.next()">
-        {{ isLastSection() ? 'See your barrier map' : 'Next section' }}
+        {{ isLastSection() ? 'See your barrier map' : 'Next bite' }}
         <app-icon name="arrow-forward" />
       </button>
-    </section>
+    </div>
   `,
   styles: `
+    :host {
+      display: contents;
+    }
+
     .result {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-3);
-      padding: var(--space-4);
 
-      @media (min-width: 768px) {
-        padding: var(--space-5);
+      h2 {
+        margin: 0;
       }
 
       h2:focus {
         outline: none;
-      }
-
-      &--cleared {
-        border: 2px solid var(--success);
-        background: var(--success-container);
       }
     }
 

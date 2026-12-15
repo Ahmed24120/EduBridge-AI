@@ -1,4 +1,6 @@
 .app-shell {
+  // Where a sticky action bar rests: above the bottom navigation bar on phones.
+  --action-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -23,6 +25,20 @@
 }
 
 // Lesson loop: no navigation bar, so no room to keep for it.
-.app-shell--focus .app-main {
-  padding-bottom: var(--space-6);
+.app-shell--focus {
+  --action-bottom: env(safe-area-inset-bottom);
+
+  .app-main {
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    --action-bottom: 0px;
+  }
+
+  .app-shell--focus .app-main {
+    padding-bottom: var(--space-6);
+  }
 }
