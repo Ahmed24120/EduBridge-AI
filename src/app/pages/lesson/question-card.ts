@@ -50,14 +50,17 @@ export class QuestionCard {
       return;
     }
 
-    const correct = choice === question.correctOptionId;
     this.flow.answer(choice);
-    if (correct) {
-      this.announcer.announce('Correct! You understood this section.');
-      // Wait for the success banner to render, then move focus to its button.
-      setTimeout(() => this.nextButton()?.nativeElement.focus());
-    } else {
-      this.announcer.announce("Not quite. That's useful: let's look at this part another way.");
+    // The next screen depends on where the loop went (cleared / still hard announce themselves).
+    switch (this.flow.phase()) {
+      case 'passed':
+        this.announcer.announce('Correct! You understood this section.');
+        // Wait for the success banner to render, then move focus to its button.
+        setTimeout(() => this.nextButton()?.nativeElement.focus());
+        break;
+      case 'adapt':
+        this.announcer.announce("Not quite. That's useful: let's look at this part another way.");
+        break;
     }
   }
 
