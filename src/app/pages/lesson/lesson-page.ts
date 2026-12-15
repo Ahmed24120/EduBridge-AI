@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { AdaptationView } from './adaptation-view';
+import { LessonMap } from './lesson-map';
 import { QuestionCard } from './question-card';
 import { SectionResult } from './section-result';
 import { SectionReader } from './section-reader';
@@ -8,7 +9,7 @@ import { SectionReader } from './section-reader';
 /** /lesson: lesson title, progress, and the screen of the current loop phase. */
 @Component({
   selector: 'app-lesson-page',
-  imports: [SectionReader, QuestionCard, AdaptationView, SectionResult],
+  imports: [SectionReader, QuestionCard, AdaptationView, SectionResult, LessonMap],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
 })

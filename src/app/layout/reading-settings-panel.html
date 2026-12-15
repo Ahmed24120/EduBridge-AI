@@ -1,0 +1,59 @@
+<div class="settings">
+  <div class="settings__head">
+    <h2 id="settings-title" class="text-headline-md" tabindex="-1">Reading settings</h2>
+    <button type="button" class="btn skeuo-surface settings__close" (click)="close()">
+      <app-icon name="close" />
+      Close
+    </button>
+  </div>
+
+  <div class="settings__field">
+    <div class="settings__label-row">
+      <label for="reading-size" class="text-title-md">Text size</label>
+      <span class="text-label-lg" aria-hidden="true">{{ size() }} px</span>
+    </div>
+    <input
+      id="reading-size"
+      type="range"
+      class="skeuo-slider"
+      [min]="limits.size.min"
+      [max]="limits.size.max"
+      [step]="limits.size.step"
+      [value]="size()"
+      [attr.aria-valuetext]="size() + ' pixels'"
+      (input)="onSize($event)"
+    />
+  </div>
+
+  <div class="settings__field">
+    <div class="settings__label-row">
+      <label for="reading-leading" class="text-title-md">Line spacing</label>
+      <span class="text-label-lg" aria-hidden="true">{{ leading() }}</span>
+    </div>
+    <input
+      id="reading-leading"
+      type="range"
+      class="skeuo-slider"
+      [min]="limits.leading.min"
+      [max]="limits.leading.max"
+      [step]="limits.leading.step"
+      [value]="leading()"
+      [attr.aria-valuetext]="leading() + ' line spacing'"
+      (input)="onLeading($event)"
+    />
+  </div>
+
+  <div class="settings__field">
+    <p class="text-title-md">Theme</p>
+    <app-theme-switch />
+  </div>
+
+  <div class="reading-surface settings__preview text-reading">
+    <p>Preview: water on Earth is always moving. The Sun heats the water in oceans, lakes and rivers.</p>
+  </div>
+
+  <div class="settings__actions">
+    <button type="button" class="btn skeuo-amber" (click)="close()">Done</button>
+    <button type="button" class="btn skeuo-surface" (click)="reading.reset()">Reset text settings</button>
+  </div>
+</div>

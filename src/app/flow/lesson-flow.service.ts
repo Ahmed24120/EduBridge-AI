@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { BarrierMapStore } from '../core/barrier-map.store';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { BarrierType, Lesson } from '../shared/models';
 import {
@@ -27,6 +28,7 @@ export const BARRIER_CLASSIFIER = new InjectionToken<BarrierClassifier>('BARRIER
 @Injectable({ providedIn: 'root' })
 export class LessonFlowService {
   private readonly classify = inject(BARRIER_CLASSIFIER);
+  private readonly mapStore = inject(BarrierMapStore);
   private readonly stateSignal = signal<FlowState | null>(null);
 
   /** Null until a lesson is started. */
@@ -84,8 +86,12 @@ export class LessonFlowService {
 
   private dispatch(event: FlowEvent): void {
     const state = this.stateSignal();
-    if (state) {
-      this.stateSignal.set(transition(state, event, this.classify));
+    if (!state) return;
+    const next = transition(state, event, this.classify);
+    this.stateSignal.set(next);
+    // Each finished section updates the barrier map saved on this device.
+    if (next.entries !== state.entries) {
+      this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries: [...next.entries] });
     }
   }
 

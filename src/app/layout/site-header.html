@@ -9,7 +9,13 @@
       <span class="text-title-lg">EduBridge AI</span>
     </a>
 
-    <!-- Hidden under 768px (it would overflow at 360px); the reading settings keep it (step 12). -->
-    <app-theme-switch class="site-header__theme" />
+    <div class="site-header__tools">
+      <!-- Hidden under 768px (it would overflow at 360px); the reading settings keep it. -->
+      <app-theme-switch class="site-header__theme" />
+      <button type="button" class="btn skeuo-surface" aria-haspopup="dialog" (click)="openSettings()">
+        <app-icon name="settings" />
+        Settings
+      </button>
+    </div>
   </nav>
 </header>

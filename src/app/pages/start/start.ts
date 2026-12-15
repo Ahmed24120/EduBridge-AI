@@ -1,6 +1,7 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { BarrierMapStore } from '../../core/barrier-map.store';
 import { LessonAnalyzer } from '../../core/lesson-analyzer';
 import { DEMO_LESSONS } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -14,6 +15,7 @@ interface LanguageChoice {
 
 @Component({
   selector: 'app-start',
+  imports: [RouterLink],
   templateUrl: './start.html',
   styleUrl: './start.scss',
 })
@@ -28,6 +30,7 @@ export class Start {
 
   protected readonly maxChars = MAX_LESSON_CHARS;
   protected readonly demoLessons = DEMO_LESSONS;
+  protected readonly savedMap = inject(BarrierMapStore).load();
   protected readonly languages: LanguageChoice[] = [
     { value: 'en', label: 'English', dir: 'ltr' },
     { value: 'fr', label: 'Français', dir: 'ltr' },
