@@ -3,11 +3,50 @@
     <h1 id="start-title" class="text-headline-lg" tabindex="-1">Start a lesson</h1>
 
     <form class="start__form" novalidate (submit)="submit($event)" [attr.aria-busy]="busy()">
-      <div class="field">
+      <div
+        class="field drop-zone"
+        [class.drop-zone--active]="dragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+      >
         <label for="lesson-text" class="text-title-md">Lesson text</label>
         <p id="lesson-hint" class="text-body-md text-muted">
-          Paste the text of one lesson (up to {{ maxChars }} characters). Free AI service: Google may read what you send. Do not include names or personal information.
+          Paste the text of one lesson, or import a PDF or a photo (up to {{ maxCharsLabel }} characters). Free AI service: Google may read what you send. Do not send faces, names or personal information.
         </p>
+        <div class="import">
+          <button
+            type="button"
+            class="btn skeuo-surface"
+            [attr.aria-disabled]="busy() || importing()"
+            [attr.aria-describedby]="importError() ? 'import-error' : 'import-drop'"
+            (click)="pick(fileInput)"
+          >
+            <app-icon name="upload-file" />
+            Import a PDF or photo
+          </button>
+          <button
+            type="button"
+            class="btn skeuo-surface import__camera"
+            [attr.aria-disabled]="busy() || importing()"
+            (click)="pick(cameraInput)"
+          >
+            <app-icon name="photo-camera" />
+            Take a photo
+          </button>
+          <input #fileInput type="file" hidden accept="application/pdf,image/jpeg,image/png" (change)="onFileChosen($event)" />
+          <input #cameraInput type="file" hidden accept="image/*" capture="environment" (change)="onFileChosen($event)" />
+        </div>
+        <p id="import-drop" class="text-label-sm text-muted import__drop">PDF, JPG or PNG, up to 10 MB. You can also drop a file on this box.</p>
+        @if (importing()) {
+          <p class="text-body-md import__status">Reading your file… This can take up to a minute.</p>
+        }
+        @if (importError(); as message) {
+          <p id="import-error" class="field__error text-label-lg">
+            <app-icon name="error" size="24px" />
+            {{ message }}
+          </p>
+        }
         <textarea
           #lessonText
           id="lesson-text"
@@ -18,10 +57,23 @@
           [attr.dir]="textDir()"
           [attr.aria-describedby]="describedBy()"
           [attr.aria-invalid]="fieldError() !== null"
+          [attr.aria-busy]="importing()"
+          [readOnly]="importing()"
           [value]="text()"
           (input)="onInput($event)"
         ></textarea>
-        <p id="lesson-count" class="text-label-sm text-muted">{{ count() }} / {{ maxChars }} characters</p>
+        <p id="lesson-count" class="text-label-sm text-muted">{{ count().toLocaleString('en') }} / {{ maxCharsLabel }} characters</p>
+        @if (imported(); as info) {
+          <p id="import-note" class="import__note text-body-md">
+            <app-icon name="help" size="24px" />
+            <span>
+              Check the text before you continue: blurry photos or handwriting can be misread.
+              @if (info.truncated) {
+                Your file was longer than {{ maxCharsLabel }} characters: only the beginning was kept.
+              }
+            </span>
+          </p>
+        }
         @if (fieldError(); as message) {
           <p id="lesson-error" class="field__error text-label-lg">
             <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -72,7 +124,7 @@
         </div>
       </fieldset>
 
-      <button type="submit" class="btn skeuo-amber start__submit" [disabled]="busy()">
+      <button type="submit" class="btn skeuo-amber start__submit" [disabled]="busy() || importing()">
         {{ busy() ? 'Preparing your lesson…' : 'Start this lesson' }}
       </button>
       @if (busy()) {
