@@ -1,19 +1,22 @@
-import { Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { ReadingSettingsService } from './core/reading-settings.service';
 import { ThemeService } from './core/theme.service';
-import { SiteFooter } from './layout/site-footer';
-import { SiteHeader } from './layout/site-header';
+import { AppBar } from './layout/app-bar';
+import { currentPath } from './layout/route-path';
 
 @Component({
-  imports: [RouterOutlet, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, AppBar],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly path = currentPath(inject(Router));
+  /** The lesson loop hides the navigation bar: one thing to do at a time. */
+  protected readonly focusMode = computed(() => this.path().startsWith('/lesson'));
 
   constructor() {
     // Apply the saved / system theme and the reading settings as soon as the app starts.

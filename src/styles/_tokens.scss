@@ -36,8 +36,12 @@
   --space-4: 24px;
   --space-5: 32px;
   --space-section: 56px;
+  --space-6: 40px; // v2: gap between big blocks of a screen
   --page-margin: 20px;
   --touch-min: 44px;
+  --nav-h: 64px; // v2: bottom navigation bar (mobile)
+  --bar-h: 80px; // v2: sticky action bar
+  --page-max: 720px; // v2: reading width (loop, forms); 960px on Learn / Words / Map
 
   // Motion
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -65,6 +69,8 @@
   --error: #ba1a1a;
   --error-container: #ffdad6;
   --status-border: transparent;
+  --card-border: 1px solid var(--outline-variant);
+  --shadow-card: 0 1px 2px rgb(27 36 32 / 8%), 0 6px 16px rgb(27 36 32 / 8%);
 
   // Barrier badges (always with icon + label)
   --barrier-vocabulary-bg: #ffdeab;
@@ -98,6 +104,8 @@
   --error: #ffb4ab;
   --error-container: #93000a;
   --status-border: transparent;
+  --card-border: 1px solid var(--outline-variant);
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 40%);
 
   // Dark barriers: container background, 2px brand-colour border, on-surface text
   --barrier-vocabulary-bg: var(--surface-container);
@@ -131,6 +139,8 @@
   --error: #000000;
   --error-container: #ffffff;
   --status-border: #000000;
+  --card-border: 2px solid var(--outline);
+  --shadow-card: none;
 
   --barrier-vocabulary-bg: #ffffff;
   --barrier-vocabulary-fg: #000000;

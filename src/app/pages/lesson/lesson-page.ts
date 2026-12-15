@@ -1,5 +1,6 @@
 import { WordBubbleHost } from '../../shared/words/word-bubble-host';
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LessonParts } from '../../core/lesson-parts';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { AdaptationView } from './adaptation-view';
@@ -11,7 +12,7 @@ import { SectionReader } from './section-reader';
 /** /lesson: lesson title, progress, and the screen of the current loop phase. */
 @Component({
   selector: 'app-lesson-page',
-  imports: [SectionReader, QuestionCard, AdaptationView, SectionResult, LessonMap, WordBubbleHost],
+  imports: [SectionReader, QuestionCard, AdaptationView, SectionResult, LessonMap, WordBubbleHost, RouterLink],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
 })

@@ -1,0 +1,28 @@
+<nav aria-label="Primary" class="app-bar">
+  <div class="app-bar__inner">
+    <a routerLink="/" class="app-bar__brand">
+      <svg width="34" height="28" viewBox="0 0 36 28" fill="none" aria-hidden="true" focusable="false">
+        <path d="M3 22C7.5 10 28.5 10 33 22" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M7 22H29" stroke="#6FD3AD" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="18" cy="8" r="3" fill="#E8735A" />
+      </svg>
+      <span class="text-title-lg">EduBridge AI</span>
+    </a>
+
+    <ul class="app-bar__list">
+      @for (item of items; track item.path) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            class="app-bar__link"
+            [class.is-current]="isCurrent(item)"
+            [attr.aria-current]="isCurrent(item) ? 'page' : null"
+          >
+            <span class="app-bar__icon"><app-icon [name]="item.icon" size="24px" /></span>
+            <span class="app-bar__label">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</nav>

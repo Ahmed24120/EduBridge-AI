@@ -1,6 +1,7 @@
 @if (flow.lesson(); as lesson) {
   <div class="lesson">
     <header class="lesson__header">
+      <a routerLink="/" class="btn skeuo-surface lesson__close">Close lesson</a>
       <h1 #lessonTitle class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
       @if (part(); as p) {
         <p class="text-label-lg lesson__part">Part {{ p.index + 1 }} of {{ p.count }}</p>
