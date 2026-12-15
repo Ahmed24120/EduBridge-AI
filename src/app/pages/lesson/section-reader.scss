@@ -25,6 +25,15 @@
 
   p {
     margin: 0;
+
+    // The paragraph being read aloud: a bar on the reading side + a light background (not colour alone).
+    &.is-reading {
+      margin-inline: calc(-1 * var(--space-2));
+      padding: var(--space-1) var(--space-2);
+      border-inline-start: 4px solid var(--on-surface);
+      border-radius: var(--radius-sm);
+      background: var(--surface-container);
+    }
   }
 }
 

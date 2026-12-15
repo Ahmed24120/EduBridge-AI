@@ -29,6 +29,12 @@ import { LessonLanguage } from '../../shared/models';
             <app-icon name="volume-up" />
             {{ label() }}
           </button>
+          @if (failure(); as message) {
+            <p class="text-label-lg read-aloud__problem" role="status">
+              <app-icon name="error" />
+              {{ message }}
+            </p>
+          }
         }
       }
     </div>
@@ -92,6 +98,7 @@ export class ReadAloud implements OnDestroy {
   readonly lang = input.required<LessonLanguage>();
   readonly label = input('Read aloud');
 
+  protected readonly failure = this.speech.failure;
   protected readonly problem = computed(() => this.speech.problem(this.lang()));
   protected readonly reading = computed(() => {
     const p = this.speech.position();

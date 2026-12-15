@@ -52,6 +52,25 @@
     </div>
 
     <fieldset class="settings__field settings__fieldset">
+      <legend class="text-title-md">Reading aloud speed</legend>
+      <p class="text-body-md text-muted">For the Listen buttons. Your browser's voice reads the text.</p>
+      <div class="chip-group">
+        @for (option of speechRates; track option.value) {
+          <label class="chip">
+            <input
+              type="radio"
+              name="speech-rate"
+              [value]="option.value"
+              [checked]="speech.rate() === option.value"
+              (change)="speech.setRate(option.value)"
+            />
+            <span class="text-label-lg">{{ option.label }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="settings__field settings__fieldset">
       <legend class="text-title-md">My language</legend>
       <p class="text-body-md text-muted">
         Used for translations and explanations. The lesson and its questions stay in the language of the text.

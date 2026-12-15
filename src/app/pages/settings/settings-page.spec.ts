@@ -61,6 +61,18 @@ describe('Settings page', () => {
     expect(localStorage.getItem('edubridge.help-language')).toBe('fr');
   });
 
+  it('"Reading aloud speed": Slower / Normal / Faster, Normal by default, saved when changed', async () => {
+    const { el, fixture } = await render();
+    const radios = Array.from(el.querySelectorAll<HTMLInputElement>('input[name="speech-rate"]'));
+    expect(radios.map((r) => r.closest('label')?.textContent?.trim())).toEqual(['Slower', 'Normal', 'Faster']);
+    expect(radios.map((r) => r.checked)).toEqual([false, true, false]);
+
+    radios[2].click();
+    await fixture.whenStable();
+    expect(localStorage.getItem('edubridge.speech-rate')).toBe('1.2');
+    expect(radios[2].checked).toBe(true);
+  });
+
   it('About: honest about the guess and about what is sent to the AI service', async () => {
     const { el } = await render();
     const about = el.querySelector('[aria-labelledby="about-title"]')!.textContent!;

@@ -147,6 +147,94 @@ describe('Lesson page: reading a section', () => {
   });
 });
 
+describe('Lesson page: listen to a bite', () => {
+  class FakeUtterance {
+    lang = '';
+    voice: unknown = null;
+    rate = 1;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor(public text: string) {}
+  }
+
+  function installSpeech(voiceLangs: string[]) {
+    const spoken: FakeUtterance[] = [];
+    const synth = {
+      getVoices: () => voiceLangs.map((lang) => ({ lang, name: lang })),
+      speak: (u: FakeUtterance) => spoken.push(u),
+      cancel: vi.fn(),
+      addEventListener: vi.fn(),
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    (globalThis as Record<string, unknown>)['SpeechSynthesisUtterance'] = FakeUtterance;
+    return { spoken, synth };
+  }
+
+  afterEach(() => {
+    delete (window as unknown as Record<string, unknown>)['speechSynthesis'];
+    delete (globalThis as Record<string, unknown>)['SpeechSynthesisUtterance'];
+  });
+
+  async function render() {
+    localStorage.clear();
+    await TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] }).compileComponents();
+    const flow = TestBed.inject(LessonFlowService);
+    flow.startDemo('water-cycle');
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    return { flow, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  const listen = (el: HTMLElement) => Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Listen'))!;
+
+  it('every bite has a Listen button: it reads the whole bite, paragraph by paragraph, and highlights the one being read', async () => {
+    const { spoken } = installSpeech(['en-GB']);
+    const { flow, fixture, el } = await render();
+    listen(el).click();
+    await fixture.whenStable();
+    const paragraphs = flow.section()!.paragraphs;
+    expect(spoken[0].text).toBe(paragraphs[0]);
+    expect(spoken[0].lang).toBe('en-GB');
+    expect(el.querySelectorAll('.reader__text p')[0].classList).toContain('is-reading');
+    expect(el.textContent).toContain('Reading aloud'); // visible text, not only colour
+
+    spoken[0].onend?.();
+    await fixture.whenStable();
+    expect(spoken[1].text).toBe(paragraphs[1]);
+    expect(el.querySelectorAll('.reader__text p')[1].classList).toContain('is-reading');
+    expect(el.querySelectorAll('.reader__text p')[0].classList).not.toContain('is-reading');
+  });
+
+  it('a Stop button is always there while reading, and the voice stops when the bite changes', async () => {
+    const { synth } = installSpeech(['en-GB']);
+    const { flow, fixture, el } = await render();
+    listen(el).click();
+    await fixture.whenStable();
+    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Stop reading'))).toBe(true);
+
+    flow.startCheck(); // leaving the reading screen
+    await fixture.whenStable();
+    expect(synth.cancel).toHaveBeenCalled();
+  });
+
+  it('speech fails at once on this device: a message appears and the Listen button stays', async () => {
+    const { spoken } = installSpeech(['en-GB']);
+    const { fixture, el } = await render();
+    listen(el).click();
+    (spoken[0].onerror as unknown as (e: { error: string }) => void)({ error: 'synthesis-failed' });
+    await fixture.whenStable();
+    expect(el.querySelector('.read-aloud__problem')?.textContent).toContain('Reading aloud did not work on this device');
+    expect(listen(el)).toBeTruthy();
+  });
+
+  it('no voice for the language, or no speech in the browser: a clear message instead of a silent failure', async () => {
+    installSpeech(['fr-FR']);
+    const { el } = await render();
+    expect(el.querySelector('.read-aloud__problem')?.textContent).toContain('No English voice on this device.');
+    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Listen'))).toBe(false);
+  });
+});
+
 describe('lessonGuard', () => {
   it('sends to /start when no lesson is in progress', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
