@@ -55,6 +55,45 @@ h1:focus {
   }
 }
 
+.drop-zone {
+  border-radius: var(--radius-md);
+}
+
+// A file is dragged over the box: dashed frame + the text box border (no new colour).
+.drop-zone--active {
+  outline: 2px dashed var(--on-surface);
+  outline-offset: var(--space-2);
+
+  .field__textarea {
+    border-color: var(--on-surface);
+  }
+}
+
+.import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// The camera button only helps on phones and tablets (touch screens).
+@media (pointer: fine) {
+  .import__camera {
+    display: none;
+  }
+}
+
+.import__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-inline-start: 4px solid var(--on-surface);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
 .field__error {
   display: flex;
   align-items: center;
