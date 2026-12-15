@@ -37,10 +37,11 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déployée, testée en vrai) |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | 🔄 ahmed · 2026-12-15 07:15 |
-| 16 | Brancher le front sur les fonctions pour les textes collés | parcours complet sur le lien public | | ⬜ |
-| 17 | Audit accessibilité : axe (automatique), clavier, 3 thèmes, arabe RTL, 360px, reduced-motion (DESIGN.md §6) + corrections | rapport axe sans erreur grave | Tester avec un lecteur d'écran | ⬜ |
-| 18 | README : problème, pour qui, How it works, AI usage, outils/APIs/modèles, lancer en local. Aucune affirmation non vérifiée | README existe avec ces sections | | ⬜ |
-| 19 | Gel : corrections de bugs seulement. Script de la vidéo (≤ 3 min) + checklist Devpost (PROJECT.md) | — | Enregistrer la vidéo, soumettre sur Devpost | ⬜ |
+| 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | ⬜ |
+| 17 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM | Déployer la fonction | ⬜ |
+| 18 | Écran d'import (DESIGN.md §5 écran 2) : bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
+| 19 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ⬜ |
+| 20 | Audit accessibilité (axe, clavier, 3 thèmes, arabe RTL, 360px, reduced-motion) + README (problème, pour qui, How it works, AI usage, outils, lancer en local) + gel : bugs seulement, script vidéo ≤ 3 min, checklist Devpost | rapport axe sans erreur grave + README avec ces sections | Tester avec un lecteur d'écran, enregistrer la vidéo, soumettre sur Devpost | ⬜ |
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
@@ -101,6 +102,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 ## Problèmes connus
 
+- Étapes 17 à 19 (nouveau périmètre : PDF/photo, textes longs) : le 2026-12-15, la version de PROJECT.md (§4 points 10-11) et de DESIGN.md (§5 écran 2) annoncée par l'équipe n'était pas encore enregistrée dans le repo. Ces étapes commencent quand elle l'est.
 - Étape 14 : déployée et testée sur le projet Supabase `gtmxwdoscijeurysabpe` (2026-12-15) : vrai cours en 7 s (HTTP 200), 2e appel identique en 0,8 s (cache), erreurs 400/405/CORS ok. Pas encore testé en vrai : la limite par visiteur (10/h) et le plafond journalier (200). La clé Gemini est dans les secrets Supabase ; l'ancienne clé, apparue dans la conversation, doit être supprimée dans AI Studio (👤).
 - Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). À l'étape 16, afficher sous la zone de texte « Free AI service: Google may read what you paste. Paste lesson text only. » (à confirmer par l'équipe). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
