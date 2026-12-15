@@ -5,6 +5,7 @@ Le front marche sans ce dossier (Demo mode). Ces fonctions servent seulement aux
 | Fichier | Rôle |
 |---|---|
 | `functions/analyze-lesson/` | Texte collé → sections + questions (JSON validé par le même schéma Zod que le front) |
+| `functions/adapt-section/` | Une section + un type d'obstacle → l'adaptation (mots expliqués, traduction FR/AR/EN, notion manquante, petites étapes), générée quand l'élève bloque |
 | `functions/_shared/models.ts` | **Copie** de `src/app/shared/models.ts` (un test vérifie qu'elles sont identiques ; après un changement : `npm run functions:sync`) |
 | `functions/_shared/llm.ts` | L'interface unique vers le LLM ; `gemini.ts` (gratuit, par défaut) et `claude.ts` (payant) sont les seuls fichiers qui connaissent un fournisseur. `GEMINI_API_KEY` présent → Gemini, sinon `ANTHROPIC_API_KEY` → Claude |
 | `migrations/…_llm_usage_and_cache.sql` | Tables (RLS sans policy) + fonction SQL de limite par heure / plafond par jour + cache |
@@ -22,8 +23,8 @@ Vérifier en local (sans Deno, sans clé, avec un faux LLM) : `npm run test:func
    supabase secrets set IP_HASH_SALT=$(openssl rand -hex 32)
    supabase secrets set ALLOWED_ORIGINS=https://<votre-site>.netlify.app
    ```
-   Optionnel : `GEMINI_MODELS` (modèles essayés dans l'ordre, séparés par des virgules ; défaut `gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.5-flash-lite`), `ANALYZE_PER_HOUR` (défaut 10 par visiteur et par heure), `LLM_DAILY_CAP` (défaut 200 appels IA par jour pour toute l'app).
-5. Déployer : `supabase functions deploy analyze-lesson --no-verify-jwt`
+   Optionnel : `LLM_PER_HOUR` (défaut 40 appels IA par visiteur et par heure, toutes fonctions), `GEMINI_MODELS` (modèles essayés dans l'ordre, séparés par des virgules ; défaut `gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.5-flash-lite`), `LLM_DAILY_CAP` (défaut 200 appels IA par jour pour toute l'app).
+5. Déployer : `npx supabase functions deploy analyze-lesson adapt-section --no-verify-jwt`
    (pas de comptes dans l'app : la protection vient de la limite par visiteur, du plafond journalier et de `ALLOWED_ORIGINS`).
 6. Tester :
    ```
