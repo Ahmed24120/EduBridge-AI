@@ -35,5 +35,12 @@ export function passBite(flow: LessonFlowService): void {
 /** A demo lesson without quizzes: the loop as before v2.2 (one question per bite). Still supported. */
 export function singleQuestionLesson(id: string): Lesson {
   const lesson = getDemoLesson(id)!;
-  return { ...lesson, sections: lesson.sections.map(({ quiz: _quiz, ...section }) => section) };
+  return {
+    ...lesson,
+    sections: lesson.sections.map((section) => {
+      const copy = { ...section };
+      delete copy.quiz;
+      return copy;
+    }),
+  };
 }
