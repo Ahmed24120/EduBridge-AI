@@ -21,13 +21,14 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 00:37 | ahmed | 4 | 2 cours de démo (cycle de l'eau 4 sections, fractions 3 sections) : 4 adaptations par section, FR + AR, 1 check + 2 re-checks ; importés dans le bundle et validés | c544d37 |
 | 2026-12-15 00:34 | ahmed | 3 | Modèles partagés (Zod) : Lesson/Section/Question/Option→BarrierType, 4 adaptations, BarrierMap ; `parseLesson` / `parseBarrierMap` sans exception ; 19 tests du schéma | 5bf05b8 |
 | 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ✅ a859293 |
 | 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | ✅ df8c9d8 |
 | 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | ✅ 2a6840d |
 | 3 | Modèles partagés `src/app/shared/models.ts` (Lesson, Section, Question, Option→BarrierType, BarrierType, Adaptation, BarrierMapEntry) + validation des données (schéma) | test unitaire du schéma passe | | ✅ 5bf05b8 |
-| 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | 🔄 ahmed · 2026-12-15 00:34 |
-| 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ⬜ |
+| 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ✅ c544d37 |
+| 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | 🔄 ahmed · 2026-12-15 00:37 |
 | 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ⬜ |
 | 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ⬜ |
 | 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ⬜ |
@@ -63,10 +64,12 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Reflet du verre : `background-position` dans un pseudo-élément, donc pas besoin d'`overflow: hidden` (qui coupait l'anneau de focus).
 - Validation : **Zod** (un schéma = type TS + validation) dans `src/app/shared/models.ts` ; réutilisable dans les Edge Functions pour valider le JSON du LLM.
 - Modèle : section = `paragraphs[]` + `keyTerms[]` (seuls ces mots sont cliquables, pour ne pas créer des centaines d'arrêts clavier) + `check` + `recheck[]` (dans l'ordre, une nouvelle question par nouvelle stratégie) + `adaptations` rangées par type d'obstacle.
+- Cours de démo : JSON dans `src/assets/demo/` **importés** dans le bundle (`resolveJsonModule`), pas chargés par HTTP : le Demo mode ne dépend d'aucun réseau. Registre : `src/app/demo/demo-lessons.ts` (un cours invalide est écarté, jamais affiché).
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
 
+- Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 - Sous 768px, le sélecteur de thème est caché dans la nav (DESIGN.md §4) : il reviendra dans le panneau Réglages (étape 12). D'ici là, sur mobile le thème suit le système.
 
 ## Idées (non approuvées, ne pas coder)
