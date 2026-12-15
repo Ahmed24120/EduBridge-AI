@@ -134,3 +134,65 @@ export function splitLesson(text: string): SplitLesson {
 export function splitParagraphs(text: string): string[] {
   return splitLesson(text).paragraphs;
 }
+
+/** Cuts one paragraph that is longer than `max` between sentences (or between words, for a giant sentence). */
+function cutParagraph(paragraph: string, max: number): string[] {
+  if (paragraph.length <= max) return [paragraph];
+  const pieces: string[] = [];
+  let current = '';
+  const push = () => {
+    if (current) pieces.push(current);
+    current = '';
+  };
+  for (const sentence of paragraph.split(/(?<=[.!?؟…])\s+/)) {
+    if (sentence.length > max) {
+      push();
+      for (const word of sentence.split(/\s+/)) {
+        if (current && current.length + 1 + word.length > max) push();
+        current = current ? `${current} ${word}` : word.slice(0, max);
+      }
+      push();
+      continue;
+    }
+    if (current && current.length + 1 + sentence.length > max) push();
+    current = current ? `${current} ${sentence}` : sentence;
+  }
+  push();
+  return pieces;
+}
+
+/**
+ * Long texts (PROJECT.md §4 point 11): the lesson is split into parts of at most `maxChars`
+ * characters, and each part becomes one lesson (one AI call each, only when the student gets there).
+ * A part ends at a paragraph; a heading starts a new part once the current one is half full,
+ * so the parts follow the chapters of the text.
+ */
+export function splitIntoParts(split: SplitLesson, maxChars: number): SplitLesson[] {
+  const paragraphs: string[] = [];
+  const headings: (string | null)[] = [];
+  split.paragraphs.forEach((paragraph, i) => {
+    cutParagraph(paragraph, maxChars).forEach((piece, j) => {
+      paragraphs.push(piece);
+      headings.push(j === 0 ? split.headings[i] : null);
+    });
+  });
+
+  const parts: SplitLesson[] = [];
+  let current: SplitLesson = { paragraphs: [], headings: [], title: split.title };
+  let size = 0;
+  paragraphs.forEach((paragraph, i) => {
+    const length = paragraph.length + 2;
+    const full = size + length > maxChars;
+    const newChapter = headings[i] !== null && size > maxChars / 2;
+    if (current.paragraphs.length > 0 && (full || newChapter)) {
+      parts.push(current);
+      current = { paragraphs: [], headings: [], title: split.title };
+      size = 0;
+    }
+    current.paragraphs.push(paragraph);
+    current.headings.push(headings[i]);
+    size += length;
+  });
+  if (current.paragraphs.length > 0) parts.push(current);
+  return parts;
+}

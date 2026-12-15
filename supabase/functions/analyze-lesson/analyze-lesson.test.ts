@@ -3,7 +3,8 @@ import { FakeLlm, MemoryUsageStore } from '../_shared/fakes.ts';
 import type { LlmOutcome } from '../_shared/llm.ts';
 import { draftToLesson } from './build-lesson.ts';
 import { handleAnalyze, type AnalyzeDeps } from './handler.ts';
-import { splitLesson, splitParagraphs } from './paragraphs.ts';
+import { splitIntoParts, splitLesson, splitParagraphs } from './paragraphs.ts';
+import { MAX_LESSON_CHARS, MAX_SOURCE_CHARS } from '../_shared/models.ts';
 import type { DraftQuestion, LessonDraft } from './prompt.ts';
 
 const LESSON_TEXT = [
@@ -283,7 +284,7 @@ describe('handleAnalyze', () => {
     const d = deps([]);
     expect((await handleAnalyze(post({ text: '', language: 'en' }), d)).status).toBe(400);
     expect((await handleAnalyze(post({ text: LESSON_TEXT, language: 'de' }), d)).status).toBe(400);
-    expect((await handleAnalyze(post({ text: 'x'.repeat(8001), language: 'en' }), d)).status).toBe(400);
+    expect((await handleAnalyze(post({ text: 'x'.repeat(MAX_SOURCE_CHARS + 1), language: 'en' }), d)).status).toBe(400);
     const short = await handleAnalyze(post({ text: 'Too short to be a lesson.', language: 'en' }), d);
     expect(short.status).toBe(400);
     expect(((await short.json()) as { error: { code: string } }).error.code).toBe('too_short');
@@ -318,5 +319,82 @@ describe('handleAnalyze', () => {
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get('access-control-allow-origin')).toBe('https://edubridge.test');
     expect((await handleAnalyze(new Request('https://fn.test', { method: 'GET' }), d)).status).toBe(405);
+  });
+});
+
+/** A 60 000-character lesson: 12 chapters with a heading and 5 paragraphs each. */
+function longLesson(): string {
+  const chapters: string[] = ['# The water planet'];
+  for (let c = 1; chapters.join('\n\n').length < MAX_SOURCE_CHARS - 6_000; c++) {
+    chapters.push(`## Chapter ${c}`);
+    for (let p = 1; p <= 5; p++) {
+      chapters.push(`Chapter ${c}, paragraph ${p}. ` + 'Water moves between the sea, the air and the land, and it changes state as it goes. '.repeat(11).trim());
+    }
+  }
+  return chapters.join('\n\n').slice(0, MAX_SOURCE_CHARS);
+}
+
+describe('long texts: parts of at most 8 000 characters', () => {
+  const text = longLesson();
+
+  it('a 60 000-character text gives parts under the limit, in order, with nothing lost', () => {
+    expect(text.length).toBeGreaterThan(MAX_SOURCE_CHARS - 7_000);
+    const whole = splitLesson(text);
+    const parts = splitIntoParts(whole, MAX_LESSON_CHARS);
+    expect(parts.length).toBeGreaterThanOrEqual(8);
+    for (const part of parts) {
+      expect(part.paragraphs.join('\n\n').length).toBeLessThanOrEqual(MAX_LESSON_CHARS);
+      expect(part.title).toBe('The water planet');
+    }
+    expect(parts.flatMap((p) => p.paragraphs)).toEqual(whole.paragraphs);
+    // Parts start at a chapter heading (the text is cut where the author cut it).
+    expect(parts.slice(1).every((p) => p.headings[0]?.startsWith('Chapter'))).toBe(true);
+  });
+
+  it('a giant paragraph is cut between sentences', () => {
+    const sentence = 'Rain falls on the hills and runs down to the rivers. ';
+    const giant = sentence.repeat(Math.ceil((MAX_LESSON_CHARS * 2.5) / sentence.length)).trim();
+    const parts = splitIntoParts({ paragraphs: [giant], headings: ['Rain'], title: null }, MAX_LESSON_CHARS);
+    expect(parts.length).toBe(3);
+    for (const part of parts) {
+      expect(part.paragraphs.join('\n\n').length).toBeLessThanOrEqual(MAX_LESSON_CHARS);
+      expect(part.paragraphs.every((p) => p.endsWith('rivers.'))).toBe(true);
+    }
+    expect(parts[0].headings[0]).toBe('Rain');
+    expect(parts.flatMap((p) => p.paragraphs).join(' ')).toBe(giant);
+  });
+
+  it('a short text stays one part', () => {
+    expect(splitIntoParts(splitLesson(LESSON_TEXT), MAX_LESSON_CHARS)).toHaveLength(1);
+  });
+
+  it('only the asked part goes to the model (one AI call), and the answer says which part of how many', async () => {
+    const parts = splitIntoParts(splitLesson(text), MAX_LESSON_CHARS);
+    const partDraft = draft({ sections: [{ ...draft().sections[0], startParagraph: 0 }] });
+
+    const first = deps([{ ok: true, value: partDraft }]);
+    const res = await handleAnalyze(post({ text, language: 'en' }), first);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { lesson: { title: string; sections: { paragraphs: string[] }[] }; part: unknown };
+    expect(body.part).toEqual({ index: 0, count: parts.length });
+    expect(body.lesson.title).toBe('The water planet');
+    expect(body.lesson.sections.flatMap((s) => s.paragraphs)).toEqual(parts[0].paragraphs);
+    expect(first.llm.requests).toHaveLength(1);
+    expect(first.llm.requests[0].user).toContain('Chapter 1, paragraph 1.');
+    expect(first.llm.requests[0].user).not.toContain('Chapter 3, paragraph 1.');
+
+    const last = deps([{ ok: true, value: partDraft }]);
+    const lastRes = await handleAnalyze(post({ text, language: 'en', part: parts.length - 1 }), last);
+    const lastBody = (await lastRes.json()) as { lesson: { id: string; sections: { paragraphs: string[] }[] }; part: unknown };
+    expect(lastBody.part).toEqual({ index: parts.length - 1, count: parts.length });
+    expect(lastBody.lesson.sections.flatMap((s) => s.paragraphs)).toEqual(parts[parts.length - 1].paragraphs);
+    expect(lastBody.lesson.id).not.toBe(((body.lesson as unknown) as { id: string }).id);
+  });
+
+  it('a part that does not exist: 400, no quota used', async () => {
+    const d = deps([]);
+    const res = await handleAnalyze(post({ text, language: 'en', part: 99 }), d);
+    expect(res.status).toBe(400);
+    expect(d.store.calls).toHaveLength(0);
   });
 });

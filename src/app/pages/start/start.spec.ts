@@ -114,7 +114,7 @@ describe('Start screen', () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/functions\/v1\/analyze-lesson$/);
-    expect(JSON.parse(init.body as string)).toEqual({ text: LESSON_TEXT.trim(), language: 'en' });
+    expect(JSON.parse(init.body as string)).toEqual({ text: LESSON_TEXT.trim(), language: 'en', part: 0 });
     expect(TestBed.inject(LessonFlowService).lesson()?.id).toBe('pasted-abc');
     expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
@@ -293,12 +293,19 @@ describe('Start screen', () => {
       expect(message).not.toContain('Failed to fetch');
     });
 
-    it('text longer than one lesson for now: message under the field, no AI call', async () => {
+    it('a long text (over 8,000 characters) is accepted: it will be studied in parts, the first part is asked', async () => {
+      const lesson = { ...getDemoLesson('water-cycle')!, id: 'pasted-long', source: 'pasted' };
+      fetchMock.mockResolvedValue(new Response(JSON.stringify({ lesson, cached: false, part: { index: 0, count: 3 } }), { status: 200 }));
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       const { fixture, el } = await render();
       type(el, 'Water evaporates from the sea. '.repeat(Math.ceil(MAX_LESSON_CHARS / 30) + 5));
+      await fixture.whenStable();
+      expect(el.querySelector('#lesson-count')?.textContent).toContain('you will study it in parts');
       await submitAndWait(fixture, el);
-      expect(el.querySelector('#lesson-error')?.textContent).toContain('too long for one lesson');
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(el.querySelector('#lesson-error')).toBeNull();
+      expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string).part).toBe(0);
+      expect(announce.mock.calls.map((c) => c[0]).join(' ')).toContain('studied in parts');
+      expect(TestBed.inject(LessonFlowService).lesson()?.id).toBe('pasted-long');
     });
   });
 });

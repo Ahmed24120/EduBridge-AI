@@ -1,7 +1,10 @@
 @if (flow.lesson(); as lesson) {
   <div class="lesson">
     <header class="lesson__header">
-      <h1 class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
+      <h1 #lessonTitle class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
+      @if (part(); as p) {
+        <p class="text-label-lg lesson__part">Part {{ p.index + 1 }} of {{ p.count }}</p>
+      }
       @if (flow.phase() !== 'map') {
         <div class="progress">
           <p id="progress-label" class="text-label-lg">{{ progressText() }}</p>

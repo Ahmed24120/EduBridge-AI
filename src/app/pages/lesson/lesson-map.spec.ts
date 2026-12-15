@@ -1,6 +1,10 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AI_FETCH } from '../../core/ai-api';
 import { BarrierMapStore } from '../../core/barrier-map.store';
+import { LessonParts } from '../../core/lesson-parts';
+import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { MapPage } from '../map/map-page';
 import { LessonPage } from './lesson-page';
@@ -8,6 +12,11 @@ import { LessonPage } from './lesson-page';
 /** Plays the fractions demo: section 1 right, section 2 cleared after one adaptation, section 3 still hard. */
 function playFractions(flow: LessonFlowService): void {
   flow.startDemo('adding-fractions');
+  playThrough(flow);
+}
+
+/** Same answers as playFractions, on a lesson already started (the fractions content). */
+function playThrough(flow: LessonFlowService): void {
   flow.startCheck();
   flow.answer(flow.question()!.correctOptionId);
   flow.next();
@@ -71,5 +80,86 @@ describe('Barrier map', () => {
     const fixture = TestBed.createComponent(MapPage);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('There is no barrier map on this device yet.');
+  });
+});
+
+describe('Long text studied in parts', () => {
+  let fetchMock: Mock<typeof fetch>;
+  const LONG = 'Fractions are parts of a whole. '.repeat(400);
+  const answer = (id: string, source: string, index: number) =>
+    new Response(
+      JSON.stringify({ lesson: { ...getDemoLesson(source)!, id, source: 'pasted' }, cached: false, part: { index, count: 2 } }),
+      { status: 200 },
+    );
+
+  beforeEach(async () => {
+    localStorage.clear();
+    fetchMock = vi.fn<typeof fetch>();
+    await TestBed.configureTestingModule({
+      imports: [LessonPage],
+      providers: [provideRouter([]), { provide: AI_FETCH, useValue: ((i, init) => fetchMock(i, init)) as typeof fetch }],
+    }).compileComponents();
+  });
+
+  async function finishPartOne() {
+    fetchMock.mockResolvedValueOnce(answer('pasted-part-1', 'adding-fractions', 0));
+    await TestBed.inject(LessonParts).start(LONG, 'en');
+    const flow = TestBed.inject(LessonFlowService);
+    playThrough(flow);
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    return { flow, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  const settle = async (fixture: { whenStable(): Promise<unknown> }) => {
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r));
+    await fixture.whenStable();
+  };
+
+  it('shows "Part 1 of 2", then "Continue with part 2 of 2" prepares and starts the next part (one AI call)', async () => {
+    const { flow, fixture, el } = await finishPartOne();
+    expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string).part).toBe(0);
+    expect(el.querySelector('.lesson__part')?.textContent).toContain('Part 1 of 2');
+    expect(el.textContent).toContain('You finished part 1 of 2 of this text.');
+    const next = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Continue with part 2 of 2'));
+    expect(next?.classList).toContain('skeuo-amber');
+
+    fetchMock.mockResolvedValueOnce(answer('pasted-part-2', 'water-cycle', 1));
+    next!.click();
+    await settle(fixture);
+    const body = JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string);
+    expect(body).toEqual({ text: LONG.trim(), language: 'en', part: 1 });
+    expect(flow.lesson()?.id).toBe('pasted-part-2');
+    expect(flow.phase()).toBe('read');
+    expect(el.querySelector('.lesson__part')?.textContent).toContain('Part 2 of 2');
+  });
+
+  it('the last part has no "Continue" button', async () => {
+    const { flow, fixture, el } = await finishPartOne();
+    fetchMock.mockResolvedValueOnce(answer('pasted-part-2', 'adding-fractions', 1));
+    await TestBed.inject(LessonParts).next();
+    playThrough(flow);
+    await settle(fixture);
+    expect(flow.phase()).toBe('map');
+    expect(el.textContent).not.toContain('Continue with part');
+    expect(el.textContent).toContain('You finished part 2 of 2');
+  });
+
+  it('next part fails: simple message, the map stays', async () => {
+    const { fixture, el } = await finishPartOne();
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Continue with part'))!.click();
+    await settle(fixture);
+    expect(el.querySelector('#next-error')?.textContent).toContain('not available right now');
+    expect(el.querySelector('#map-title')).not.toBeNull();
+  });
+
+  it('a demo lesson never shows parts', async () => {
+    const flow = TestBed.inject(LessonFlowService);
+    playFractions(flow);
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.lesson__part')).toBeNull();
+    expect(TestBed.inject(LessonParts).current()).toBeNull();
   });
 });
