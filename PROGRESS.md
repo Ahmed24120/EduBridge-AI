@@ -21,16 +21,6 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
-| 2026-12-15 01:07 | ahmed | 12 | Carte des obstacles (localStorage, revalidée par Zod, page /map) + panneau Réglages de lecture (CDK Dialog : taille, interligne, thème) ; routes lazy préchargées. **Boucle complète en Demo mode** | 6ef9f2e |
-| 2026-12-15 01:02 | ahmed | 11 | Carte « Barrier cleared » (annoncée, icône douce) + carte honnête « Still hard, and that's okay » avec les stratégies essayées ; nouvel échec → autre stratégie | 319d17c |
-| 2026-12-15 01:00 | ahmed | 10 | Écrans d'adaptation des 4 obstacles (badge + phrase honnête) + lecture audio speechSynthesis avec repli « No <langue> voice on this device » | 22326bc |
-| 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
-| 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
-| 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
-| 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
-| 2026-12-15 00:39 | ahmed | 5 | Machine d'états pure `transition(state, event)` + `LessonFlowService` (signals) ; échec au re-check → nouvelle stratégie non essayée, sinon « still hard » ; 19 tests | 5286bd4 |
-| 2026-12-15 00:37 | ahmed | 4 | 2 cours de démo (cycle de l'eau 4 sections, fractions 3 sections) : 4 adaptations par section, FR + AR, 1 check + 2 re-checks ; importés dans le bundle et validés | c544d37 |
-| 2026-12-15 00:34 | ahmed | 3 | Modèles partagés (Zod) : Lesson/Section/Question/Option→BarrierType, 4 adaptations, BarrierMap ; `parseLesson` / `parseBarrierMap` sans exception ; 19 tests du schéma | 5bf05b8 |
 | 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ✅ a859293 |
 | 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | ✅ df8c9d8 |
 | 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | ✅ 2a6840d |
@@ -45,7 +35,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ✅ 319d17c |
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ✅ 6ef9f2e |
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
-| 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | 🔄 ahmed · 2026-12-15 01:09 |
+| 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déploiement 👤 : voir `supabase/README.md`) |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ⬜ |
 | 16 | Brancher le front sur les fonctions pour les textes collés | parcours complet sur le lien public | | ⬜ |
 | 17 | Audit accessibilité : axe (automatique), clavier, 3 thèmes, arabe RTL, 360px, reduced-motion (DESIGN.md §6) + corrections | rapport axe sans erreur grave | Tester avec un lecteur d'écran | ⬜ |
@@ -56,6 +46,17 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 07:13 | ahmed | 14 | Edge Function `analyze-lesson` : paragraphes numérotés côté serveur (texte jamais réécrit), le LLM choisit les débuts de section et écrit les questions, validation Zod partagée + 1 nouvel essai, limite par visiteur / plafond journalier / cache en Postgres ; 25 tests avec faux LLM | d3f01a2 |
+| 2026-12-15 01:07 | ahmed | 12 | Carte des obstacles (localStorage, revalidée par Zod, page /map) + panneau Réglages de lecture (CDK Dialog : taille, interligne, thème) ; routes lazy préchargées. **Boucle complète en Demo mode** | 6ef9f2e |
+| 2026-12-15 01:02 | ahmed | 11 | Carte « Barrier cleared » (annoncée, icône douce) + carte honnête « Still hard, and that's okay » avec les stratégies essayées ; nouvel échec → autre stratégie | 319d17c |
+| 2026-12-15 01:00 | ahmed | 10 | Écrans d'adaptation des 4 obstacles (badge + phrase honnête) + lecture audio speechSynthesis avec repli « No <langue> voice on this device » | 22326bc |
+| 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
+| 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
+| 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
+| 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
+| 2026-12-15 00:39 | ahmed | 5 | Machine d'états pure `transition(state, event)` + `LessonFlowService` (signals) ; échec au re-check → nouvelle stratégie non essayée, sinon « still hard » ; 19 tests | 5286bd4 |
+| 2026-12-15 00:37 | ahmed | 4 | 2 cours de démo (cycle de l'eau 4 sections, fractions 3 sections) : 4 adaptations par section, FR + AR, 1 check + 2 re-checks ; importés dans le bundle et validés | c544d37 |
+| 2026-12-15 00:34 | ahmed | 3 | Modèles partagés (Zod) : Lesson/Section/Question/Option→BarrierType, 4 adaptations, BarrierMap ; `parseLesson` / `parseBarrierMap` sans exception ; 19 tests du schéma | 5bf05b8 |
 | 2026-12-15 00:32 | ahmed | 2 | Tokens DESIGN.md §2 (3 thèmes), polices @fontsource, ThemeService mémorisé, nav verre + skip link + footer ; vérifié en captures headless (3 thèmes, 360px) | 2a6840d |
 | 2026-12-15 00:27 | ahmed | 1 | Projet Angular 22 (standalone, zoneless, SCSS, routing, TS strict + strictTemplates), Vitest, ESLint (angular-eslint + règles a11y des templates), `.env` ignoré | df8c9d8 |
 | 2026-12-15 00:25 | ahmed | 0 | Kit vérifié à la racine de `main` | a859293 |
@@ -90,10 +91,18 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Carte des obstacles : une seule (la dernière) dans `localStorage` (`edubridge.barrier-map`), enregistrée à chaque fin de section par `LessonFlowService`, relue par `parseBarrierMap`.
 - Réglages : CDK Dialog (focus trap, Échap, aria-modal, retour du focus) ; variables `--reading-size` / `--reading-leading` sur `<html>`.
 - Routes Start / Lesson / Map en lazy + `PreloadAllModules` : bundle initial 354 kB (sous le budget de 500 kB, sans toucher au budget) et chunks déjà téléchargés avant le clic.
+- Backend : `supabase/functions/` en TypeScript (Deno). Le schéma Zod du front est **copié** dans `_shared/models.ts` (un test vérifie la copie ; `npm run functions:sync`), car le déploiement Supabase n'embarque que le dossier des fonctions.
+- LLM : une seule interface `LlmClient` (`_shared/llm.ts`) ; fournisseur par défaut Claude (`claude-opus-5-5`, SDK officiel `@anthropic-ai/sdk`, sorties structurées + `fallbacks: 'default'` si un filtre de sécurité refuse). Changer de fournisseur = remplacer `claude.ts` seulement.
+- SPLIT d'un texte collé : le serveur découpe en paragraphes numérotés et le LLM ne donne que le numéro de début de chaque section : le texte de l'élève n'est jamais réécrit, la sortie est courte (plus rapide, moins chère).
+- Mauvaise sortie du LLM : 1 nouvel essai avec l'erreur de validation, puis erreur claire (le front propose les cours de démo). Pas de nouvel essai si le LLM est indisponible.
+- Limites sans comptes : hash SHA-256 (sel secret + jour + IP), jamais l'IP ; 10 appels/heure/visiteur, 200 appels IA/jour pour toute l'app (réglables par secrets). Si la base ne répond pas, on n'appelle pas l'IA. Cache par texte identique (pas de quota consommé).
+- `@anthropic-ai/sdk` en devDependency seulement pour vérifier les types et tester la fonction en local ; il n'entre jamais dans le bundle du front. Tests des fonctions : `npm run test:functions` (Vitest + tsc, sans Deno).
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
 
+- Étape 14 (👤) : la fonction n'est pas encore déployée. Il faut créer le projet Supabase, `supabase db push`, mettre les secrets et déployer (pas à pas dans `supabase/README.md`). La migration SQL n'a pas pu être testée en local (pas de Postgres/CLI Supabase sur la machine).
+- Fournisseur LLM : Claude choisi par défaut (aucun choix dans PROJECT.md). Si l'équipe a la clé d'un autre fournisseur, seul `supabase/functions/_shared/claude.ts` change.
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 
