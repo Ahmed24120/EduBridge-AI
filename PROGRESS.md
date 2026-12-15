@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 01:02 | ahmed | 11 | Carte « Barrier cleared » (annoncée, icône douce) + carte honnête « Still hard, and that's okay » avec les stratégies essayées ; nouvel échec → autre stratégie | 319d17c |
 | 2026-12-15 01:00 | ahmed | 10 | Écrans d'adaptation des 4 obstacles (badge + phrase honnête) + lecture audio speechSynthesis avec repli « No <langue> voice on this device » | 22326bc |
 | 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
 | 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
@@ -40,8 +41,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ✅ c43298c |
 | 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ✅ 0d4e12c |
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ✅ 22326bc |
-| 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | 🔄 ahmed · 2026-12-15 01:00 |
-| 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ⬜ |
+| 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ✅ 319d17c |
+| 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | 🔄 ahmed · 2026-12-15 01:02 |
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | ⬜ |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ⬜ |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ⬜ |
