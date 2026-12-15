@@ -26,6 +26,8 @@
       <app-question-card />
     } @else if (flow.phase() === 'adapt') {
       <app-adaptation-view />
+    } @else if (flow.phase() === 'cleared' || flow.phase() === 'still-hard') {
+      <app-section-result />
     }
   </div>
 }
