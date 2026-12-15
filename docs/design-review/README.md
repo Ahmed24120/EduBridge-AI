@@ -32,3 +32,31 @@ Captures prises sur les mêmes écrans (cours de démo « The water cycle »), e
 - Test avec un vrai lecteur d'écran (VoiceOver) : à faire par un membre de l'équipe.
 - Lecture audio avec de vraies voix : le Chrome de nos essais n'a pas de sortie audio ; seul le message d'erreur a été vu en vrai, la lecture est vérifiée par des tests avec une synthèse simulée. À écouter sur un téléphone (anglais, français, arabe).
 - Nous n'avons pas de mesure d'efficacité de la refonte sur des élèves : ce document compare des captures et des vérifications techniques, pas des résultats d'apprentissage.
+
+---
+
+## v2.1 (étapes 31 à 37)
+
+- `v2.1-before/` : 32 captures avant la v2.1 (360 px en 3 thèmes, bureau en clair).
+- `v2.1-after/` : les mêmes écrans après (« map » devient `insights`), plus `final-adapt`, `final-summary` (test produit complet) et `final-fr-hint` (vrai cours français). Autres captures v2.1 dans `after/` : `check-hints-*`, `adapt-why-not-*`, `rtl-check-hint-*`, `learn-review-*`, `learn-continue-*`.
+- `axe-audit-v2.1.txt` : le relevé des audits axe, avec le thème et la largeur **lus dans la page**.
+
+### Correction honnête
+
+Avant le 2026-12-15 au soir, nos boucles d'audit passaient « dark 360 » comme un seul argument : ces audits n'ont testé que le thème clair à 1280 px. Les affirmations « 0 violation dans les 3 thèmes à 360 px » de la section précédente n'étaient donc pas prouvées à ce moment-là. Elles ont été refaites correctement (relevé ci-dessus) : 0 violation.
+
+### Test produit final (joué en vrai, 360 px, thème clair)
+
+1. Ouvrir : `h1` « Learn », barre Learn · Words · Insights · Settings.
+2. Comprendre quoi faire : un seul bouton principal (« Start a lesson », puis « Continue », puis « Review my words » selon la situation).
+3. Reprendre : « Bite 2 of 4 · about 1 min left », « Last finished: Evaporation ».
+4. Étudier une bite : « Words to watch », texte, Listen.
+5. Répondre, avec un indice.
+6. Autre explication : « Why not this answer », adaptation, re-question, « Barrier cleared ».
+7. Garder un mot difficile : « condensation = التكاثف » enregistré.
+8. Finir et comprendre sa progression : « This lesson in 3 lines », Insights, et Learn propose ensuite « Review my words ».
+
+### Toujours pas vérifié
+
+- Lecteur d'écran réel (VoiceOver), voix réelles sur téléphone : à faire par l'équipe.
+- Aucune mesure d'apprentissage sur des élèves.

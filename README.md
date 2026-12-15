@@ -26,25 +26,25 @@ Read → Check → Adapt → Re-check → Barrier map
 
 1. **Input.** The student pastes a lesson, imports a PDF or a photo, or picks a demo lesson. The language of the text is detected from its letters and words; the student chooses their own "help language" (Arabic, French or English).
 2. **Split.** The lesson is cut into short sections. Long texts (up to 60,000 characters) are studied in parts of up to 8,000 characters.
-3. **Check.** Each section has one comprehension question. Every wrong answer is linked to a type of barrier.
+3. **Check.** Each section has one comprehension question. Every wrong answer is linked to a type of barrier. The student can ask for progressive hints: first a short written hint (it never gives the answer), then one wrong answer is removed. A hint is not counted as a mistake.
 4. **Detect.** Three signals only:
    - the answer (and which wrong answer was chosen);
    - the words the student looks up (every word can be clicked: translation into the help language, or its meaning *in this sentence*);
    - the "I didn't get this" button with a quick reason.
 5. **Classify.** A small, explainable rule-based vote (`src/app/flow/classify-barrier.ts`) picks one of four barriers: **Hard words**, **Language**, **Missing step**, **Too dense**. This is a *hypothesis*, never a diagnosis: the next question checks it.
-6. **Adapt.** The section is shown again in the way that matches the barrier:
+6. **Adapt.** After a wrong answer, "Why not this answer" first says, kindly, why the chosen answer is not right. Then the section is shown again in the way that matches the barrier:
    - Hard words → the hard words are explained inside the text, plus a simpler rewording;
    - Language → original text and translation side by side, each with the right `lang` and `dir`;
    - Missing step → a short explanation of the missing idea, with an example;
    - Too dense → small numbered steps, one at a time, with read-aloud.
 7. **Re-check.** A new question on the same section. Right → "Barrier cleared". Wrong → another strategy is tried.
-8. **Barrier map.** At the end, a list of the bites with the barrier found and whether it was cleared, and "This lesson in 3 lines" (what was covered, which barriers were passed, which words were kept). It is stored only in the browser (`localStorage`).
+8. **Barrier map and Insights.** At the end, "This lesson in 3 lines" (the bites understood, which explanation helped, what is still hard, the words kept) and a list of the bites with the barrier found. **Insights** gathers the last 10 lessons: what was hard, what was understood after another explanation, and the questions to revisit. No score, no percentage. Everything is stored only in the browser (`localStorage`).
 
 Around the loop, four small aids (all on the device, no account, no points, no badges):
 
 - **Bites.** A lesson is shown one small card at a time: "Bite 2 of 6 · about 1 min". The time is computed from the number of words (150 words a minute) and always written "about".
 - **Words.** Every word the student looks up is kept with its translation and meaning. A card review asks "Do you remember?" (Yes / Not yet) and brings a word back after 1, 3 and then 7 days. Those numbers are our choice, not a study result.
-- **Continue where you left off.** The lesson in progress is kept on the device, without any message about time or missed days.
+- **One next step.** Learn shows one primary action: continue the lesson in progress (with the last finished bite and the time left, computed from the words), else review the words that are due, else start a lesson. No message about time or missed days.
 - **Listen.** Any bite can be read aloud by the browser's voice, at a speed chosen in Settings. If the device has no voice for the language, the app says so.
 
 **Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
@@ -56,7 +56,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - Three themes (light, dark, high contrast), text size and line spacing settings, `prefers-reduced-motion` respected (the "barrier cleared" arch is simply drawn, nothing moves), 44 px touch targets, one primary button per screen kept within thumb reach, self-hosted fonts (Atkinson Hyperlegible, Cairo, Playfair Display).
 - Every state (barrier, success, error, current page) uses an icon, a shape or text, never colour alone.
 
-**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (with and without "Continue"), new lesson, Words (empty and full), word review (question, answer, done), Settings, reading, word bubble, the four adaptations, question, barrier cleared, end summary and barrier map. We ran it in the light theme at 360 and 1280 px, the dark theme at 360 px and the high-contrast theme at 360 px. Result: no violations. We also walked through Learn and a lesson with the keyboard only, checked that nothing keeps moving when reduced motion is requested, and looked at an Arabic lesson (right to left) on the new screens at 360 px. Before and after screenshots are in `docs/design-review/`.
+**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (start, continue, review), new lesson, a bite, word bubble, reasons, the four adaptations, question with hints, "Why not this answer", re-check, barrier cleared, end summary, Words (empty and full), word review, Insights (empty and full), Settings. Each run reads the theme and the width **inside the page**, and we ran light, dark and high contrast at 360 px and 1280 px: no violations (log in `docs/design-review/axe-audit-v2.1.txt`). An earlier version of our audit script passed the theme wrongly and only tested the light theme on desktop; that is fixed and written down in PROGRESS.md. We also walked through Learn, a bite and a question with the keyboard only (visible focus everywhere, no trap), checked that nothing moves when reduced motion is requested, and ran real lessons in Arabic (right to left) and French (left to right) with the AI. Before and after screenshots are in `docs/design-review/`.
 
 **What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver) and a listen to the real Arabic and French voices on a phone are still on our list.
 
