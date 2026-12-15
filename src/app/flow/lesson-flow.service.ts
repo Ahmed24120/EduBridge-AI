@@ -3,7 +3,7 @@ import { AdaptationClient } from '../core/adaptation-client';
 import { AiError } from '../core/ai-api';
 import { BarrierMapStore } from '../core/barrier-map.store';
 import { getDemoLesson } from '../demo/demo-lessons';
-import { BarrierType, Lesson } from '../shared/models';
+import { BarrierType, Lesson, LookupKind } from '../shared/models';
 import {
   BarrierClassifier,
   FlowEvent,
@@ -13,6 +13,7 @@ import {
   currentQuestion,
   currentSection,
   initialState,
+  lookedUpWords,
   transition,
 } from './lesson-flow';
 import { classifyBarrier } from './classify-barrier';
@@ -73,8 +74,9 @@ export class LessonFlowService {
     return true;
   }
 
-  toggleWord(term: string): void {
-    this.dispatch({ type: 'TOGGLE_WORD', term });
+  /** A word or sentence looked up in a bubble: a DETECT signal for the classifier. */
+  lookUp(term: string, kind: LookupKind): void {
+    this.dispatch({ type: 'WORD_LOOKED_UP', term, kind });
   }
 
   notUnderstood(reason: BarrierType): void {
@@ -128,7 +130,7 @@ export class LessonFlowService {
     const section = currentSection(state);
     const id = ++this.requestId;
     this.loadStatus.set('loading');
-    this.adaptationClient.fetch(section, barrier, state.lesson.language, state.markedWords).then(
+    this.adaptationClient.fetch(section, barrier, state.lesson.language, lookedUpWords(state)).then(
       (adaptation) => {
         if (id !== this.requestId) return;
         this.loadStatus.set('idle');

@@ -10,18 +10,20 @@ import { BARRIER_TYPES, BarrierSignals, BarrierType } from '../shared/models';
  *   |-----------------------------------------------|--------|--------------------|
  *   | Reason chosen after "I didn't get this"       |   3    | that reason        |
  *   | Wrong option chosen (each one names a barrier)|   2    | that option's type |
- *   | 1 word marked as hard                         |   1    | VOCABULARY         |
- *   | 2 or more words marked as hard                |   2    | VOCABULARY         |
+ *   | Meaning of 1 word asked (word bubble)         |   1    | VOCABULARY         |
+ *   | Meaning of 2 or more words asked              |   2    | VOCABULARY         |
+ *   | Translation of 1 word, or 1 sentence explained|   1    | LANGUAGE           |
+ *   | 2 or more translations / sentences            |   2    | LANGUAGE           |
  *
  * Barriers already tried on this section are never chosen again. The highest score wins;
- * on a tie, the strongest source wins (reason > wrong option > marked words).
+ * on a tie, the strongest source wins (reason > wrong option > looked-up words).
  * With no signal at all it returns null, and the flow falls back to the first untried adaptation.
  */
 export const SIGNAL_POINTS = {
   reportedReason: 3,
   wrongOption: 2,
-  oneMarkedWord: 1,
-  severalMarkedWords: 2,
+  oneLookup: 1,
+  severalLookups: 2,
 } as const;
 
 export type BarrierScores = Record<BarrierType, number>;
@@ -34,12 +36,15 @@ export function scoreBarriers(signals: BarrierSignals): BarrierScores {
   if (signals.wrongOptionBarrier) {
     scores[signals.wrongOptionBarrier] += SIGNAL_POINTS.wrongOption;
   }
-  if (signals.markedWords.length === 1) {
-    scores.VOCABULARY += SIGNAL_POINTS.oneMarkedWord;
-  } else if (signals.markedWords.length >= 2) {
-    scores.VOCABULARY += SIGNAL_POINTS.severalMarkedWords;
-  }
+  const meanings = signals.lookups.filter((l) => l.kind === 'meaning').length;
+  const languageLookups = signals.lookups.length - meanings;
+  scores.VOCABULARY += lookupPoints(meanings);
+  scores.LANGUAGE += lookupPoints(languageLookups);
   return scores;
+}
+
+function lookupPoints(count: number): number {
+  return count === 0 ? 0 : count === 1 ? SIGNAL_POINTS.oneLookup : SIGNAL_POINTS.severalLookups;
 }
 
 export function classifyBarrier(signals: BarrierSignals): BarrierType | null {
@@ -48,7 +53,7 @@ export function classifyBarrier(signals: BarrierSignals): BarrierType | null {
   const order = [
     signals.reportedReason,
     signals.wrongOptionBarrier,
-    signals.markedWords.length > 0 ? 'VOCABULARY' : null,
+    ...(scores.LANGUAGE > scores.VOCABULARY ? (['LANGUAGE', 'VOCABULARY'] as const) : (['VOCABULARY', 'LANGUAGE'] as const)),
     ...BARRIER_TYPES,
   ].filter((b): b is BarrierType => b !== null);
 

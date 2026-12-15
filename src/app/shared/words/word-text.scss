@@ -1,0 +1,48 @@
+// Words look like ordinary text. They show they can be chosen on hover and with the focus ring.
+.w {
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// A word already looked up in this section: amber background AND a solid underline (not colour alone).
+.w--looked {
+  background: var(--barrier-vocabulary-bg);
+  color: var(--barrier-vocabulary-fg);
+  text-decoration: underline solid 2px;
+  text-underline-offset: 4px;
+}
+
+// Key terms of the lesson: dotted underline, as before.
+.seg--key {
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 4px;
+}
+
+// VOCABULARY adaptation: hard word in a <dfn> with its definition after it.
+.seg--dfn {
+  font-style: normal;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--barrier-vocabulary-bg);
+  color: var(--barrier-vocabulary-fg);
+  box-shadow: inset 0 0 0 2px var(--barrier-vocabulary-border);
+}
+
+.seg--note {
+  font-style: italic;
+}
+
+:host-context([data-theme='high-contrast']) .w--looked {
+  outline: 2px solid currentColor;
+}

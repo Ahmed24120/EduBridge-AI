@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { WordBubbleService } from '../../shared/words/word-bubble.service';
 import { lessonGuard } from './lesson-guard';
 import { LessonPage } from './lesson-page';
 
@@ -35,22 +36,70 @@ describe('Lesson page: reading a section', () => {
     expect(paragraphs).toEqual(flow.section()!.paragraphs);
   });
 
-  it('hard words are toggle buttons that feed the DETECT signal', async () => {
-    const { fixture, el } = await render();
-    const words = Array.from(el.querySelectorAll<HTMLButtonElement>('button.word'));
-    expect(words.map((w) => w.textContent?.trim())).toEqual(['invisible', 'water vapour', 'evaporation', 'atmosphere']);
-    expect(words[0].getAttribute('aria-pressed')).toBe('false');
+  describe('every word can be chosen (word bubble)', () => {
+    const words = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('.reader__text .w')];
+    const bubble = () => document.querySelector<HTMLElement>('.cdk-overlay-container .bubble');
+    const key = (target: HTMLElement, k: string) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
-    words[0].click();
-    await fixture.whenStable();
-    expect(words[0].getAttribute('aria-pressed')).toBe('true');
-    expect(words[0].classList).toContain('word--marked');
-    expect(flow.state()?.markedWords).toEqual(['invisible']);
+    beforeEach(() => localStorage.removeItem('edubridge.help-language'));
+    afterEach(() => TestBed.inject(WordBubbleService).close(false));
 
-    words[0].click();
-    await fixture.whenStable();
-    expect(words[0].getAttribute('aria-pressed')).toBe('false');
-    expect(flow.state()?.markedWords).toEqual([]);
+    it('one Tab stop per paragraph, then arrows move from word to word (not a button per word)', async () => {
+      const { el } = await render();
+      const paragraphs = el.querySelectorAll('.reader__text p').length;
+      expect(el.querySelectorAll('.reader__text .w[tabindex="0"]').length).toBe(paragraphs);
+      expect(el.querySelectorAll('.reader__text button').length).toBe(0);
+      const first = el.querySelector<HTMLElement>('.reader__text p .w[tabindex="0"]')!;
+      first.focus();
+      key(first, 'ArrowRight');
+      expect(document.activeElement?.textContent).toBe(words(el)[1].textContent);
+      key(document.activeElement as HTMLElement, 'End');
+      const p = first.closest('p')!;
+      expect(document.activeElement).toBe([...p.querySelectorAll('.w')].at(-1));
+      // Key terms stay visible (dotted underline).
+      expect(el.querySelector('.seg--key')?.textContent).toBe('invisible');
+    });
+
+    it('Enter opens the bubble: translation in "My language" (Arabic), offline for demo words; Escape returns to the word', async () => {
+      const { fixture, el } = await render();
+      const word = words(el).find((w) => w.textContent === 'evaporation')!;
+      word.focus();
+      key(word, 'Enter');
+      await fixture.whenStable();
+      expect(bubble()?.getAttribute('role')).toBe('dialog');
+      expect(bubble()?.textContent).toContain('التبخر');
+      expect(flow.state()?.lookups).toEqual([{ term: 'evaporation', kind: 'translation' }]);
+      expect(word.classList).toContain('w--looked');
+
+      // The meaning is shown on demand: a separate signal (VOCABULARY).
+      [...bubble()!.querySelectorAll('button')].find((b) => b.textContent?.includes('What it means here'))!.click();
+      await fixture.whenStable();
+      expect(bubble()?.textContent).toContain('تحوّل الماء من سائل إلى غاز');
+      expect(flow.state()?.lookups.map((l) => l.kind)).toEqual(['translation', 'meaning']);
+
+      key(bubble()!, 'Escape');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+      expect(bubble()).toBeNull();
+      expect(document.activeElement).toBe(word);
+    });
+
+    it('words inside the bubble can be chosen too, with "Back"; "Explain this sentence" is offered', async () => {
+      const { fixture, el } = await render();
+      words(el).find((w) => w.textContent === 'evaporation')!.click();
+      await fixture.whenStable();
+      expect([...bubble()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toContain('Explain this sentence');
+      const inner = bubble()!.querySelector<HTMLElement>('.bubble__text .w')!;
+      expect(inner.closest('[lang]')?.getAttribute('lang')).toBe('ar');
+      inner.click();
+      await fixture.whenStable();
+      const back = [...bubble()!.querySelectorAll('button')].find((b) => b.textContent?.includes('Back'))!;
+      expect(back).toBeTruthy();
+      back.click();
+      await fixture.whenStable();
+      expect(bubble()?.textContent).toContain('evaporation');
+    });
   });
 
   it('"I didn\'t get this" opens 4 reasons; a reason starts the adaptation', async () => {

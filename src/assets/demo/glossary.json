@@ -1,0 +1,127 @@
+{
+  "fraction": {
+    "ar": { "translation": "كَسْر", "meaning": "عدد يدل على جزء من شيء كامل، مثل نصف أو ربع." },
+    "fr": { "translation": "fraction", "meaning": "Un nombre qui montre une partie d'un tout, comme une moitié ou un quart." },
+    "en": { "meaning": "A number that shows a part of a whole, like a half or a quarter." }
+  },
+  "denominator": {
+    "ar": { "translation": "المَقام", "meaning": "العدد الذي تحت خط الكسر: يدل على عدد الأجزاء المتساوية التي قُسِم إليها الكل." },
+    "fr": { "translation": "dénominateur", "meaning": "Le nombre du bas d'une fraction : il dit en combien de parts égales le tout est partagé." },
+    "en": { "meaning": "The bottom number of a fraction: how many equal parts the whole is cut into." }
+  },
+  "numerator": {
+    "ar": { "translation": "البَسْط", "meaning": "العدد الذي فوق خط الكسر: يدل على عدد الأجزاء التي نأخذها." },
+    "fr": { "translation": "numérateur", "meaning": "Le nombre du haut d'une fraction : il dit combien de parts on prend." },
+    "en": { "meaning": "The top number of a fraction: how many of the parts we take." }
+  },
+  "equal parts": {
+    "ar": { "translation": "أجزاء متساوية", "meaning": "قطع لها الحجم نفسه تمامًا." },
+    "fr": { "translation": "parts égales", "meaning": "Des morceaux qui ont tous exactement la même taille." },
+    "en": { "meaning": "Pieces that are all exactly the same size." }
+  },
+  "equivalent": {
+    "ar": { "translation": "متكافئ", "meaning": "كسران متكافئان إذا كانا يدلان على الكمية نفسها، حتى لو كُتبا بأعداد مختلفة." },
+    "fr": { "translation": "équivalent", "meaning": "Deux fractions sont équivalentes si elles montrent la même quantité, même écrites avec d'autres nombres." },
+    "en": { "meaning": "Showing the same amount, even when written with different numbers." }
+  },
+  "multiplying": {
+    "ar": { "translation": "الضَّرْب", "meaning": "هنا: ضرب البسط والمقام في العدد نفسه، فيبقى الكسر بالقيمة نفسها." },
+    "fr": { "translation": "en multipliant", "meaning": "Ici : on multiplie le haut et le bas de la fraction par le même nombre, et sa valeur ne change pas." },
+    "en": { "meaning": "Here: you multiply the top and the bottom by the same number, so the value stays the same." }
+  },
+  "amount": {
+    "ar": { "translation": "كمية", "meaning": "مقدار الشيء، أي كم منه لدينا." },
+    "fr": { "translation": "quantité", "meaning": "Combien il y a de quelque chose." },
+    "en": { "meaning": "How much there is of something." }
+  },
+  "common denominator": {
+    "ar": { "translation": "مقام مشترك", "meaning": "عدد واحد يقبل القسمة على المقامين دون باقٍ، فنكتب به الكسرين قبل جمعهما." },
+    "fr": { "translation": "dénominateur commun", "meaning": "Un même nombre que les deux dénominateurs divisent exactement, pour écrire les deux fractions avant de les additionner." },
+    "en": { "meaning": "One number that both bottom numbers divide into exactly, so both fractions can use it." }
+  },
+  "divide into": {
+    "ar": { "translation": "يقبل القسمة على", "meaning": "هنا: يقسم العدد قسمة تامة دون أن يبقى باقٍ." },
+    "fr": { "translation": "diviser exactement", "meaning": "Ici : un nombre en divise un autre sans reste." },
+    "en": { "meaning": "Here: goes into a number exactly, with nothing left over." }
+  },
+  "rewrite": {
+    "ar": { "translation": "أعِد الكتابة", "meaning": "اكتب الكسر بشكل آخر له القيمة نفسها." },
+    "fr": { "translation": "réécrire", "meaning": "Écrire la fraction autrement, avec la même valeur." },
+    "en": { "meaning": "Write the fraction in another way that has the same value." }
+  },
+  "invisible": {
+    "ar": { "translation": "غير مرئي", "meaning": "لا يمكن رؤيته بالعين." },
+    "fr": { "translation": "invisible", "meaning": "Qu'on ne peut pas voir avec les yeux." },
+    "en": { "meaning": "Not possible to see with your eyes." }
+  },
+  "water vapour": {
+    "ar": { "translation": "بخار الماء", "meaning": "الماء عندما يكون غازًا في الهواء، ولا نراه." },
+    "fr": { "translation": "vapeur d'eau", "meaning": "L'eau sous forme de gaz dans l'air ; on ne la voit pas." },
+    "en": { "meaning": "Water as a gas in the air; you cannot see it." }
+  },
+  "evaporation": {
+    "ar": { "translation": "التبخر", "meaning": "تحوّل الماء من سائل إلى غاز عندما يسخن." },
+    "fr": { "translation": "évaporation", "meaning": "Quand l'eau chauffée passe de l'état liquide à l'état de gaz." },
+    "en": { "meaning": "When warmed water changes from a liquid into a gas." }
+  },
+  "atmosphere": {
+    "ar": { "translation": "الغلاف الجوي", "meaning": "طبقة الهواء التي تحيط بالأرض." },
+    "fr": { "translation": "atmosphère", "meaning": "La couche d'air qui entoure la Terre." },
+    "en": { "meaning": "The layer of air around the Earth." }
+  },
+  "condensation": {
+    "ar": { "translation": "التكاثف", "meaning": "تحوّل بخار الماء من غاز إلى قطرات سائلة عندما يبرد." },
+    "fr": { "translation": "condensation", "meaning": "Quand la vapeur d'eau refroidit et redevient de petites gouttes liquides." },
+    "en": { "meaning": "When water vapour cools and turns back into tiny liquid drops." }
+  },
+  "droplets": {
+    "ar": { "translation": "قُطَيرات", "meaning": "قطرات ماء صغيرة جدًا." },
+    "fr": { "translation": "gouttelettes", "meaning": "De toutes petites gouttes d'eau." },
+    "en": { "meaning": "Very small drops of water." }
+  },
+  "specks": {
+    "ar": { "translation": "ذرّات", "meaning": "حبيبات صغيرة جدًا، هنا حبيبات الغبار في الهواء." },
+    "fr": { "translation": "grains", "meaning": "De très petits morceaux, ici des grains de poussière dans l'air." },
+    "en": { "meaning": "Very tiny bits, here tiny bits of dust in the air." }
+  },
+  "precipitation": {
+    "ar": { "translation": "الهطول", "meaning": "الماء الذي يسقط من السحب: مطر أو ثلج أو برد." },
+    "fr": { "translation": "précipitations", "meaning": "L'eau qui tombe des nuages : pluie, neige ou grêle." },
+    "en": { "meaning": "Water that falls from clouds: rain, snow, sleet or hail." }
+  },
+  "sleet": {
+    "ar": { "translation": "مطر ثلجي", "meaning": "مطر ممزوج بثلج أو بقطع جليد صغيرة." },
+    "fr": { "translation": "neige fondue", "meaning": "De la pluie mélangée à de la neige ou à de petits morceaux de glace." },
+    "en": { "meaning": "Rain mixed with snow or with small bits of ice." }
+  },
+  "hail": {
+    "ar": { "translation": "البَرَد", "meaning": "كرات صغيرة من الجليد تسقط من السحب." },
+    "fr": { "translation": "grêle", "meaning": "De petites boules de glace qui tombent des nuages." },
+    "en": { "meaning": "Small balls of ice that fall from clouds." }
+  },
+  "temperature": {
+    "ar": { "translation": "درجة الحرارة", "meaning": "مقدار حرارة الهواء أو برودته." },
+    "fr": { "translation": "température", "meaning": "À quel point l'air est chaud ou froid." },
+    "en": { "meaning": "How hot or cold the air is." }
+  },
+  "runoff": {
+    "ar": { "translation": "الجريان السطحي", "meaning": "ماء المطر الذي يسيل فوق الأرض حتى يصل إلى الأنهار والبحيرات والمحيطات." },
+    "fr": { "translation": "ruissellement", "meaning": "L'eau de pluie qui coule sur le sol jusqu'aux rivières, aux lacs et aux océans." },
+    "en": { "meaning": "Rainwater that flows over the ground into rivers, lakes and oceans." }
+  },
+  "soaks": {
+    "ar": { "translation": "يتسرب", "meaning": "يدخل الماء ببطء داخل التربة." },
+    "fr": { "translation": "s'infiltre", "meaning": "L'eau entre lentement dans le sol." },
+    "en": { "meaning": "Goes slowly into the soil." }
+  },
+  "groundwater": {
+    "ar": { "translation": "المياه الجوفية", "meaning": "الماء الموجود تحت سطح الأرض، داخل التربة والصخور." },
+    "fr": { "translation": "eaux souterraines", "meaning": "L'eau qui se trouve sous la surface, dans le sol et les roches." },
+    "en": { "meaning": "Water that is under the ground, in the soil and rocks." }
+  },
+  "cycle": {
+    "ar": { "translation": "دورة", "meaning": "سلسلة من المراحل تتكرر من جديد بالترتيب نفسه." },
+    "fr": { "translation": "cycle", "meaning": "Une suite d'étapes qui recommence toujours dans le même ordre." },
+    "en": { "meaning": "A set of steps that starts again and again in the same order." }
+  }
+}
