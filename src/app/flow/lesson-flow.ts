@@ -33,7 +33,9 @@ export type FlowEvent =
   | { type: 'START_CHECK' }
   | { type: 'ANSWER'; optionId: string }
   | { type: 'TRY_AGAIN' }
-  | { type: 'NEXT' };
+  | { type: 'NEXT' }
+  /** A pasted lesson's adaptation arrived from the AI service (demo lessons already contain theirs). */
+  | { type: 'ADAPTATION_LOADED'; sectionId: string; adaptation: Adaptation };
 
 export interface FlowState {
   readonly lesson: Lesson;
@@ -153,6 +155,17 @@ export function transition(
       return { ...state, phase: 'recheck', lastOptionId: null };
     }
 
+    case 'ADAPTATION_LOADED': {
+      const index = state.lesson.sections.findIndex((s) => s.id === event.sectionId);
+      if (index < 0) return state;
+      const sections = state.lesson.sections.map((section, i) =>
+        i === index
+          ? { ...section, adaptations: { ...section.adaptations, [event.adaptation.type]: event.adaptation } }
+          : section,
+      );
+      return { ...state, lesson: { ...state.lesson, sections } };
+    }
+
     case 'NEXT': {
       if (state.phase !== 'passed' && state.phase !== 'cleared' && state.phase !== 'still-hard') return state;
       const nextIndex = state.sectionIndex + 1;
@@ -171,14 +184,15 @@ export function transition(
 // ---------- Helpers ----------
 
 /**
- * Picks the next barrier to try. It must have an adaptation in this section, must not have been
- * tried yet, and there must still be a re-check question for it. Otherwise the section is "still hard".
+ * Picks the next barrier to try. It must not have been tried yet, there must still be a re-check
+ * question for it, and it must have an adaptation in this section, or the lesson must be a pasted one
+ * (its adaptations are made on demand by the AI service). Otherwise the section is "still hard".
  */
 function adaptOrGiveUp(state: FlowState, classify: BarrierClassifier): FlowState {
   const section = currentSection(state);
   const hasQuestionLeft = state.tried.length < section.recheck.length;
-  const usable = (b: BarrierType | null): b is BarrierType =>
-    b !== null && !state.tried.includes(b) && section.adaptations[b] !== undefined;
+  const canAdapt = (b: BarrierType) => section.adaptations[b] !== undefined || state.lesson.source === 'pasted';
+  const usable = (b: BarrierType | null): b is BarrierType => b !== null && !state.tried.includes(b) && canAdapt(b);
 
   const suggested = classify({
     wrongOptionBarrier: state.wrongOptionBarrier,

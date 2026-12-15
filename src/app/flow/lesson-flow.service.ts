@@ -1,4 +1,6 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { AdaptationClient } from '../core/adaptation-client';
+import { AiError } from '../core/ai-api';
 import { BarrierMapStore } from '../core/barrier-map.store';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { BarrierType, Lesson } from '../shared/models';
@@ -15,7 +17,7 @@ import {
 } from './lesson-flow';
 import { classifyBarrier } from './classify-barrier';
 
-/** Classifier used by the flow: the rule-based one by default (step 15 may add LLM help on pasted text). */
+/** Classifier used by the flow: the rule-based one (also for pasted lessons, see PROGRESS.md « Décisions »). */
 export const BARRIER_CLASSIFIER = new InjectionToken<BarrierClassifier>('BARRIER_CLASSIFIER', {
   providedIn: 'root',
   factory: () => classifyBarrier,
@@ -29,7 +31,12 @@ export const BARRIER_CLASSIFIER = new InjectionToken<BarrierClassifier>('BARRIER
 export class LessonFlowService {
   private readonly classify = inject(BARRIER_CLASSIFIER);
   private readonly mapStore = inject(BarrierMapStore);
+  private readonly adaptationClient = inject(AdaptationClient);
   private readonly stateSignal = signal<FlowState | null>(null);
+  private readonly loadStatus = signal<'idle' | 'loading' | 'failed'>('idle');
+  private readonly loadError = signal('');
+  /** Ignores answers that arrive after the student has moved on. */
+  private requestId = 0;
 
   /** Null until a lesson is started. */
   readonly state = this.stateSignal.asReadonly();
@@ -41,12 +48,18 @@ export class LessonFlowService {
   readonly adaptation = computed(() => this.select(currentAdaptation));
   readonly barrier = computed(() => this.select(currentBarrier));
   readonly entries = computed(() => this.stateSignal()?.entries ?? []);
+  /** For a pasted lesson, the adaptation is fetched when the student needs it. */
+  readonly adaptationStatus = this.loadStatus.asReadonly();
+  /** Message for the student when the adaptation could not be prepared. */
+  readonly adaptationError = this.loadError.asReadonly();
   readonly progress = computed(() => {
     const state = this.stateSignal();
     return state ? { current: state.sectionIndex + 1, total: state.lesson.sections.length } : null;
   });
 
   start(lesson: Lesson): void {
+    this.requestId++;
+    this.loadStatus.set('idle');
     this.stateSignal.set(initialState(lesson));
   }
 
@@ -84,6 +97,11 @@ export class LessonFlowService {
     this.dispatch({ type: 'NEXT' });
   }
 
+  /** After a failure, asks the AI service again for the current adaptation. */
+  retryAdaptation(): void {
+    this.ensureAdaptation();
+  }
+
   private dispatch(event: FlowEvent): void {
     const state = this.stateSignal();
     if (!state) return;
@@ -93,6 +111,37 @@ export class LessonFlowService {
     if (next.entries !== state.entries) {
       this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries: [...next.entries] });
     }
+    if (next.phase !== state.phase || next.tried !== state.tried) {
+      this.ensureAdaptation();
+    }
+  }
+
+  /** In the ADAPT phase of a pasted lesson, fetches the missing adaptation (demo lessons have theirs). */
+  private ensureAdaptation(): void {
+    const state = this.stateSignal();
+    const barrier = state ? currentBarrier(state) : null;
+    if (!state || state.phase !== 'adapt' || !barrier || currentAdaptation(state)) {
+      this.requestId++;
+      this.loadStatus.set('idle');
+      return;
+    }
+    const section = currentSection(state);
+    const id = ++this.requestId;
+    this.loadStatus.set('loading');
+    this.adaptationClient.fetch(section, barrier, state.lesson.language, state.markedWords).then(
+      (adaptation) => {
+        if (id !== this.requestId) return;
+        this.loadStatus.set('idle');
+        this.dispatch({ type: 'ADAPTATION_LOADED', sectionId: section.id, adaptation });
+      },
+      (error: unknown) => {
+        if (id !== this.requestId) return;
+        this.loadError.set(
+          error instanceof AiError ? error.message : 'The AI service is not available right now. You can still use a demo lesson.',
+        );
+        this.loadStatus.set('failed');
+      },
+    );
   }
 
   private select<T>(selector: (state: FlowState) => T): T | null {

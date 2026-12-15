@@ -1,8 +1,12 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { BARRIERS } from '../../shared/barriers';
 import { BARRIER_TYPES, BarrierType } from '../../shared/models';
+import { AdaptationClient } from '../../core/adaptation-client';
+import { AiError } from '../../core/ai-api';
+import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonPage } from './lesson-page';
 
 describe('Adaptation screens', () => {
@@ -105,4 +109,46 @@ describe('Adaptation screens', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('.adapt__header')?.textContent).toContain('Not quite');
   });
+
+  describe('pasted lesson (adaptation made by the AI service)', () => {
+    async function renderPasted(fetchAdaptation: Mock) {
+      await TestBed.configureTestingModule({
+        imports: [LessonPage],
+        providers: [provideRouter([]), { provide: AdaptationClient, useValue: { fetch: fetchAdaptation } }],
+      }).compileComponents();
+      flow = TestBed.inject(LessonFlowService);
+      const demo = getDemoLesson('water-cycle')!;
+      flow.start({ ...demo, source: 'pasted', sections: demo.sections.map((s) => ({ ...s, adaptations: {} })) });
+      flow.notUnderstood('DENSITY');
+      const fixture = TestBed.createComponent(LessonPage);
+      await fixture.whenStable();
+      return { fixture, el: fixture.nativeElement as HTMLElement };
+    }
+
+    it('shows a calm waiting panel with the badge while the explanation is prepared', async () => {
+      const { el } = await renderPasted(vi.fn().mockReturnValue(new Promise(() => undefined)));
+      expect(el.querySelector('app-barrier-badge')).not.toBeNull();
+      expect(el.querySelector('.adapt__loading')?.textContent).toContain('Preparing another way to explain this part');
+      expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
+    });
+
+    it('on failure: clear message, "Try again" and "Use a demo lesson", never a raw error', async () => {
+      const fetchAdaptation = vi
+        .fn()
+        .mockRejectedValueOnce(new AiError('busy', 'Too many requests right now. Please wait a minute.'))
+        .mockResolvedValueOnce({ type: 'DENSITY', steps: ['First small step.', 'Second small step.'] });
+      const { fixture, el } = await renderPasted(fetchAdaptation);
+      await fixture.whenStable();
+      const card = el.querySelector('.error-card')!;
+      expect(card.textContent).toContain('Too many requests right now. Please wait a minute.');
+      expect(card.querySelector('a')?.textContent?.trim()).toBe('Use a demo lesson');
+
+      Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Try again')!.click();
+      await fixture.whenStable();
+      await fixture.whenStable();
+      expect(el.querySelector('.error-card')).toBeNull();
+      expect(el.textContent).toContain('First small step.');
+    });
+  });
 });
+

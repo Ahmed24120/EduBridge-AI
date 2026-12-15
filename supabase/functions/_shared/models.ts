@@ -20,6 +20,8 @@ export type LessonLanguage = z.infer<typeof lessonLanguageSchema>;
 
 /** Maximum length of a pasted lesson (DESIGN.md §5, screen 2). */
 export const MAX_LESSON_CHARS = 8000;
+/** Below this, there is not enough text to make sections and questions (checked in the front and the function). */
+export const MIN_LESSON_CHARS = 120;
 
 const id = z.string().trim().min(1).max(64);
 const text = z.string().trim().min(1);
