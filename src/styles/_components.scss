@@ -336,6 +336,15 @@ input[type='range'].skeuo-slider {
   border: 2px solid #000000;
 }
 
+// ---------- Inline error / warning line (v2.1): icon + text, never colour alone ----------
+.inline-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--error);
+}
+
 // ---------- Error card (AI service unavailable): icon + title + text + way out ----------
 .error-card {
   display: flex;

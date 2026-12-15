@@ -55,3 +55,30 @@
   border-radius: var(--radius-md);
   min-width: 0;
 }
+
+// "Words to watch": plain text (not buttons): the words themselves are chosen in the text below.
+.watch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.watch__title {
+  margin: 0;
+  color: var(--on-surface-muted);
+}
+
+.watch__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--surface-container);
+  }
+}

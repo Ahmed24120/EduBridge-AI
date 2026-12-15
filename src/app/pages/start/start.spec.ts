@@ -53,6 +53,7 @@ describe('Start screen', () => {
 
     const textarea = el.querySelector('textarea')!;
     expect(el.querySelector('#lesson-error')?.textContent).toContain('Paste some lesson text first.');
+    expect(el.querySelector('#lesson-error')?.classList).toContain('inline-error'); // one shared error style
     expect(textarea.getAttribute('aria-invalid')).toBe('true');
     expect(textarea.getAttribute('aria-describedby')).toContain('lesson-error');
     expect(document.activeElement).toBe(textarea);

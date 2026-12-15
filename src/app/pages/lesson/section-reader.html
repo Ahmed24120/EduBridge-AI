@@ -2,6 +2,17 @@
   <h2 #heading id="section-title" class="text-headline-md" tabindex="-1" [attr.lang]="language()" [attr.dir]="dir()">
     {{ flow.section()?.title }}
   </h2>
+  @if (keyTerms().length) {
+    <div class="watch">
+      <p id="watch-title" class="text-label-lg watch__title">Words to watch</p>
+      <ul class="watch__list" aria-labelledby="watch-title" [attr.lang]="language()" [attr.dir]="dir()">
+        @for (term of keyTerms(); track term) {
+          <li class="text-body-md">{{ term }}</li>
+        }
+      </ul>
+    </div>
+  }
+
   <p id="words-hint" class="text-body-md text-muted">
     Choose any word to see it in your language. Underlined words are often hard. With a keyboard: Tab to a
     paragraph, then use the arrow keys and Enter.

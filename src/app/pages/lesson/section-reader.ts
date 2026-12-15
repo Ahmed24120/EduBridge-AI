@@ -27,6 +27,8 @@ export class SectionReader {
   protected readonly dir = computed(() => (this.language() === 'ar' ? 'rtl' : 'ltr'));
   /** Key of this bite's voice (read aloud), to highlight the paragraph being read. */
   protected readonly speechKey = computed(() => `bite-${this.flow.section()?.id ?? ''}`);
+  /** The bite's key terms (from the lesson data): a short list to look out for while reading. */
+  protected readonly keyTerms = computed(() => (this.flow.section()?.keyTerms ?? []).slice(0, 6));
   protected readonly plainParagraphs = computed(() => this.flow.section()?.paragraphs ?? []);
   protected readonly paragraphs = computed(() => {
     const section = this.flow.section();

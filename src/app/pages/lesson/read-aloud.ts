@@ -10,7 +10,7 @@ import { LessonLanguage } from '../../shared/models';
   template: `
     <div class="read-aloud">
       @if (problem(); as message) {
-        <p class="text-label-lg read-aloud__problem">
+        <p class="inline-error text-label-lg read-aloud__problem">
           <app-icon name="error" />
           {{ message }}
         </p>
@@ -30,7 +30,7 @@ import { LessonLanguage } from '../../shared/models';
             {{ label() }}
           </button>
           @if (failure(); as message) {
-            <p class="text-label-lg read-aloud__problem" role="status">
+            <p class="inline-error text-label-lg read-aloud__problem" role="status">
               <app-icon name="error" />
               {{ message }}
             </p>

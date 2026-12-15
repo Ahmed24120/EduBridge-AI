@@ -25,12 +25,30 @@ import { BarrierMap } from '../../shared/models';
           <h3 id="summary-title" class="text-title-md">This lesson in 3 lines</h3>
           <ol class="summary__lines text-body-lg">
             <li>
-              You went through {{ bites() }} {{ bites() === 1 ? 'bite' : 'bites' }}:
-              @for (title of shownTitles(); track $index; let last = $last) {
-                <span [attr.lang]="langOf(title)" [attr.dir]="dirOf(langOf(title))">{{ title }}</span>{{ last ? (moreTitles() ? ' and ' + moreTitles() + ' more.' : '.') : ', ' }}
+              @if (understood().length) {
+                You understood:
+                @for (title of shownUnderstood(); track $index; let last = $last) {
+                  <span [attr.lang]="langOf(title)" [attr.dir]="dirOf(langOf(title))">{{ title }}</span>{{ last ? (moreUnderstood() ? ' and ' + moreUnderstood() + ' more.' : '.') : ', ' }}
+                }
+              } @else {
+                This time no bite was clear yet, and that is okay: each one is marked so you can come back.
               }
             </li>
-            <li>{{ barrierLine() }}</li>
+            <li>
+              @if (helped(); as text) {
+                {{ text }}
+              }
+              @if (hard().length) {
+                Still hard:
+                @for (title of hard(); track $index; let last = $last) {
+                  <span [attr.lang]="langOf(title)" [attr.dir]="dirOf(langOf(title))">{{ title }}</span>{{ last ? '.' : ', ' }}
+                }
+                It is in Insights, so you can come back to it.
+              }
+              @if (!helped() && !hard().length) {
+                No barrier this time: you understood every bite first time.
+              }
+            </li>
             <li>{{ wordsLine() }}</li>
           </ol>
           @if (wordCount() > 0) {
@@ -48,7 +66,7 @@ import { BarrierMap } from '../../shared/models';
           <p class="text-body-md text-muted">This can take up to a minute.</p>
         }
         @if (nextError(); as message) {
-          <p id="next-error" class="lesson-map__error text-label-lg">
+          <p id="next-error" class="inline-error lesson-map__error text-label-lg">
             <app-icon name="error" size="24px" />
             {{ message }}
           </p>
@@ -113,13 +131,6 @@ import { BarrierMap } from '../../shared/models';
       padding-inline-start: var(--space-4);
     }
 
-    .lesson-map__error {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      margin: 0;
-      color: var(--error);
-    }
   `,
 })
 export class LessonMap {
@@ -136,18 +147,22 @@ export class LessonMap {
 
   // "This lesson in 3 lines": what the lesson covered, which barriers were passed, which words were kept.
   // It says what happened, never how much was learned (we cannot know that).
-  protected readonly bites = computed(() => this.flow.lesson()?.sections.length ?? 0);
-  protected readonly shownTitles = computed(() => (this.flow.lesson()?.sections ?? []).slice(0, 3).map((s) => s.title));
-  protected readonly moreTitles = computed(() => Math.max(0, this.bites() - 3));
-  protected readonly barrierLine = computed(() => {
-    const entries = this.flow.entries();
-    const cleared = [...new Set(entries.filter((e) => e.status === 'cleared').flatMap((e) => e.barriers))];
-    const stillHard = entries.filter((e) => e.status === 'still-hard').length;
-    const parts: string[] = [];
-    if (cleared.length) parts.push(`You got past: ${cleared.map((b) => BARRIERS[b].label).join(', ')}.`);
-    if (stillHard) parts.push(`${stillHard} ${stillHard === 1 ? 'bite is' : 'bites are'} still hard: it is marked on your map.`);
-    return parts.length ? parts.join(' ') : 'No barrier this time: you understood every bite first time.';
+  /** Bites understood (first time or after another explanation), in order. */
+  protected readonly understood = computed(() =>
+    this.flow.entries().filter((e) => e.status !== 'still-hard').map((e) => e.sectionTitle),
+  );
+  protected readonly shownUnderstood = computed(() => this.understood().slice(0, 3));
+  protected readonly moreUnderstood = computed(() => Math.max(0, this.understood().length - 3));
+  /** Which ways of explaining helped (last barrier of each cleared bite). */
+  protected readonly helped = computed(() => {
+    const cleared = [
+      ...new Set(this.flow.entries().filter((e) => e.status === 'cleared').flatMap((e) => e.barriers.slice(-1))),
+    ];
+    return cleared.length ? `Another explanation helped: ${cleared.map((b) => BARRIERS[b].label).join(', ')}.` : '';
   });
+  protected readonly hard = computed(() =>
+    this.flow.entries().filter((e) => e.status === 'still-hard').map((e) => e.sectionTitle),
+  );
   protected readonly wordCount = computed(() => {
     const title = this.flow.lesson()?.title;
     return this.notebook.words().filter((w) => w.lessonTitle === title).length;
