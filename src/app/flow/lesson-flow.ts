@@ -52,8 +52,8 @@ export interface FlowState {
 }
 
 /**
- * Chooses the barrier to adapt for. Step 5 uses `simpleClassifier`;
- * step 9 replaces it with the rule-based `classifyBarrier`.
+ * Chooses the barrier to adapt for. The app uses the rule-based `classifyBarrier`
+ * (classify-barrier.ts); `simpleClassifier` is the default of the pure function.
  * May return null or a barrier that cannot be used: the machine then falls back safely.
  */
 export type BarrierClassifier = (signals: BarrierSignals) => BarrierType | null;
