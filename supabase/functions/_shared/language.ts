@@ -115,3 +115,27 @@ export function translationProblem(
   }
   return null;
 }
+
+/**
+ * Checks a word or passage explanation written for the student: translation and meaning
+ * must be in the help language. Returns the problem, or null.
+ */
+export function explanationProblem(
+  explanation: { translation: string | null; meaning: string },
+  textLanguage: TextLanguage,
+  helpLanguage: TextLanguage,
+): string | null {
+  const name = SCRIPT_NAMES[helpLanguage];
+  const { translation, meaning } = explanation;
+  if (helpLanguage !== textLanguage) {
+    if (!translation) return `Give the translation into ${name}.`;
+    if (scriptShares(translation).letters > 0 && !isInScriptOf(translation, helpLanguage)) {
+      return `The translation must be written in ${name}.`;
+    }
+  }
+  if (!isInScriptOf(meaning, helpLanguage)) return `"meaning" must be written in ${name}.`;
+  if (helpLanguage !== 'ar' && words(meaning).length >= 8 && detectLanguage(meaning) !== helpLanguage) {
+    return `"meaning" must be written in ${name}.`;
+  }
+  return null;
+}
