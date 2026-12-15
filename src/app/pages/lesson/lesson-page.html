@@ -20,10 +20,10 @@
       }
     </header>
 
-    @switch (flow.phase()) {
-      @case ('read') {
-        <app-section-reader />
-      }
+    @if (flow.phase() === 'read') {
+      <app-section-reader />
+    } @else if (showsQuestion()) {
+      <app-question-card />
     }
   </div>
 }

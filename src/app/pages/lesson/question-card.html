@@ -1,0 +1,66 @@
+@if (question(); as q) {
+  <section class="reading-surface question" aria-labelledby="question-title">
+    <h2 #heading id="question-title" class="text-headline-md" tabindex="-1">
+      {{ isRecheck() ? 'One more question' : 'Check your understanding' }}
+    </h2>
+
+    <form class="question__form" novalidate (submit)="submit($event)">
+      <fieldset
+        class="question__fieldset"
+        [attr.lang]="language()"
+        [attr.dir]="dir()"
+        [attr.aria-describedby]="missingAnswer() ? 'answer-error' : null"
+        [disabled]="passed()"
+      >
+        <legend class="text-title-lg question__prompt">{{ q.prompt }}</legend>
+        <div class="options">
+          @for (option of q.options; track option.id) {
+            <label
+              class="option"
+              [class.option--correct]="passed() && option.id === q.correctOptionId"
+            >
+              <input
+                type="radio"
+                name="answer"
+                [value]="option.id"
+                [checked]="selected() === option.id"
+                (change)="choose(option.id)"
+              />
+              <span class="text-body-lg option__text">{{ option.text }}</span>
+              @if (passed() && option.id === q.correctOptionId) {
+                <span class="option__status text-label-lg" lang="en" dir="ltr">
+                  <app-icon name="check" />
+                  Correct
+                </span>
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (missingAnswer()) {
+        <p id="answer-error" class="question__error text-label-lg">
+          <app-icon name="error" />
+          Choose an answer first.
+        </p>
+      }
+
+      @if (!passed()) {
+        <button type="submit" class="btn skeuo-amber question__submit">Submit</button>
+      }
+    </form>
+
+    @if (passed()) {
+      <div class="success">
+        <p class="text-title-lg success__title">
+          <app-icon name="check-circle" size="1.5em" />
+          Correct! You understood this section.
+        </p>
+        <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
+          {{ isLastSection() ? 'See your barrier map' : 'Next section' }}
+          <app-icon name="arrow-forward" />
+        </button>
+      </div>
+    }
+  </section>
+}
