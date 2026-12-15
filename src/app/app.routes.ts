@@ -25,6 +25,16 @@ export const routes: Routes = [
   // v2.1: "Map" became "Insights"; old links still work.
   { path: 'map', redirectTo: 'insights' },
   {
+    path: 'review',
+    loadComponent: () => import('./pages/review/review-hub').then((m) => m.ReviewHub),
+    title: 'Review · EduBridge AI',
+  },
+  {
+    path: 'review/questions',
+    loadComponent: () => import('./pages/review/practice-page').then((m) => m.PracticePage),
+    title: 'Practise my questions · EduBridge AI',
+  },
+  {
     path: 'words',
     loadComponent: () => import('./pages/words/words-page').then((m) => m.WordsPage),
     title: 'Words · EduBridge AI',

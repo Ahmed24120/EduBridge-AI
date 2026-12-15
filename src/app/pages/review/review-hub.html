@@ -1,0 +1,66 @@
+<div class="page">
+  <header class="page-header">
+    <h1 id="review-title" class="text-headline-lg" tabindex="-1">Review</h1>
+    <p class="text-body-lg">Practise what was hard. Everything stays on this device.</p>
+  </header>
+
+  @if (!primary()) {
+    <section class="card" aria-labelledby="review-title">
+      <div class="empty-state">
+        <p class="text-body-lg">
+          Nothing to review yet. When you answer a question wrongly or look up a word, it comes here so you can
+          practise it again.
+        </p>
+        <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
+      </div>
+    </section>
+  } @else {
+    <section class="card review-hub__block" aria-labelledby="questions-title">
+      <h2 id="questions-title" class="text-title-lg">Questions to fix</h2>
+      @if (mistakes().length) {
+        <p class="text-body-md">
+          {{ mistakes().length }} {{ mistakes().length === 1 ? 'question' : 'questions' }} ·
+          {{ dueQuestions() }} ready to practise now.
+        </p>
+        <a routerLink="/review/questions" class="btn" [class.skeuo-amber]="primary() === 'questions'" [class.btn--secondary]="primary() !== 'questions'">
+          Practise my questions
+        </a>
+        <ul class="list">
+          @for (m of mistakes(); track m.id) {
+            <li class="list-row review-hub__row">
+              <div class="review-hub__text">
+                <span class="text-body-lg" [attr.lang]="m.language" [attr.dir]="dirOf(m.language)">{{ m.question.prompt }}</span>
+                <span class="text-label-sm text-muted">
+                  <span>{{ status(m) }}</span> ·
+                  <span [attr.lang]="langDir(m.sectionTitle).lang" [attr.dir]="langDir(m.sectionTitle).dir">{{ m.sectionTitle }}</span>
+                </span>
+              </div>
+              <button type="button" class="btn btn--secondary review-hub__remove" [attr.aria-label]="'Remove this question: ' + m.question.prompt" (click)="remove(m)">
+                <app-icon name="close" />
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md">No question to fix. Wrong answers from your lessons will come here.</p>
+      }
+    </section>
+
+    <section class="card review-hub__block" aria-labelledby="words-hub-title">
+      <h2 id="words-hub-title" class="text-title-lg">Words</h2>
+      @if (wordCount()) {
+        <p class="text-body-md">
+          {{ wordCount() }} {{ wordCount() === 1 ? 'word' : 'words' }} · {{ dueWords() }} ready to review now.
+        </p>
+        <div class="review-hub__actions">
+          <a routerLink="/words/review" class="btn" [class.skeuo-amber]="primary() === 'words'" [class.btn--secondary]="primary() !== 'words'">
+            Review my words
+          </a>
+          <a routerLink="/words" class="btn btn--text">See all my words</a>
+        </div>
+      } @else {
+        <p class="text-body-md">Choose a word while you read and it will be kept here.</p>
+      }
+    </section>
+  }
+</div>

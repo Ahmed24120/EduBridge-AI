@@ -21,12 +21,23 @@
 
   @if (next === 'review') {
     <section class="card learn__review" aria-labelledby="review-title">
-      <h2 id="review-title" class="text-title-lg">Words to review</h2>
-      <p class="text-body-lg">
-        {{ dueWords }} {{ dueWords === 1 ? 'word is' : 'words are' }} ready to review. Remembering a word works
-        better than reading it again.
-      </p>
-      <a routerLink="/words/review" class="btn skeuo-amber learn__cta">Review my words</a>
+      @if (dueQuestions > 0) {
+        <h2 id="review-title" class="text-title-lg">Questions to fix</h2>
+        <p class="text-body-lg">
+          {{ dueQuestions }} {{ dueQuestions === 1 ? 'question is' : 'questions are' }} ready to practise
+          @if (dueWords > 0) {
+            , and {{ dueWords }} {{ dueWords === 1 ? 'word' : 'words' }}
+          }. Trying again works better than reading again.
+        </p>
+        <a routerLink="/review/questions" class="btn skeuo-amber learn__cta">Practise my questions</a>
+      } @else {
+        <h2 id="review-title" class="text-title-lg">Words to review</h2>
+        <p class="text-body-lg">
+          {{ dueWords }} {{ dueWords === 1 ? 'word is' : 'words are' }} ready to review. Remembering a word works
+          better than reading it again.
+        </p>
+        <a routerLink="/words/review" class="btn skeuo-amber learn__cta">Review my words</a>
+      }
     </section>
   }
 

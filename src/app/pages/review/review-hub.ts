@@ -1,0 +1,44 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MistakeNotebook, SavedMistake } from '../../core/mistake-notebook';
+import { WordNotebook } from '../../core/word-notebook';
+import { Icon } from '../../shared/icon/icon';
+import { dirOf } from '../../shared/language';
+import { textLangDir } from '../../shared/language-ui';
+
+/** /review (v2.2): what to practise again — the questions answered wrongly, and the words looked up. */
+@Component({
+  selector: 'app-review-hub',
+  imports: [RouterLink, Icon],
+  templateUrl: './review-hub.html',
+  styleUrl: './review-hub.scss',
+})
+export class ReviewHub {
+  private readonly mistakesStore = inject(MistakeNotebook);
+  private readonly words = inject(WordNotebook);
+  private readonly announcer = inject(LiveAnnouncer);
+  private readonly now = Date.now();
+
+  protected readonly dirOf = dirOf;
+  protected readonly langDir = textLangDir;
+  protected readonly mistakes = this.mistakesStore.mistakes;
+  protected readonly dueQuestions = computed(() => this.mistakesStore.dueCount(this.now));
+  protected readonly wordCount = this.words.count;
+  protected readonly dueWords = computed(() => this.words.dueCount(this.now));
+  /** One primary action: questions first, then words. */
+  protected readonly primary = computed<'questions' | 'words' | null>(() =>
+    this.mistakes().length ? 'questions' : this.wordCount() ? 'words' : null,
+  );
+
+  protected status(m: SavedMistake): string {
+    if (m.dueAt <= this.now) return 'Ready to practise';
+    const days = Math.ceil((m.dueAt - this.now) / 86_400_000);
+    return `Next practice in ${days} ${days === 1 ? 'day' : 'days'}`;
+  }
+
+  protected remove(m: SavedMistake): void {
+    this.mistakesStore.remove(m.id);
+    void this.announcer.announce('Question removed from your review.');
+  }
+}
