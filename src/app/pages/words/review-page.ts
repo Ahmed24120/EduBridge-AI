@@ -3,7 +3,8 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { SavedWord, WordNotebook } from '../../core/word-notebook';
 import { Icon } from '../../shared/icon/icon';
-import { detectLanguage, dirOf } from '../../shared/language';
+import { dirOf } from '../../shared/language';
+import { textLang } from '../../shared/language-ui';
 
 /**
  * /words/review: cards "Do you remember?". The student sees the word, tries to remember, shows the
@@ -27,7 +28,7 @@ export class ReviewPage {
 
   protected readonly dirOf = dirOf;
   protected titleLang(title: string) {
-    return detectLanguage(title) ?? 'en';
+    return textLang(title);
   }
   protected readonly practice: boolean;
   protected readonly queue = signal<SavedWord[]>([]);

@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { WordNotebook, reviewStatus } from '../../core/word-notebook';
 import { Icon } from '../../shared/icon/icon';
-import { detectLanguage, dirOf } from '../../shared/language';
+import { dirOf } from '../../shared/language';
+import { textLang } from '../../shared/language-ui';
 
 /** /words: the words the student looked up while reading, with a way to review them. */
 @Component({
@@ -20,7 +21,7 @@ export class WordsPage {
   protected readonly dirOf = dirOf;
   /** A lesson title keeps its own language and direction (it can be Arabic next to English words). */
   protected titleLang(title: string) {
-    return detectLanguage(title) ?? 'en';
+    return textLang(title);
   }
   protected readonly words = this.notebook.words;
   protected readonly due = computed(() => this.notebook.dueCount(this.now));

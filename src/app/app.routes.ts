@@ -18,10 +18,12 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/lesson/lesson.routes').then((m) => m.LESSON_ROUTES),
   },
   {
-    path: 'map',
-    loadComponent: () => import('./pages/map/map-page').then((m) => m.MapPage),
-    title: 'Your barrier map · EduBridge AI',
+    path: 'insights',
+    loadComponent: () => import('./pages/insights/insights-page').then((m) => m.InsightsPage),
+    title: 'Insights · EduBridge AI',
   },
+  // v2.1: "Map" became "Insights"; old links still work.
+  { path: 'map', redirectTo: 'insights' },
   {
     path: 'words',
     loadComponent: () => import('./pages/words/words-page').then((m) => m.WordsPage),

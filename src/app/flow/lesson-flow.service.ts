@@ -124,7 +124,13 @@ export class LessonFlowService {
     this.stateSignal.set(next);
     // Each finished section updates the barrier map saved on this device.
     if (next.entries !== state.entries) {
-      this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries: [...next.entries] });
+      // A bite that is still hard keeps its question, for "Questions to revisit" in Insights.
+      const entries = next.entries.map((entry) => {
+        if (entry.status !== 'still-hard') return entry;
+        const question = next.lesson.sections.find((section) => section.id === entry.sectionId)?.check.prompt;
+        return question ? { ...entry, question } : entry;
+      });
+      this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries });
     }
     if (next.sectionIndex !== state.sectionIndex || next.phase === 'map') {
       this.rememberPlace(next);

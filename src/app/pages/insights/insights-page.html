@@ -1,0 +1,91 @@
+<div class="page">
+  <header class="page-header">
+    <h1 id="insights-title" class="text-headline-lg" tabindex="-1">Insights</h1>
+    <p class="text-body-lg">What was hard, and what you got past. It stays on this device.</p>
+  </header>
+
+  @if (!hasHistory) {
+    <section class="card" aria-labelledby="insights-title">
+      <div class="empty-state">
+        <p class="text-body-lg">Finish a lesson to see here what was hard and what you got past.</p>
+        <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
+      </div>
+    </section>
+  } @else {
+    <section class="card insights__block" aria-labelledby="hard-title">
+      <h2 id="hard-title" class="text-title-lg">Hard for you</h2>
+      @if (hard().length) {
+        <ul class="list">
+          @for (row of hard(); track row.key) {
+            <li class="list-row insights__row">
+              <div class="insights__text">
+                <span class="text-title-md" [attr.lang]="langDir(row.entry.sectionTitle).lang" [attr.dir]="langDir(row.entry.sectionTitle).dir">{{ row.entry.sectionTitle }}</span>
+                <span class="text-label-sm text-muted" [attr.lang]="langDir(row.lessonTitle).lang" [attr.dir]="langDir(row.lessonTitle).dir">{{ row.lessonTitle }}</span>
+              </div>
+              @if (row.entry.barriers.length) {
+                <ul class="insights__badges" aria-label="Ways we tried">
+                  @for (barrier of row.entry.barriers; track barrier) {
+                    <li><app-barrier-badge [type]="barrier" /></li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md">Nothing is still hard in your recent lessons.</p>
+      }
+    </section>
+
+    <section class="card insights__block" aria-labelledby="cleared-title">
+      <h2 id="cleared-title" class="text-title-lg">Understood after another explanation</h2>
+      @if (cleared().length) {
+        <ul class="list">
+          @for (row of cleared(); track row.key) {
+            <li class="list-row insights__row">
+              <div class="insights__text">
+                <span class="text-title-md" [attr.lang]="langDir(row.entry.sectionTitle).lang" [attr.dir]="langDir(row.entry.sectionTitle).dir">{{ row.entry.sectionTitle }}</span>
+                <span class="text-label-sm text-muted" [attr.lang]="langDir(row.lessonTitle).lang" [attr.dir]="langDir(row.lessonTitle).dir">{{ row.lessonTitle }}</span>
+                <span class="text-body-md">What helped: {{ helped(row.entry) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md">When another way of showing a bite helps you, it will be listed here.</p>
+      }
+    </section>
+
+    <section class="card insights__block" aria-labelledby="questions-title">
+      <h2 id="questions-title" class="text-title-lg">Questions to revisit</h2>
+      @if (questions().length) {
+        <ul class="list">
+          @for (row of questions(); track row.key) {
+            <li class="list-row insights__row">
+              <div class="insights__text">
+                <span class="text-body-lg" [attr.lang]="langDir(row.entry.question!).lang" [attr.dir]="langDir(row.entry.question!).dir">{{ row.entry.question }}</span>
+                <span class="text-label-sm text-muted">
+                  <span [attr.lang]="langDir(row.entry.sectionTitle).lang" [attr.dir]="langDir(row.entry.sectionTitle).dir">{{ row.entry.sectionTitle }}</span>
+                  ·
+                  <span [attr.lang]="langDir(row.lessonTitle).lang" [attr.dir]="langDir(row.lessonTitle).dir">{{ row.lessonTitle }}</span>
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md">No question to revisit right now.</p>
+      }
+    </section>
+
+    @if (last; as map) {
+      <section class="card insights__block" aria-labelledby="last-title">
+        <h2 id="last-title" class="text-title-lg">
+          Your last lesson:
+          <span [attr.lang]="langDir(map.lessonTitle).lang" [attr.dir]="langDir(map.lessonTitle).dir">{{ map.lessonTitle }}</span>
+        </h2>
+        <app-barrier-map-view [map]="map" />
+      </section>
+    }
+  }
+</div>

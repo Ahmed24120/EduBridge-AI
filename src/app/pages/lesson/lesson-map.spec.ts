@@ -7,7 +7,7 @@ import { LessonParts } from '../../core/lesson-parts';
 import { WordNotebook } from '../../core/word-notebook';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
-import { MapPage } from '../map/map-page';
+import { InsightsPage } from '../insights/insights-page';
 import { LessonPage } from './lesson-page';
 
 /** Plays the fractions demo: section 1 right, section 2 cleared after one adaptation, section 3 still hard. */
@@ -62,25 +62,27 @@ describe('Barrier map', () => {
     expect(el.textContent).toContain('You understood 2 of 3 bites. 1 barrier was cleared along the way. 1 bite is still hard.');
   });
 
-  it('is saved in localStorage after each section, and /map shows it', async () => {
-    await TestBed.configureTestingModule({ imports: [MapPage], providers: [provideRouter([])] }).compileComponents();
+  it('is saved in localStorage after each section, and Insights shows it (with the question of the hard bite)', async () => {
+    await TestBed.configureTestingModule({ imports: [InsightsPage], providers: [provideRouter([])] }).compileComponents();
     playFractions(TestBed.inject(LessonFlowService));
     const saved = TestBed.inject(BarrierMapStore).load();
     expect(saved?.lessonId).toBe('adding-fractions');
     expect(saved?.entries.map((e) => e.status)).toEqual(['no-barrier', 'cleared', 'still-hard']);
+    // Only the bite that is still hard keeps its question.
+    expect(saved?.entries.map((e) => Boolean(e.question))).toEqual([false, false, true]);
 
-    const fixture = TestBed.createComponent(MapPage);
+    const fixture = TestBed.createComponent(InsightsPage);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Adding fractions with different denominators');
     expect(el.querySelectorAll('.map-list > li').length).toBe(3);
   });
 
-  it('/map without a saved map explains what to do', async () => {
-    await TestBed.configureTestingModule({ imports: [MapPage], providers: [provideRouter([])] }).compileComponents();
-    const fixture = TestBed.createComponent(MapPage);
+  it('Insights without any lesson explains what to do', async () => {
+    await TestBed.configureTestingModule({ imports: [InsightsPage], providers: [provideRouter([])] }).compileComponents();
+    const fixture = TestBed.createComponent(InsightsPage);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('There is no barrier map on this device yet.');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Finish a lesson to see here what was hard');
   });
 });
 
