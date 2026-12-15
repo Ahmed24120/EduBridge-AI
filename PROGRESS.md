@@ -44,8 +44,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ✅ 22326bc |
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ✅ 319d17c |
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ✅ 6ef9f2e |
-| 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 |
-| 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ⬜ |
+| 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
+| 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | 🔄 ahmed · 2026-12-15 01:09 |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ⬜ |
 | 16 | Brancher le front sur les fonctions pour les textes collés | parcours complet sur le lien public | | ⬜ |
 | 17 | Audit accessibilité : axe (automatique), clavier, 3 thèmes, arabe RTL, 360px, reduced-motion (DESIGN.md §6) + corrections | rapport axe sans erreur grave | Tester avec un lecteur d'écran | ⬜ |
@@ -94,6 +94,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 ## Problèmes connus
 
+- Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 
 ## Idées (non approuvées, ne pas coder)
