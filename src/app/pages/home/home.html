@@ -8,8 +8,25 @@
     <section class="card card--forest learn__resume" aria-labelledby="resume-title">
       <h2 id="resume-title" class="text-label-lg">Continue where you left off</h2>
       <p class="text-headline-md learn__resume-title" [attr.lang]="point.lesson.language" [attr.dir]="dirOf(point.lesson.language)">{{ point.lesson.title }}</p>
-      <p class="text-body-lg">Bite {{ point.sectionIndex + 1 }} of {{ point.lesson.sections.length }}</p>
+      <p class="text-body-lg">Bite {{ point.sectionIndex + 1 }} of {{ point.lesson.sections.length }} · about {{ minutesLeft }} min left</p>
+      @if (lastFinished; as title) {
+        <p class="text-body-md">
+          Last finished:
+          <span [attr.lang]="langDir(title).lang" [attr.dir]="langDir(title).dir">{{ title }}</span>
+        </p>
+      }
       <button type="button" class="btn skeuo-amber learn__cta" (click)="continueLesson(point)">Continue</button>
+    </section>
+  }
+
+  @if (next === 'review') {
+    <section class="card learn__review" aria-labelledby="review-title">
+      <h2 id="review-title" class="text-title-lg">Words to review</h2>
+      <p class="text-body-lg">
+        {{ dueWords }} {{ dueWords === 1 ? 'word is' : 'words are' }} ready to review. Remembering a word works
+        better than reading it again.
+      </p>
+      <a routerLink="/words/review" class="btn skeuo-amber learn__cta">Review my words</a>
     </section>
   }
 
@@ -38,7 +55,7 @@
         Paste a text, or import a PDF or a photo. EduBridge finds the exact point where it stops making sense and shows
         that part another way.
       </p>
-      <a routerLink="/start" class="btn learn__cta" [class.skeuo-amber]="!resume" [class.btn--secondary]="resume">Start a lesson</a>
+      <a routerLink="/start" class="btn learn__cta" [class.skeuo-amber]="next === 'start'" [class.btn--secondary]="next !== 'start'">Start a lesson</a>
     </div>
   </section>
 
