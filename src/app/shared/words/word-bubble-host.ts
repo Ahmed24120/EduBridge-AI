@@ -1,7 +1,21 @@
-import { Component, ElementRef, TemplateRef, ViewContainerRef, afterNextRender, effect, inject, viewChild } from '@angular/core';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
+import { DOCUMENT } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  ViewContainerRef,
+  afterNextRender,
+  effect,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { dirOf } from '../language';
 import { Icon } from '../icon/icon';
-import { LessonLanguage } from '../models';
+import { LESSON_LANGUAGES, LessonLanguage, MAX_EXPLAIN_CHARS } from '../models';
+import { BubbleRequest } from './word-bubble.service';
 import { WordBubbleService } from './word-bubble.service';
 import { WordText } from './word-text';
 
@@ -88,6 +102,12 @@ const NAMES: Record<LessonLanguage, string> = { en: 'English', fr: 'Français', 
         </div>
       }
     </ng-template>
+
+    <ng-template #selectionButton>
+      <button type="button" class="btn skeuo-surface" (mousedown)="$event.preventDefault()" (click)="explainSelection()">
+        Explain this
+      </button>
+    </ng-template>
   `,
   styleUrl: './word-bubble-host.scss',
 })
@@ -98,11 +118,29 @@ export class WordBubbleHost {
   private readonly template = viewChild.required<TemplateRef<unknown>>('bubble');
   private readonly box = viewChild<ElementRef<HTMLElement>>('box');
   private readonly meaning = viewChild<ElementRef<HTMLElement>>('meaning');
+  private readonly selectionTemplate = viewChild.required<TemplateRef<unknown>>('selectionButton');
+  private readonly overlay = inject(Overlay);
+  private readonly document = inject(DOCUMENT);
+  private readonly container = inject(ViewContainerRef);
   private focusMeaning = false;
+  private selectionRef: OverlayRef | null = null;
+  private pendingSelection: { anchor: HTMLElement; request: BubbleRequest } | null = null;
+  private selectionTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    const container = inject(ViewContainerRef);
-    afterNextRender(() => this.svc.register(this.template(), container));
+    afterNextRender(() => this.svc.register(this.template(), this.container));
+
+    // Several words selected with the mouse or a finger → an "Explain this" button next to them.
+    const onSelection = () => {
+      clearTimeout(this.selectionTimer);
+      this.selectionTimer = setTimeout(() => this.checkSelection(), 250);
+    };
+    this.document.addEventListener('selectionchange', onSelection);
+    inject(DestroyRef).onDestroy(() => {
+      this.document.removeEventListener('selectionchange', onSelection);
+      clearTimeout(this.selectionTimer);
+      this.hideSelectionButton();
+    });
     // A new page in the bubble (new word, "Back", sentence): focus the bubble so screen readers read it.
     let lastPage: unknown = null;
     effect(() => {
@@ -121,6 +159,55 @@ export class WordBubbleHost {
         queueMicrotask(() => meaning.nativeElement.focus());
       }
     });
+  }
+
+  protected explainSelection(): void {
+    const pending = this.pendingSelection;
+    this.hideSelectionButton();
+    if (pending) this.svc.open(pending.anchor, pending.request);
+  }
+
+  /** Shows "Explain this" when 2 to 400 characters of one text with words are selected. */
+  private checkSelection(): void {
+    const selection = this.document.getSelection();
+    const text = selection?.toString().replace(/\s+/g, ' ').trim() ?? '';
+    if (!selection || selection.isCollapsed || selection.rangeCount === 0 || text.length < 2 || text.length > MAX_EXPLAIN_CHARS) {
+      this.hideSelectionButton();
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement;
+    const host = start?.closest<HTMLElement>('app-word-text');
+    const lang = host?.getAttribute('lang') as LessonLanguage | null;
+    if (!host || !lang || !(LESSON_LANGUAGES as readonly string[]).includes(lang)) {
+      this.hideSelectionButton();
+      return;
+    }
+    // The text of <app-word-text> is exactly the paragraph: it is the context of the selection.
+    const context = (host.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const anchor = start?.closest<HTMLElement>('.w') ?? host.querySelector<HTMLElement>('.w') ?? host;
+    this.pendingSelection = { anchor, request: { kind: 'passage', text, context, textLanguage: lang } };
+
+    const rect = range.getBoundingClientRect();
+    this.hideSelectionButton();
+    this.selectionRef = this.overlay.create({
+      positionStrategy: this.overlay
+        .position()
+        .flexibleConnectedTo({ x: rect.left, y: rect.top, width: rect.width, height: rect.height })
+        .withPositions([
+          { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 8 },
+          { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -8 },
+        ])
+        .withPush(true)
+        .withViewportMargin(8),
+      scrollStrategy: this.overlay.scrollStrategies.close(),
+    });
+    this.selectionRef.attach(new TemplatePortal(this.selectionTemplate(), this.container));
+  }
+
+  private hideSelectionButton(): void {
+    this.selectionRef?.dispose();
+    this.selectionRef = null;
   }
 
   protected back(): void {

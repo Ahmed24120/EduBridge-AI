@@ -12,7 +12,7 @@
         [attr.aria-describedby]="missingAnswer() ? 'answer-error' : null"
         [disabled]="passed()"
       >
-        <legend class="text-title-lg question__prompt">{{ q.prompt }}</legend>
+        <legend class="text-title-lg question__prompt"><app-word-text [text]="q.prompt" [lang]="language()" /></legend>
         <div class="options">
           @for (option of q.options; track option.id) {
             <label
