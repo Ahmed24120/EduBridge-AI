@@ -1,3 +1,4 @@
+import { getDemoLesson } from '../demo/demo-lessons';
 import { TestBed } from '@angular/core/testing';
 import { Lesson, Question, parseLesson } from '../shared/models';
 import {
@@ -10,8 +11,12 @@ import {
   simpleClassifier,
   transition,
   lastWrongAnswer,
+  adaptOrigin,
+  currentSection,
+  quizOf,
 } from './lesson-flow';
 import { BARRIER_CLASSIFIER, LessonFlowService } from './lesson-flow.service';
+import { answerQuiz } from './testing';
 import { classifyBarrier } from './classify-barrier';
 import { AdaptationClient } from '../core/adaptation-client';
 import { AiError } from '../core/ai-api';
@@ -281,12 +286,11 @@ describe('LessonFlowService', () => {
     expect(flow.progress()).toEqual({ current: 1, total: 4 });
   });
 
-  it('runs the loop on a demo lesson: wrong answer → adaptation → re-check → cleared', () => {
+  it('runs the loop on a demo lesson: quiz with a wrong answer → adaptation → re-check → cleared', () => {
     const flow = TestBed.inject(LessonFlowService);
     flow.startDemo('water-cycle');
     flow.startCheck();
-    const wrong = flow.question()!.options.find((o) => o.barrier === 'MISSING_PREREQUISITE')!;
-    flow.answer(wrong.id);
+    answerQuiz(flow, 'MISSING_PREREQUISITE');
     expect(flow.phase()).toBe('adapt');
     expect(flow.adaptation()?.type).toBe('MISSING_PREREQUISITE');
 
@@ -369,6 +373,60 @@ describe('LessonFlowService', () => {
       } else {
         expect(lastWrongAnswer(s)).toBeNull();
       }
+    });
+  });
+
+  describe('v2.2 quiz mode', () => {
+    const quizLesson = () => {
+      const l = getDemoLesson('water-cycle')!;
+      return l;
+    };
+
+    it('each answer shows its feedback ("answered"); NEXT_QUESTION moves on; all right → passed', () => {
+      let s = transition(initialState(quizLesson()), { type: 'START_CHECK' });
+      const quiz = quizOf(currentSection(s));
+      expect(quiz.length).toBeGreaterThanOrEqual(4);
+      for (let i = 0; i < quiz.length; i++) {
+        expect(s.phase).toBe('check');
+        expect(currentQuestion(s)?.id).toBe(quiz[i].id);
+        s = transition(s, { type: 'ANSWER', optionId: quiz[i].correctOptionId });
+        expect(s.phase).toBe('answered');
+        expect(s.quizAnswers.at(-1)).toEqual({ questionId: quiz[i].id, optionId: quiz[i].correctOptionId, correct: true });
+        s = transition(s, { type: 'NEXT_QUESTION' });
+      }
+      expect(s.phase).toBe('passed');
+      expect(s.entries.at(-1)?.status).toBe('no-barrier');
+    });
+
+    it('wrong answers do not stop the quiz; at the end the barrier most wrong answers point to is adapted', () => {
+      let s = transition(initialState(quizLesson()), { type: 'START_CHECK' });
+      const quiz = quizOf(currentSection(s));
+      // Two wrong answers pointing to VOCABULARY when possible, the rest right.
+      let wrongs = 0;
+      for (const q of quiz) {
+        const voc = q.options.find((o) => o.barrier === 'VOCABULARY');
+        s = transition(s, { type: 'ANSWER', optionId: voc && wrongs < 2 ? voc.id : q.correctOptionId });
+        if (voc && wrongs < 2) wrongs++;
+        s = transition(s, { type: 'NEXT_QUESTION' });
+      }
+      expect(wrongs).toBe(2);
+      expect(s.phase).toBe('adapt');
+      expect(s.tried).toEqual(['VOCABULARY']);
+      expect(adaptOrigin(s)).toBe('quiz');
+      // Each wrong answer already had its feedback: no "Why not" box at the first adaptation.
+      expect(lastWrongAnswer(s)).toBeNull();
+    });
+
+    it('a section without a quiz keeps the old loop (wrong answer → adapt at once)', () => {
+      let s = transition(initialState(fixture()), { type: 'START_CHECK' });
+      s = transition(s, { type: 'ANSWER', optionId: 'voc' });
+      expect(s.phase).toBe('adapt');
+      expect(s.quizAnswers).toEqual([]);
+    });
+
+    it('NEXT_QUESTION is ignored outside the feedback', () => {
+      const s = transition(initialState(quizLesson()), { type: 'START_CHECK' });
+      expect(transition(s, { type: 'NEXT_QUESTION' })).toBe(s);
     });
   });
 });

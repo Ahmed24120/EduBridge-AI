@@ -7,6 +7,7 @@ import { BARRIER_TYPES, BarrierType } from '../../shared/models';
 import { AdaptationClient } from '../../core/adaptation-client';
 import { AiError } from '../../core/ai-api';
 import { getDemoLesson } from '../../demo/demo-lessons';
+import { singleQuestionLesson } from '../../flow/testing';
 import { LessonPage } from './lesson-page';
 
 describe('Adaptation screens', () => {
@@ -115,7 +116,7 @@ describe('Adaptation screens', () => {
   it('after a wrong answer the header says "Not quite"', async () => {
     await TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] }).compileComponents();
     flow = TestBed.inject(LessonFlowService);
-    flow.startDemo('water-cycle');
+    flow.start(singleQuestionLesson('water-cycle'));
     flow.startCheck();
     flow.answer(flow.question()!.options.find((o) => o.barrier === 'DENSITY')!.id);
     const fixture = TestBed.createComponent(LessonPage);
@@ -168,7 +169,7 @@ describe('Adaptation screens', () => {
     async function wrongAnswer() {
       await TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] }).compileComponents();
       flow = TestBed.inject(LessonFlowService);
-      flow.startDemo('water-cycle');
+      flow.start(singleQuestionLesson('water-cycle'));
       flow.startCheck();
       const q = flow.question()!;
       const chosen = q.options.find((o) => o.barrier === 'VOCABULARY')!;

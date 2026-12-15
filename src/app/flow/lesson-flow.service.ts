@@ -13,8 +13,10 @@ import {
   currentBarrier,
   currentQuestion,
   currentSection,
+  adaptOrigin,
   initialState,
   lastWrongAnswer,
+  quizOf,
   lookedUpWords,
   transition,
 } from './lesson-flow';
@@ -53,6 +55,14 @@ export class LessonFlowService {
   readonly barrier = computed(() => this.select(currentBarrier));
   /** After a wrong answer: the question and the chosen option (for "Why not this answer"). */
   readonly lastWrongAnswer = computed(() => this.select(lastWrongAnswer));
+  /** v2.2 quiz of the current bite: its questions, position and answers. */
+  readonly quiz = computed(() => {
+    const state = this.stateSignal();
+    if (!state) return null;
+    const questions = quizOf(currentSection(state));
+    return { questions, index: state.quizIndex, answers: state.quizAnswers, active: questions.length > 1 };
+  });
+  readonly adaptOrigin = computed(() => this.select(adaptOrigin));
   readonly entries = computed(() => this.stateSignal()?.entries ?? []);
   /** For a pasted lesson, the adaptation is fetched when the student needs it. */
   readonly adaptationStatus = this.loadStatus.asReadonly();
@@ -113,6 +123,11 @@ export class LessonFlowService {
 
   next(): void {
     this.dispatch({ type: 'NEXT' });
+  }
+
+  /** v2.2 quiz: go on after the feedback of one question. */
+  nextQuestion(): void {
+    this.dispatch({ type: 'NEXT_QUESTION' });
   }
 
   /** After a failure, asks the AI service again for the current adaptation. */

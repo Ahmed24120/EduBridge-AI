@@ -169,7 +169,129 @@
             "Water vapour is lighter than air, so it rises into the sky."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "evaporation-check",
+          "prompt": "What makes water evaporate?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Heat from the Sun warms the water."
+            },
+            {
+              "id": "b",
+              "text": "The water becomes a gas that you can easily see.",
+              "barrier": "VOCABULARY",
+              "why": "Water vapour is a gas, but it is invisible: you cannot see it."
+            },
+            {
+              "id": "c",
+              "text": "The water must first freeze into ice.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Ice is not needed: liquid water turns straight into a gas when it gets warm."
+            },
+            {
+              "id": "d",
+              "text": "The vapour rises first, and then the Sun heats it.",
+              "barrier": "DENSITY",
+              "why": "The order is the other way: the Sun heats the water first, then the vapour rises."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Look at what the Sun does to the water in the first sentences."
+        },
+        {
+          "id": "evaporation-quiz-2",
+          "prompt": "Where does the water that evaporates come from?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only from clouds.",
+              "barrier": "DENSITY",
+              "why": "Clouds come later in the cycle; the text names oceans, lakes and rivers."
+            },
+            {
+              "id": "b",
+              "text": "From ice in the mountains only.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The text talks about liquid water warmed by the Sun, not ice."
+            },
+            {
+              "id": "c",
+              "text": "From oceans, lakes and rivers."
+            },
+            {
+              "id": "d",
+              "text": "From the atmosphere.",
+              "barrier": "VOCABULARY",
+              "why": "The atmosphere is where the vapour goes, not where the water comes from."
+            }
+          ],
+          "correctOptionId": "c",
+          "hint": "The first lines name three places with water."
+        },
+        {
+          "id": "evaporation-quiz-3",
+          "prompt": "Can you see water vapour?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, it looks like white smoke.",
+              "barrier": "VOCABULARY",
+              "why": "The text says the gas is invisible: you cannot see it."
+            },
+            {
+              "id": "b",
+              "text": "No, it is invisible."
+            },
+            {
+              "id": "c",
+              "text": "Only when it is very hot.",
+              "barrier": "LANGUAGE",
+              "why": "The text does not give an exception: water vapour is invisible."
+            },
+            {
+              "id": "d",
+              "text": "Only at night.",
+              "barrier": "DENSITY",
+              "why": "Night is not part of this text; water vapour is invisible."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Look at the word used to describe the gas."
+        },
+        {
+          "id": "evaporation-quiz-4",
+          "prompt": "What does the Sun do in this part of the water cycle?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It cools the water.",
+              "barrier": "LANGUAGE",
+              "why": "It is the opposite: the Sun heats the water."
+            },
+            {
+              "id": "b",
+              "text": "It makes the rain fall.",
+              "barrier": "DENSITY",
+              "why": "Rain is another step of the cycle; here the Sun heats the water."
+            },
+            {
+              "id": "c",
+              "text": "It turns vapour into ice.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Heat turns liquid water into a gas, not into ice."
+            },
+            {
+              "id": "d",
+              "text": "It heats the water."
+            }
+          ],
+          "correctOptionId": "d",
+          "hint": "Find the verb that goes with \"the Sun\"."
+        }
+      ]
     },
     {
       "id": "condensation",
@@ -332,7 +454,129 @@
             "The tiny drops gather around dust and make clouds."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "condensation-check",
+          "prompt": "How do clouds form?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Water vapour cools down and becomes tiny drops of water."
+            },
+            {
+              "id": "b",
+              "text": "Warm air pushes dust up until it becomes a cloud.",
+              "barrier": "DENSITY",
+              "why": "Dust can help drops form, but a cloud is made of water, not dust."
+            },
+            {
+              "id": "c",
+              "text": "Water vapour gets hotter as it goes up.",
+              "barrier": "LANGUAGE",
+              "why": "Air gets colder, not hotter, as it goes up; cooling is what makes clouds."
+            },
+            {
+              "id": "d",
+              "text": "Big pieces of rock collect water in the sky.",
+              "barrier": "VOCABULARY",
+              "why": "There are no rocks in the sky: clouds are tiny drops of water."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "What happens to water vapour when it gets colder high in the sky?"
+        },
+        {
+          "id": "condensation-quiz-2",
+          "prompt": "Why does the air get colder as the vapour rises?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because the Sun stops shining.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The Sun still shines; the text says the air around the vapour gets colder as it rises."
+            },
+            {
+              "id": "b",
+              "text": "Because the air higher up is colder."
+            },
+            {
+              "id": "c",
+              "text": "Because the vapour becomes dust.",
+              "barrier": "VOCABULARY",
+              "why": "Vapour does not become dust; dust only helps droplets gather."
+            },
+            {
+              "id": "d",
+              "text": "Because clouds are made of ice.",
+              "barrier": "DENSITY",
+              "why": "The text says clouds are tiny drops of liquid water."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Think about where the vapour is going: up, into the sky."
+        },
+        {
+          "id": "condensation-quiz-3",
+          "prompt": "What do the tiny droplets gather around to form clouds?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Around birds.",
+              "barrier": "LANGUAGE",
+              "why": "The text says specks of dust, not birds."
+            },
+            {
+              "id": "b",
+              "text": "Around rain on the ground.",
+              "barrier": "DENSITY",
+              "why": "Clouds form in the sky, before any rain falls."
+            },
+            {
+              "id": "c",
+              "text": "Around the Sun.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Clouds are in our air, not around the Sun."
+            },
+            {
+              "id": "d",
+              "text": "Around specks of dust."
+            }
+          ],
+          "correctOptionId": "d",
+          "hint": "Look at the last sentence of this part."
+        },
+        {
+          "id": "condensation-quiz-4",
+          "prompt": "Which sentence about cold air is true?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cold air cannot hold as much vapour as warm air."
+            },
+            {
+              "id": "b",
+              "text": "Cold air holds more vapour than warm air.",
+              "barrier": "LANGUAGE",
+              "why": "It is the other way round: cold air holds LESS vapour."
+            },
+            {
+              "id": "c",
+              "text": "Cold air has no vapour at all.",
+              "barrier": "DENSITY",
+              "why": "Cold air can still hold some vapour, just less."
+            },
+            {
+              "id": "d",
+              "text": "Cold air turns into water.",
+              "barrier": "VOCABULARY",
+              "why": "The vapour turns into drops, not the air itself."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Compare cold air and warm air in the first paragraph."
+        }
+      ]
     },
     {
       "id": "precipitation",
@@ -500,7 +744,129 @@
             "If the air is warm it falls as rain; if it is very cold it can fall as snow, sleet or hail."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "precipitation-check",
+          "prompt": "Why does rain fall from a cloud?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The drops join together until they are too heavy to stay up."
+            },
+            {
+              "id": "b",
+              "text": "The cloud gets warm and turns into vapour.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "A cloud that warms up does not make rain; rain comes from drops that grow heavy."
+            },
+            {
+              "id": "c",
+              "text": "Precipitation is the wind that pushes clouds.",
+              "barrier": "VOCABULARY",
+              "why": "Precipitation is water falling from clouds, not wind."
+            },
+            {
+              "id": "d",
+              "text": "The drops get smaller and lighter.",
+              "barrier": "LANGUAGE",
+              "why": "The drops get bigger and heavier, not smaller."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "What happens when many tiny drops join together?"
+        },
+        {
+          "id": "precipitation-quiz-2",
+          "prompt": "What happens to the droplets inside a cloud?",
+          "options": [
+            {
+              "id": "a",
+              "text": "They turn back into vapour.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "They stay liquid and grow; they do not become vapour."
+            },
+            {
+              "id": "b",
+              "text": "They get smaller and lighter.",
+              "barrier": "LANGUAGE",
+              "why": "They grow bigger and heavier."
+            },
+            {
+              "id": "c",
+              "text": "They bump into each other and join together."
+            },
+            {
+              "id": "d",
+              "text": "They fly up to the Sun.",
+              "barrier": "DENSITY",
+              "why": "The text keeps them in the cloud until they fall."
+            }
+          ],
+          "correctOptionId": "c",
+          "hint": "The first paragraph says what they do when they meet."
+        },
+        {
+          "id": "precipitation-quiz-3",
+          "prompt": "When do the drops fall to the ground?",
+          "options": [
+            {
+              "id": "a",
+              "text": "As soon as they form.",
+              "barrier": "DENSITY",
+              "why": "They first grow; they fall only when they are too heavy."
+            },
+            {
+              "id": "b",
+              "text": "When they become too heavy for the air to hold them up."
+            },
+            {
+              "id": "c",
+              "text": "When the wind stops.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The text links falling to weight, not to wind."
+            },
+            {
+              "id": "d",
+              "text": "When they become invisible.",
+              "barrier": "VOCABULARY",
+              "why": "Invisible describes water vapour, not falling drops."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Think about what the air can or cannot hold up."
+        },
+        {
+          "id": "precipitation-quiz-4",
+          "prompt": "Which of these is NOT a kind of precipitation in the text?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Rain",
+              "barrier": "LANGUAGE",
+              "why": "Rain is in the list; the question asks which one is NOT."
+            },
+            {
+              "id": "b",
+              "text": "Hail",
+              "barrier": "VOCABULARY",
+              "why": "Hail is in the list: it is a kind of precipitation."
+            },
+            {
+              "id": "c",
+              "text": "Sleet",
+              "barrier": "VOCABULARY",
+              "why": "Sleet is in the list: it is a kind of precipitation."
+            },
+            {
+              "id": "d",
+              "text": "Fog"
+            }
+          ],
+          "correctOptionId": "d",
+          "hint": "The text lists four kinds. Which one is not in the list?"
+        }
+      ]
     },
     {
       "id": "collection",
@@ -668,7 +1034,129 @@
             "The cycle starts over with evaporation."
           ]
         }
-      }
+      },
+      "quiz": [
+        {
+          "id": "collection-check",
+          "prompt": "What is groundwater?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Rain water that soaked into the soil and stays underground."
+            },
+            {
+              "id": "b",
+              "text": "Water that flows over the land into rivers.",
+              "barrier": "DENSITY",
+              "why": "Water flowing over the land is runoff, not groundwater."
+            },
+            {
+              "id": "c",
+              "text": "Water that is made by the ground itself.",
+              "barrier": "VOCABULARY",
+              "why": "The ground does not make water; rain soaks into it."
+            },
+            {
+              "id": "d",
+              "text": "Water that stops the cycle forever.",
+              "barrier": "LANGUAGE",
+              "why": "Groundwater does not stop the cycle: it comes back to rivers and the sea."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Read the word in two parts: ground + water."
+        },
+        {
+          "id": "collection-quiz-2",
+          "prompt": "Where does runoff go?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Into rivers, lakes and oceans."
+            },
+            {
+              "id": "b",
+              "text": "Deep into the soil.",
+              "barrier": "DENSITY",
+              "why": "Water that goes into the soil is groundwater, not runoff."
+            },
+            {
+              "id": "c",
+              "text": "Back up into the clouds at once.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "It first flows over the land; evaporation comes later."
+            },
+            {
+              "id": "d",
+              "text": "Into people's houses.",
+              "barrier": "VOCABULARY",
+              "why": "Runoff is water flowing over the land into rivers, lakes and oceans."
+            }
+          ],
+          "correctOptionId": "a",
+          "hint": "Read the sentence that ends with \"this is called runoff\"."
+        },
+        {
+          "id": "collection-quiz-3",
+          "prompt": "How long can groundwater stay underground?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only a few seconds.",
+              "barrier": "LANGUAGE",
+              "why": "The text says it can stay underground for a long time."
+            },
+            {
+              "id": "b",
+              "text": "It never stays: it flows away at once.",
+              "barrier": "DENSITY",
+              "why": "The text says it can stay underground for a long time."
+            },
+            {
+              "id": "c",
+              "text": "A long time."
+            },
+            {
+              "id": "d",
+              "text": "Exactly one year.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The text does not give a number; it says a long time."
+            }
+          ],
+          "correctOptionId": "c",
+          "hint": "Look for a time expression in the second paragraph."
+        },
+        {
+          "id": "collection-quiz-4",
+          "prompt": "What makes the cycle start over?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The wind blows the water away.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The text says the Sun heats the water again."
+            },
+            {
+              "id": "b",
+              "text": "The Sun heats the water again."
+            },
+            {
+              "id": "c",
+              "text": "The groundwater freezes.",
+              "barrier": "VOCABULARY",
+              "why": "Freezing is not in this text; the Sun heats the water again."
+            },
+            {
+              "id": "d",
+              "text": "People pump the water out.",
+              "barrier": "DENSITY",
+              "why": "The text does not mention people; the Sun heats the water again."
+            }
+          ],
+          "correctOptionId": "b",
+          "hint": "Who heats the water again?"
+        }
+      ]
     }
   ]
 }

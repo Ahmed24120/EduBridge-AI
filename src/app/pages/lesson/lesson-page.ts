@@ -42,7 +42,7 @@ export class LessonPage {
   /** One question component for check, re-check and the success feedback (keeps the chosen answer). */
   protected readonly showsQuestion = computed(() => {
     const phase = this.flow.phase();
-    return phase === 'check' || phase === 'recheck' || phase === 'passed';
+    return phase === 'check' || phase === 'answered' || phase === 'recheck' || phase === 'passed';
   });
 
   constructor() {

@@ -102,6 +102,17 @@ export function draftToLesson(
       paragraphs: sectionParagraphs,
       keyTerms: keepKeyTerms(draftSection.keyTerms, sectionParagraphs.join(' ')),
       check: toQuestion(draftSection.check, `${sectionId}-check`, index, language),
+      // v2.2: the quiz is the check question + up to 6 more (only when the model wrote some).
+      ...((draftSection.more?.length ?? 0) > 0
+        ? {
+            quiz: [
+              toQuestion(draftSection.check, `${sectionId}-check`, index, language),
+              ...draftSection.more!
+                .slice(0, 6)
+                .map((q, i) => toQuestion(q, `${sectionId}-quiz-${i + 2}`, index + i + 2, language)),
+            ],
+          }
+        : {}),
       recheck: draftSection.recheck
         .slice(0, RECHECKS_KEPT)
         .map((q, i) => toQuestion(q, `${sectionId}-recheck-${i + 1}`, index + i + 1, language)),
@@ -111,7 +122,7 @@ export function draftToLesson(
   });
 
   // Questions and titles must be in the language of the text (Arabic letters for ar, Latin for en/fr).
-  const written = sections.flatMap((s) => [s.title, s.check, ...s.recheck]).map((q) =>
+  const written = sections.flatMap((s) => [s.title, ...(s.quiz ?? [s.check]), ...s.recheck]).map((q) =>
     typeof q === 'string'
       ? q
       : [q.prompt, q.hint ?? '', ...q.options.flatMap((o) => [o.text, o.why ?? ''])].join(' '),

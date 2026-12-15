@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LessonFlowService } from '../flow/lesson-flow.service';
 import { getDemoLesson } from '../demo/demo-lessons';
+import { passBite } from '../flow/testing';
 import { RESUME_STORAGE_KEY, ResumeStore } from './resume-store';
 
 const pasted = () => ({ ...getDemoLesson('water-cycle')!, id: 'pasted-abc', source: 'pasted' as const });
@@ -57,12 +58,6 @@ describe('ResumeStore', () => {
 
 describe('Lesson flow and "Continue where you left off"', () => {
   beforeEach(() => localStorage.clear());
-
-  function passBite(flow: LessonFlowService): void {
-    flow.startCheck();
-    flow.answer(flow.question()!.correctOptionId);
-    flow.next();
-  }
 
   it('starting a lesson saves the place; each new bite updates it', () => {
     const flow = TestBed.inject(LessonFlowService);

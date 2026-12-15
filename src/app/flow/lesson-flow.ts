@@ -26,9 +26,20 @@ import {
  *     └──ANSWER wrong, nothing left──▶ still-hard ──NEXT──▶ …
  *
  * `transition` never mutates its input and ignores events that make no sense in the current phase.
+ *
+ * v2.2 quiz mode (a section with 2 to 7 quiz questions): check ──ANSWER──▶ answered ──NEXT_QUESTION──▶
+ * the next quiz question, and after the last one: all right → passed; otherwise the barrier is chosen
+ * from ALL the wrong answers (vote) → adapt. A section without a quiz behaves exactly as before.
  */
 
-export type FlowPhase = 'read' | 'check' | 'passed' | 'adapt' | 'recheck' | 'cleared' | 'still-hard' | 'map';
+export type FlowPhase = 'read' | 'check' | 'answered' | 'passed' | 'adapt' | 'recheck' | 'cleared' | 'still-hard' | 'map';
+
+/** One answer in a bite's quiz (v2.2). */
+export interface QuizAnswer {
+  readonly questionId: string;
+  readonly optionId: string;
+  readonly correct: boolean;
+}
 
 export type FlowEvent =
   /** A word or sentence was looked up in a bubble (signal b). */
@@ -38,6 +49,8 @@ export type FlowEvent =
   | { type: 'ANSWER'; optionId: string }
   | { type: 'TRY_AGAIN' }
   | { type: 'NEXT' }
+  /** v2.2 quiz: after the feedback of one question, go on. */
+  | { type: 'NEXT_QUESTION' }
   /** A pasted lesson's adaptation arrived from the AI service (demo lessons already contain theirs). */
   | { type: 'ADAPTATION_LOADED'; sectionId: string; adaptation: Adaptation };
 
@@ -55,6 +68,9 @@ export interface FlowState {
   readonly lastOptionId: string | null;
   /** One entry per finished section (the barrier map). */
   readonly entries: readonly BarrierMapEntry[];
+  /** v2.2 quiz: which question of the bite's quiz, and the answers given so far. */
+  readonly quizIndex: number;
+  readonly quizAnswers: readonly QuizAnswer[];
 }
 
 /**
@@ -83,7 +99,27 @@ export function initialState(lesson: Lesson): FlowState {
     tried: [],
     lastOptionId: null,
     entries: [],
+    quizIndex: 0,
+    quizAnswers: [],
   };
+}
+
+/** The bite's quiz: its `quiz` field, or just its check question (older lessons). */
+export function quizOf(section: Section): readonly Question[] {
+  return section.quiz?.length ? section.quiz : [section.check];
+}
+
+/** Quiz mode: more than one question in the bite (otherwise the loop works as before). */
+export function isQuizMode(state: FlowState): boolean {
+  return quizOf(currentSection(state)).length > 1;
+}
+
+/** How the student got to the adaptation, for an honest first sentence. */
+export function adaptOrigin(state: FlowState): 'reported' | 'wrong' | 'quiz' | 'failed-again' {
+  if (state.tried.length > 1) return 'failed-again';
+  if (state.reportedReason !== null && state.quizAnswers.length === 0 && state.lastOptionId === null) return 'reported';
+  if (state.quizAnswers.some((a) => !a.correct) && state.lastOptionId === null) return 'quiz';
+  return state.lastOptionId === null ? 'reported' : 'wrong';
 }
 
 // ---------- Selectors ----------
@@ -115,7 +151,8 @@ export function currentAdaptation(state: FlowState): Adaptation | null {
 export function lastWrongAnswer(state: FlowState): { question: Question; option: Option } | null {
   if (state.phase !== 'adapt' || state.lastOptionId === null || state.tried.length === 0) return null;
   const section = currentSection(state);
-  const question = state.tried.length === 1 ? section.check : section.recheck[state.tried.length - 2];
+  // After a quiz, each wrong answer already had its feedback: only a wrong re-check is explained here.
+  const question = state.tried.length === 1 ? quizOf(section)[0] : section.recheck[state.tried.length - 2];
   const option = question?.options.find((o) => o.id === state.lastOptionId);
   return question && option && option.id !== question.correctOptionId ? { question, option } : null;
 }
@@ -123,8 +160,9 @@ export function lastWrongAnswer(state: FlowState): { question: Question; option:
 /** The question for the current phase: the check question, or the re-check matching the attempt. */
 export function currentQuestion(state: FlowState): Question | null {
   const section = currentSection(state);
-  if (state.phase === 'check' || state.phase === 'passed') {
-    return section.check;
+  if (state.phase === 'check' || state.phase === 'passed' || state.phase === 'answered') {
+    const quiz = quizOf(section);
+    return quiz[Math.min(state.quizIndex, quiz.length - 1)];
   }
   if (state.phase === 'recheck' || state.phase === 'cleared' || state.phase === 'still-hard') {
     return state.tried.length > 0 ? (section.recheck[state.tried.length - 1] ?? null) : null;
@@ -166,10 +204,38 @@ export function transition(
       if (!question || !option) return state;
 
       const answered = { ...state, lastOptionId: option.id };
+      // Quiz mode: record the answer and show its feedback; the loop goes on with NEXT_QUESTION.
+      if (state.phase === 'check' && isQuizMode(state)) {
+        const correct = option.id === question.correctOptionId;
+        return {
+          ...answered,
+          phase: 'answered',
+          quizAnswers: [...state.quizAnswers, { questionId: question.id, optionId: option.id, correct }],
+        };
+      }
       if (option.id === question.correctOptionId) {
         return finishSection(answered, state.phase === 'check' ? 'passed' : 'cleared');
       }
       return adaptOrGiveUp({ ...answered, wrongOptionBarrier: option.barrier ?? null }, classify);
+    }
+
+    case 'NEXT_QUESTION': {
+      if (state.phase !== 'answered') return state;
+      const quiz = quizOf(currentSection(state));
+      if (state.quizIndex + 1 < quiz.length) {
+        return { ...state, phase: 'check', quizIndex: state.quizIndex + 1, lastOptionId: null };
+      }
+      const wrong = state.quizAnswers.filter((a) => !a.correct);
+      if (wrong.length === 0) return finishSection(state, 'passed');
+      // The barrier most wrong answers point to (ties: the first one met).
+      const votes = new Map<BarrierType, number>();
+      for (const answer of wrong) {
+        const barrier = quiz.find((q) => q.id === answer.questionId)?.options.find((o) => o.id === answer.optionId)?.barrier;
+        if (barrier) votes.set(barrier, (votes.get(barrier) ?? 0) + 1);
+      }
+      let best: BarrierType | null = null;
+      for (const [barrier, count] of votes) if (best === null || count > (votes.get(best) ?? 0)) best = barrier;
+      return adaptOrGiveUp({ ...state, lastOptionId: null, wrongOptionBarrier: best }, classify);
     }
 
     case 'TRY_AGAIN': {
