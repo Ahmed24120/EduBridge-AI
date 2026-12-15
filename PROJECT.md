@@ -2,7 +2,7 @@
 
 > Ce fichier définit CE QUE nous construisons et CE QUE nous ne construisons pas.
 > Toute IA (Claude Code, Codex, ou autre) qui travaille sur ce repo DOIT le lire en entier avant chaque session et s'y conformer.
-> Seul un membre humain de l'équipe peut modifier ce fichier, et seulement après accord de l'équipe.
+> Seul un membre humain de l'équipe peut modifier ce fichier (après accord de l'équipe), ou l'IA quand un humain le lui demande clairement (§8, décision de la propriétaire).
 > En cas de conflit entre une demande et ce fichier, CE FICHIER GAGNE, et l'IA le signale.
 
 ---
@@ -30,19 +30,22 @@ Ce que le produit N'EST PAS : un convertisseur de contenu multi-format (PDF → 
 Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape de cette boucle, elle est hors sujet.
 
 ```
-1. INPUT      L'élève colle le texte d'un cours, ou choisit un cours de démo.
+1. INPUT      L'élève colle le texte d'un cours, importe un PDF ou une photo,
+              ou choisit un cours de démo. La langue du texte est détectée ;
+              l'élève choisit sa « langue d'aide » (AR / FR / EN).
 2. SPLIT      Le cours est découpé en sections courtes.
 3. CHECK      Pour chaque section : une question de compréhension.
               Chaque mauvaise réponse est liée à un type d'obstacle.
 4. DETECT     On collecte 3 signaux seulement :
               a) la réponse (et quelle mauvaise réponse a été choisie)
-              b) les mots sur lesquels l'élève clique ("mot difficile")
+              b) les mots sur lesquels l'élève clique ("mot difficile",
+                 traduction ou sens demandé)
               c) le bouton "Je n'ai pas compris" + une raison rapide
 5. CLASSIFY   On classe l'obstacle dans UN des 4 types :
               VOCABULARY | LANGUAGE | MISSING_PREREQUISITE | DENSITY
 6. ADAPT      On représente la section selon le type :
               VOCABULARY           → mots difficiles expliqués dans le texte + reformulation
-              LANGUAGE             → texte + traduction AR/FR côte à côte (RTL correct)
+              LANGUAGE             → texte + traduction dans la langue d'aide côte à côte (RTL correct)
               MISSING_PREREQUISITE → mini-explication du concept manquant + un exemple
               DENSITY              → découpage en petites étapes + lecture audio (speechSynthesis)
 7. RE-CHECK   Nouvelle question sur la même section.
@@ -64,15 +67,17 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 7 | Carte des obstacles en fin de cours (localStorage uniquement) | MAP |
 | 8 | Réglages d'affichage simples : taille, espacement, contraste | UX / WCAG |
 | 9 | Accessibilité de l'app elle-même : clavier, lecteur d'écran, WCAG 2.2 AA | UX |
-
-Optionnel SEULEMENT si les points 1 à 9 marchent parfaitement sur le lien déployé : import PDF via pdf.js (le texte est extrait dans le navigateur, puis entre dans la même boucle).
+| 10 | Import de fichiers : PDF et photo (JPG/PNG), texte extrait par l'IA, affiché et modifiable, puis même boucle | INPUT |
+| 11 | Textes longs : découpage automatique en blocs (limite haute 60 000 caractères) | SPLIT |
+| 12 | Langue détectée automatiquement + « langue d'aide » choisie par l'élève (AR / FR / EN) | INPUT, ADAPT |
+| 13 | Chaque mot du texte est cliquable : traduction dans la langue d'aide + sens dans ce contexte ; « Explain this sentence » ; les mots des explications sont cliquables aussi | DETECT, ADAPT |
 
 ## 5. HORS PÉRIMÈTRE (OUT OF SCOPE) — ne pas construire
 
 Ces idées ont été étudiées et **rejetées volontairement**. L'IA ne doit ni les coder, ni les proposer comme "petite amélioration rapide" :
 
 - Sous-titres audio/vidéo, transcription Whisper, live captions
-- OCR (Tesseract), description d'images, alt text automatique
+- Description d'images et alt text automatique (l'extraction du texte d'un PDF ou d'une photo est autorisée, §4 point 10)
 - PWA offline / Service Worker
 - Mode enseignant, score d'accessibilité d'un cours
 - Profils de besoins (dyslexie, malvoyant, sourd…) choisis par l'élève : la DÉTECTION remplace le profil
@@ -80,7 +85,7 @@ Ces idées ont été étudiées et **rejetées volontairement**. L'IA ne doit ni
 - Quiz/gamification séparés de la boucle (points, badges, classements)
 - Chatbot général / tuteur conversationnel libre
 - Support du hassaniya (non testé)
-- Toute nouvelle langue, nouvelle source d'entrée ou nouveau type de média
+- Toute nouvelle langue, nouvelle source d'entrée ou nouveau type de média, sauf les fichiers du §4 point 10
 
 Si quelqu'un de l'équipe demande l'une de ces choses : voir le protocole de la section 8.
 
@@ -105,7 +110,7 @@ Changer une de ces décisions = décision d'équipe, pas décision de l'IA.
 ## 7. Règles non négociables
 
 1. **Aucune clé API, mot de passe ou secret dans le repo.** `.env` dans `.gitignore`. Les secrets sont dans les secrets Supabase.
-2. **Aucune donnée personnelle de vraies personnes.** Pas de comptes, pas d'emails, pas de noms.
+2. **Aucune donnée personnelle de vraies personnes.** Pas de comptes, pas d'emails, pas de noms. Les fichiers envoyés ne sont jamais enregistrés par nous.
 3. **Demo mode toujours fonctionnel** : les cours de démo, leurs questions et leurs adaptations sont pré-générés et embarqués dans le front. La démo marche même si le LLM ou Supabase tombe.
 4. **Honnêteté** : la classification est une *hypothèse vérifiée par la question suivante*, jamais un "diagnostic" médical ou pédagogique. On ne dit jamais qu'une police "soigne" la dyslexie. Pas de statistiques inventées.
 5. **Usage de l'IA déclaré** dans la section "AI usage" du README. Chaque membre doit pouvoir expliquer chaque partie du code.
@@ -129,10 +134,12 @@ Règles supplémentaires pour l'IA :
 - **Contrôle du temps** : si une tâche risque de prendre plus de 3 heures, ou si on est après le gel du jeudi midi, l'IA le dit avant de commencer et propose une version plus petite.
 - **L'innovation est encouragée À L'INTÉRIEUR de la boucle** : meilleure détection, meilleures questions, meilleure adaptation, meilleure accessibilité, meilleure fiabilité. Jamais par l'ajout de nouvelles fonctionnalités à côté.
 
+Décision de la propriétaire : quand un humain de l'équipe demande clairement une chose hors périmètre, l'IA ne refuse pas. Elle donne en 3 lignes maximum le coût (temps), le risque pour la démo et la version la plus simple, puis elle l'ajoute elle-même à PROJECT.md §4 (et DESIGN.md si besoin), l'inscrit dans PROGRESS.md et la code. Elle ne demande une confirmation que si la demande est vraiment ambiguë ou casse le Demo mode. Les règles de sécurité du §7 (secrets, données personnelles, honnêteté) restent absolues.
+
 ## 9. Organisation de l'équipe
 
 - Pas de rôles fixes ni de planning par jour : les 3 développeurs avancent **étape par étape** dans l'ordre de `PROGRESS.md`, le plus vite possible.
 - Chacun travaille sur la branche à son prénom ; chaque étape terminée est fusionnée et poussée sur `main` tout de suite (AGENTS.md §3), donc le suivant repart toujours du dernier travail.
 - Avant de commencer une étape, l'IA la **réserve** dans `PROGRESS.md` : personne ne refait le travail d'un autre.
 - Gel des fonctionnalités : jeudi 17 décembre à midi (heure de Nouakchott). Après : corrections de bugs, README, vidéo, soumission.
-- Règle de coupe si le temps manque : d'abord l'import PDF, puis l'audio de la stratégie DENSITY, mais jamais la boucle complète en Demo mode (étapes 1 à 12).
+- Règle de coupe si le temps manque, dans cet ordre : les textes longs, puis l'import photo, puis l'import PDF. Jamais les corrections de langue (texte / langue d'aide), jamais la boucle complète en Demo mode.
