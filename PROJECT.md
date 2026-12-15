@@ -71,9 +71,11 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 11 | Textes longs : découpage automatique en blocs (limite haute 60 000 caractères) | SPLIT |
 | 12 | Langue détectée automatiquement + « langue d'aide » choisie par l'élève (AR / FR / EN) | INPUT, ADAPT |
 | 13 | Chaque mot du texte est cliquable : traduction dans la langue d'aide + sens dans ce contexte ; « Explain this sentence » ; les mots des explications sont cliquables aussi | DETECT, ADAPT |
-| 14 | **Organisation de l'app** (refonte du 2026-12-15, décision de la propriétaire) : barre de navigation à 4 entrées (Learn, Words, Map, Settings), un seul bouton principal par écran, la boucle présentée en « bites » avec progression et temps estimé calculé (DESIGN.md §3 et §5) | toutes (UX) |
+| 14 | **Organisation de l'app** (refonte du 2026-12-15, décision de la propriétaire) : barre de navigation à 4 entrées (Learn, Words, Insights, Settings), un seul bouton principal par écran, la boucle présentée en « bites » avec progression et temps estimé calculé (DESIGN.md §3 et §5) | toutes (UX) |
 | 15 | **Mes mots** : chaque mot consulté est gardé sur l'appareil (`localStorage`) avec sa traduction et son sens ; révision en cartes « Do you remember? Yes / Not yet » avec un rappel à 1, 3 puis 7 jours. Pas de compte, pas de points ni de badges | DETECT, RE-CHECK |
 | 16 | **Reprise et fin de leçon** : « Continue where you left off » (titre, bite en cours), micro-réussite sobre quand un obstacle est franchi, résumé de fin avec les mots à revoir. Série de jours d'étude **douce** en option (jamais de message de honte) | RE-CHECK, MAP |
+| 17 | **Indices et erreurs expliquées** (v2.1, décision de la propriétaire) : « Show a hint » progressif (indice écrit s'il existe, puis une mauvaise réponse retirée) ; après une mauvaise réponse, « Why not this answer » avant l'adaptation. Champs optionnels dans les schémas, écrits pour les cours de démo et demandés à l'IA pour les textes collés | CHECK, ADAPT |
+| 18 | **Insights** (v2.1) remplace l'entrée « Map » : bites difficiles, comprises après une autre explication, questions à revoir, sur les 10 dernières leçons, sur l'appareil. Aucun score ni diagnostic | MAP |
 
 ## 5. HORS PÉRIMÈTRE (OUT OF SCOPE) — ne pas construire
 
