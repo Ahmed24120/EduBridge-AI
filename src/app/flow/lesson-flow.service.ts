@@ -10,14 +10,14 @@ import {
   currentQuestion,
   currentSection,
   initialState,
-  simpleClassifier,
   transition,
 } from './lesson-flow';
+import { classifyBarrier } from './classify-barrier';
 
-/** Classifier used by the flow. Step 9 provides the rule-based classifier here. */
+/** Classifier used by the flow: the rule-based one by default (step 15 may add LLM help on pasted text). */
 export const BARRIER_CLASSIFIER = new InjectionToken<BarrierClassifier>('BARRIER_CLASSIFIER', {
   providedIn: 'root',
-  factory: () => simpleClassifier,
+  factory: () => classifyBarrier,
 });
 
 /**
