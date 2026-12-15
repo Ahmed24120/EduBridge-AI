@@ -102,8 +102,8 @@ Prends le temps de réfléchir en profondeur ; tu as toute liberté d'être inve
 ## 6. Ce que l'IA ne fait JAMAIS
 
 - Ajouter une fonctionnalité, un écran, une librairie non nécessaires à l'étape. Une idée → « Idées » de PROGRESS.md.
-- Coder une demande 🟡 ou ⛔ sans que l'humain ait modifié PROJECT.md.
-- Modifier PROJECT.md, DESIGN.md, AGENTS.md, CLAUDE.md, MEGA-PROMPT.md (proposer un texte seulement).
+- Coder une demande 🟡 ou ⛔ qu'aucun humain n'a demandée clairement.
+- Modifier PROJECT.md, DESIGN.md, AGENTS.md, CLAUDE.md ou MEGA-PROMPT.md sans demande claire d'un humain (avec demande claire : PROJECT.md §8, décision de la propriétaire).
 - Inventer des couleurs, polices, ombres, animations hors de DESIGN.md.
 - Mettre une clé, un mot de passe ou une donnée personnelle dans le repo.
 - Désactiver un test ou une vérification pour « faire passer ».

@@ -118,10 +118,20 @@ En dark : mêmes icônes, fond `--surface-container`, bord 2px de la couleur de 
 ## 5. Écrans du MVP (structure et style)
 
 1. **Accueil** (court) : nav verre, hero `display` « Find where the lesson stops making sense. » + sous-titre ; bouton ambre « Start a lesson » ; bouton secondaire « Try a demo lesson ». Bloc « How it works » en 4 cartes verre numérotées 01–04 : *Read · Check · Adapt · Track*.
-2. **Entrée du cours** (`reading-surface`) : zone de texte (max 8 000 caractères), « Lesson language » (EN / FR / AR, sert à la lecture et à la traduction), liste des cours de démo, note « Do not include personal information ».
+2. **Entrée du cours** (`reading-surface`) :
+   - Zone de texte jusqu'à **60 000 caractères**.
+   - Bouton secondaire « Import a PDF or photo » : choix de fichier, caméra sur mobile, glisser-déposer sur la zone. Le texte extrait s'affiche **dans la même zone** et reste modifiable, avec la phrase « Check the text before you continue: blurry photos or handwriting can be misread. »
+   - Deux choix séparés (groupes de radios) : « Text language » (détectée automatiquement d'après l'écriture, modifiable) et « My language » (langue d'aide : traductions, explications, bulles de mots ; **AR par défaut**). Chaque option porte son propre `lang`/`dir`.
+   - Note sous la zone : « Free AI service: Google may read what you send. Do not send faces, names or personal information. »
+   - Liste des cours de démo.
 3. **Lecture d'une section** (`reading-surface`) :
    - Barre de progression « Section 2 of 6 » (texte + barre, `role="progressbar"` avec valeurs).
-   - Texte de la section avec mots cliquables (`<button>` stylé comme du texte souligné en pointillés, cible 44px, état « marqué » = fond ambre clair + icône).
+   - Texte de la section avec mots cliquables (`<button>` stylé comme du texte souligné en pointillés, cible 44px, état « marqué » = fond ambre clair + icône) pour les `keyTerms`.
+   - `lang`/`dir` de chaque texte = langue **réelle** du texte, jamais celle d'un bouton.
+   - **Bulle de mot** : chaque mot du texte, des adaptations et des explications peut être choisi. Clavier : **un seul arrêt Tab par paragraphe**, puis flèches gauche/droite de mot en mot (sens inversé en RTL, roving tabindex), Entrée ou clic pour ouvrir. Pas un `<button>` par mot dans l'ordre de Tab. Le mot actif a l'anneau `--focus-ring`. Les mots ordinaires sont dans une phrase : exception « inline » de WCAG 2.5.8 (pas de cible 44px).
+   - La bulle (CDK Overlay, **non modale**, surface `--surface-reading`, bord `--outline`, rayon 14) montre : le mot, sa traduction dans la langue d'aide (avec `lang`/`dir`), son sens simple dans ce contexte, et le bouton « Explain this sentence ». Les mots de la bulle sont cliquables aussi : une seule bulle ouverte à la fois, avec « Back ». Échap ou « Close » la ferme et le focus revient au mot. Le contenu est annoncé par LiveAnnouncer.
+   - Sélection de plusieurs mots (souris ou doigt) → bouton « Explain this » près de la sélection.
+   - Sans réseau, pour un mot hors glossaire des cours de démo : « Explanations need the AI service right now. »
    - Bouton secondaire « I didn't get this » → choix de raison en puces : *Hard words · Language · I'm missing something · Too much at once*.
    - Bouton principal « Check my understanding ».
 4. **Question** (`reading-surface`) : `fieldset` + `legend` ; options en `radio` grandes (cartes 56px min) ; bouton « Submit ». Bonne réponse → bandeau succès mint-deep + icône `check_circle` + « Next section ».
