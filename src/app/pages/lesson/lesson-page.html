@@ -1,0 +1,29 @@
+@if (flow.lesson(); as lesson) {
+  <div class="lesson">
+    <header class="lesson__header">
+      <h1 class="text-headline-md" tabindex="-1">{{ lesson.title }}</h1>
+      @if (flow.phase() !== 'map') {
+        <div class="progress">
+          <p id="progress-label" class="text-label-lg">{{ progressText() }}</p>
+          <div
+            class="progress__track"
+            role="progressbar"
+            aria-labelledby="progress-label"
+            aria-valuemin="1"
+            [attr.aria-valuemax]="flow.progress()?.total"
+            [attr.aria-valuenow]="flow.progress()?.current"
+            [attr.aria-valuetext]="progressText()"
+          >
+            <div class="progress__fill" [style.width.%]="progressPercent()"></div>
+          </div>
+        </div>
+      }
+    </header>
+
+    @switch (flow.phase()) {
+      @case ('read') {
+        <app-section-reader />
+      }
+    }
+  </div>
+}
