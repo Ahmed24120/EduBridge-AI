@@ -92,3 +92,53 @@ Chacune est dans la boucle ; elles vont dans « Idées » de PROGRESS.md et ne s
 - Analyses de tiers sur Duolingo (lues en résumé) : [UsabilityGeek](https://medium.com/usabilitygeek/ux-case-study-duolingo-ade986ec7450), [Appcues](https://goodux.appcues.com/blog/duolingo-user-onboarding), [UX Planet](https://uxplanet.org/how-duolingo-engaged-500-million-users-9-psychological-tricks-546b08fcaf7c).
 - Mobbin, [catégorie Éducation](https://mobbin.com/explore/mobile/app-categories/education) (noms et étiquettes seulement).
 - studybites.ai : non consulté (site injoignable le 2026-12-15).
+
+---
+
+# v2.1 — Compléments (2026-12-15 soir)
+
+Une nouvelle demande de refonte (même propriétaire) apporte des constats de recherche déjà faits. Ils sont repris ici **comme fournis** : nous ne les avons pas vérifiés nous-mêmes, et nous ne décrivons aucun écran que nous n'avons pas vu.
+
+## 6. Constats fournis (non inspectés par nous)
+
+| Source | Ce qui est fourni | Limite |
+|---|---|---|
+| [studybites.ai/en](https://studybites.ai/en) | Description publique (contenu indexé) : questions à choix multiples, cartes mémoire interactives, résumés, explications de notions difficiles, indices, traduction, moyens mnémotechniques, prise de notes, personnalisation selon la familiarité avec le sujet et les objectifs. | L'inspection directe du site a échoué (pour la propriétaire comme pour nous, §1). Aucun écran n'a été vu. |
+| [Mobbin, catégorie Éducation](https://mobbin.com/explore/mobile/app-categories/education) | Apps citées : Babbel, Mimo, Duolingo, Uxcel, Coursera, Vocabulary, Duolingo ABC, Mindvalley. Catégories de patterns : démarrer et terminer, envoi/téléchargement, indicateurs de progression, feuilles du bas, cartes, illustrations, bannières, objectifs et tâches, navigation. | Noms et étiquettes seulement (comme notre lecture du §1). |
+| [Mobbin, détail d'une leçon](https://mobbin.com/explore/mobile/screens/class-lesson-detail) | Exemples cités : Khan Academy, Quizlet, Coursera, Imprint. Patterns : hiérarchie claire de la leçon, progression visible, prochaine action claire, contenu en cartes, navigation prévisible. | Captures derrière une connexion : non vues. |
+| [Mobbin, progression](https://mobbin.com/explore/mobile/screens/progress) | Patterns : indicateurs de progression, listes empilées, éléments de tableau de bord, objectifs et tâches, visites guidées, actions liées à la progression. | Idem. |
+
+Leçons retenues (fournies) : organiser l'étude autour d'**activités reconnaissables** ; garder explications, questions, indices et vocabulaire **distincts mais reliés** ; laisser l'élève choisir **comment** réviser ; ne **pas tout montrer en même temps** ; garder notre mécanisme propre : **l'adaptation à l'obstacle**.
+
+## 7. Les 10 principes de la demande v2.1, face à l'existant
+
+| # | Principe demandé | Déjà là (v2) | Écart → étape |
+|---|---|---|---|
+| 1 | Une action principale par écran | Oui (P9, testé écran par écran) | Learn doit **choisir** la bonne action selon la situation → 34 |
+| 2 | Petites « bites » | Oui (P1) | Mots clés en tête de bite → 36 |
+| 3 | Progression persistante | Oui (barre de bites, carte des obstacles, reprise) | Historique de plusieurs leçons dans Insights → 33 |
+| 4 | Reprise immédiate | Oui (« Continue where you left off ») | Dernière bite finie + temps restant calculé → 34 |
+| 5 | Rappel actif après l'étude | Oui (re-question, révision des mots, P7) | — |
+| 6 | Expliquer les mauvaises réponses | **Non** : une mauvaise réponse mène directement à l'adaptation | « Why not this answer » (champ optionnel) → 35 |
+| 7 | Indices progressifs avant la réponse | **Non** | 1) indice écrit s'il existe, 2) une mauvaise réponse retirée → 35 |
+| 8 | Carnet de vocabulaire | Oui (Words, P8) | — |
+| 9 | Révision 1, 3, 7 jours | Oui | — |
+| 10 | Petits retours de réussite | Oui (arche « You got past it », P10) | — |
+
+Comment ils servent la boucle : 1-4 rendent **Read** et la reprise évidents ; 6-7 enrichissent **Check** sans le remplacer (un indice aide à répondre, l'explication de l'erreur précède l'adaptation) ; 5, 8, 9 prolongent **Re-check** au-delà de la leçon ; 3 et 10 nourrissent **Map/Insights**.
+
+## 8. Audit du dépôt (avant de coder)
+
+**Fonctions à préserver (aucune n'est retirée) :** boucle READ → CHECK → ADAPT → RECHECK → MAP (machine pure `transition`) ; classifieur par règles ; 4 adaptations ; Demo mode sans réseau (2 cours + glossaire) ; texte collé, import PDF/photo (`extract-text`), textes longs en parties ; langue réelle du texte + langue d'aide ; mots cliquables + bulle + « Explain this sentence » ; Words + révision ; reprise ; carte des obstacles ; lecture audio + vitesse ; 3 thèmes ; schémas Zod partagés avec les fonctions ; limites d'usage et cache côté Supabase ; abstraction `LlmClient` (Gemini par défaut, Claude en option). **Il n'y a pas de DeepSeek dans ce dépôt** : la demande le cite, nous gardons l'abstraction existante.
+
+**Doublons trouvés dans l'interface :**
+- Noms des langues écrits dans 6 fichiers (`home`, `start`, `settings`, `speech.service`, `word-bubble-host`, `language-view`) → un seul module `shared/language-ui.ts`.
+- « Langue d'un titre » (`detectLanguage(t) ?? 'en'`) recopié dans 4 composants → une fonction partagée.
+- Ligne d'erreur en ligne stylée 4 fois (`field__error`, `question__error`, `lesson-map__error`, `read-aloud__problem`) → une classe globale `.inline-error`.
+
+**Écarts de navigation :** l'entrée « Map » ne montre que la **dernière** leçon ; la demande veut « Insights » (notions difficiles, comprises après adaptation, questions à revoir). Migration sûre : nouvelle route `/insights`, `/map` redirigé, la carte de la dernière leçon reste lisible (même clé `localStorage`), et l'historique s'y ajoute.
+
+**Conflits documentés (pas de changement silencieux) :**
+- « Short explanation » par bite : nos données n'ont pas d'explication courte par section, et en générer une demanderait un appel IA de plus par bite. Nous ne l'inventons pas : la bite montre ses **mots clés** (déjà fournis par l'analyse) ; une vraie explication courte reste dans « Idées ».
+- « Continue » comme action principale de la bite : notre action principale est « Check my understanding », qui **est** la suite de la boucle (on ne passe pas à la bite suivante sans vérifier). Gardé.
+- Série douce : toujours non faite (premier élément de l'ordre de coupe, §3 « Ce que nous ne prenons pas »).
