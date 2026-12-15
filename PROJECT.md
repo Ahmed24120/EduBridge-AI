@@ -76,6 +76,10 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 16 | **Reprise et fin de leçon** : « Continue where you left off » (titre, bite en cours), micro-réussite sobre quand un obstacle est franchi, résumé de fin avec les mots à revoir. Série de jours d'étude **douce** en option (jamais de message de honte) | RE-CHECK, MAP |
 | 17 | **Indices et erreurs expliquées** (v2.1, décision de la propriétaire) : « Show a hint » progressif (indice écrit s'il existe, puis une mauvaise réponse retirée) ; après une mauvaise réponse, « Why not this answer » avant l'adaptation. Champs optionnels dans les schémas, écrits pour les cours de démo et demandés à l'IA pour les textes collés | CHECK, ADAPT |
 | 18 | **Insights** (v2.1) remplace l'entrée « Map » : bites difficiles, comprises après une autre explication, questions à revoir, sur les 10 dernières leçons, sur l'appareil. Aucun score ni diagnostic | MAP |
+| 19 | **QCM par bite** (v2.2, décision de la propriétaire) : 4 à 7 questions selon les idées de la section, retour après chaque réponse (« Why not this answer »), puis classification sur toutes les mauvaises réponses | CHECK, DETECT |
+| 20 | **Révision des erreurs** : chaque mauvaise réponse est gardée sur l'appareil et rejouée dans la page Review (cartes, réponses mélangées, 1, 3, 7 jours) ; aucun point ni classement | RE-CHECK |
+| 21 | **Assistant de la leçon** (« Ask about this part » sous la bite + panneau « lesson helper ») : la question de l'élève est envoyée avec le texte complet de la bite ; réponse courte, avec exemples et la phrase du texte qui la justifie ; dit quand la réponse ne vient pas du texte ; refuse ce qui n'a rien à voir avec la leçon. Ce n'est **pas** un chatbot général (§5). Aucune question d'élève n'est enregistrée | ADAPT |
+| 22 | **Voix** : meilleure voix gratuite de l'appareil choisie automatiquement + choix dans Settings ; Pause / Resume / Start over ; « Delete my data on this device » | ADAPT, UX |
 
 ## 5. HORS PÉRIMÈTRE (OUT OF SCOPE) — ne pas construire
 
@@ -88,7 +92,7 @@ Ces idées ont été étudiées et **rejetées volontairement**. L'IA ne doit ni
 - Profils de besoins (dyslexie, malvoyant, sourd…) choisis par l'élève : la DÉTECTION remplace le profil
 - Comptes utilisateurs, login, Supabase Auth, collecte de données personnelles
 - Quiz/gamification séparés de la boucle (points, badges, classements)
-- Chatbot général / tuteur conversationnel libre
+- Chatbot général / tuteur conversationnel libre (v2.2 : seul l'**assistant ancré dans la leçon** du §4 ligne 21 est autorisé : il répond à partir du texte étudié et refuse le reste)
 - Support du hassaniya (non testé)
 - Toute nouvelle langue, nouvelle source d'entrée ou nouveau type de média, sauf les fichiers du §4 point 10
 

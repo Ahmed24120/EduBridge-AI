@@ -61,10 +61,20 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 35 | v2.1 · CHECK : indices progressifs (1. indice écrit s'il existe, 2. une mauvaise réponse retirée) + « Why not this answer » après une mauvaise réponse ; champs **optionnels** `hint` / `why` (schémas Zod gardés compatibles), cours de démo complétés, prompt `analyze-lesson` + déploiement. Dépend de 32 | `npm test` + `npm run test:functions` + vrai essai | Rien (l'IA déploie) | ✅ 60ce2e9 (déployée, testée en vrai) |
 | 36 | v2.1 · Bite : mots clés en tête (« Words to watch ») ; fin de leçon : notions comprises / encore difficiles + mots à revoir. Dépend de 32 | build + tests | | ✅ 8526cde |
 | 37 | v2.1 · Assurance qualité : axe (3 thèmes, 360 px et bureau), clavier, arabe RTL, français LTR (vrai cours), reduced-motion ; captures « après » ; README et vidéo à jour. Dépend de 33-36 | 0 violation axe + captures | Lecteur d'écran, voix réelles | ✅ 3144aeb · 👤 lecteur d'écran, voix réelles |
+| 38 | v2.2 · plan (`docs/plan-v2.2.md` : recherche voix et prompt, prompt complet de l'assistant), PROJECT.md §4 lignes 19-22 et §5, DESIGN.md | relecture | | 🔄 vatimetou · 2026-12-15 21:13 |
+| 39 | v2.2 · QCM par bite (4 à 7 questions, retour après chaque réponse, vote des mauvaises réponses), champ optionnel `quiz`, démo complétée, `analyze-lesson` (cache v4) + déploiement. Dépend de 38 | tests + vrai cours | | ⬜ |
+| 40 | v2.2 · « Questions to fix » (mauvaises réponses gardées sur l'appareil) + page Review (onglet « Review » : erreurs + mots), révision en cartes. Dépend de 39 | tests + parcours réel | | ⬜ |
+| 41 | v2.2 · Edge Function `ask` (prompt du plan §3, schéma, citation vérifiée, langue, aucun cache) + tests faux LLM + déploiement. Dépend de 38 | `npm run test:functions` + vrais appels EN/FR/AR | | ⬜ |
+| 42 | v2.2 · « Ask about this part » sous la bite et sur les cartes de révision + panneau « lesson helper ». Dépend de 40-41 | tests + vrai essai | | ⬜ |
+| 43 | v2.2 · Voix : meilleure voix auto + choix dans Settings ; lecture par phrase avec Pause / Resume / Start over. Dépend de 38 | tests (voix simulées) | Écouter sur un PC Windows (Edge et Chrome) | ⬜ |
+| 44 | v2.2 · « Delete my data on this device » + texte sur le stockage. Dépend de 40 | tests | | ⬜ |
+| 45 | v2.2 · Assurance qualité : axe (3 thèmes, 360/1280, thème lu dans la page), clavier, RTL, vrais appels ; captures ; README. Dépend de 39-44 | relevé axe + captures | Lecteur d'écran | ⬜ |
 
 Ajout du 2026-12-15 (demande de la propriétaire, Vatimetou) : refonte « plus organisée, plus jolie, moins ennuyeuse » = étapes 25 à 30, **à l'intérieur de la boucle** (PROJECT.md §3). Les étapes 1 à 24 sont finies : la refonte n'entre en conflit avec aucune. Ordre de coupe si le temps manque : série douce, audio partout, résumé de fin, répétition espacée ; jamais la boucle, ni le Demo mode, ni l'accessibilité. Gel : jeudi 17 décembre à midi.
 
 Ajout du 2026-12-15 soir (nouvelle demande de refonte, v2.1) : étapes 31 à 37. Règle : **ne rien casser**. Les schémas Zod ne reçoivent que des champs optionnels ; le Demo mode reste sans réseau ; l'import PDF/photo, les textes longs, les bulles de mots, la classification par règles et l'abstraction `LlmClient` sont gardés. Ordre de coupe si le temps manque : 36, puis les indices écrits par l'IA (35, partie IA), puis 34 ; jamais la boucle, ni le Demo mode, ni l'accessibilité.
+
+Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45, plan détaillé dans `docs/plan-v2.2.md`. Ordre de coupe : 43 (voix), puis la fenêtre à part de 42 ; jamais le QCM, la révision des erreurs, l'assistant sous le texte, ni le Demo mode.
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
