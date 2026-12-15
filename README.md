@@ -38,18 +38,27 @@ Read → Check → Adapt → Re-check → Barrier map
    - Missing step → a short explanation of the missing idea, with an example;
    - Too dense → small numbered steps, one at a time, with read-aloud.
 7. **Re-check.** A new question on the same section. Right → "Barrier cleared". Wrong → another strategy is tried.
-8. **Barrier map.** At the end, a list of the sections with the barrier found and whether it was cleared. It is stored only in the browser (`localStorage`).
+8. **Barrier map.** At the end, a list of the bites with the barrier found and whether it was cleared, and "This lesson in 3 lines" (what was covered, which barriers were passed, which words were kept). It is stored only in the browser (`localStorage`).
+
+Around the loop, four small aids (all on the device, no account, no points, no badges):
+
+- **Bites.** A lesson is shown one small card at a time: "Bite 2 of 6 · about 1 min". The time is computed from the number of words (150 words a minute) and always written "about".
+- **Words.** Every word the student looks up is kept with its translation and meaning. A card review asks "Do you remember?" (Yes / Not yet) and brings a word back after 1, 3 and then 7 days. Those numbers are our choice, not a study result.
+- **Continue where you left off.** The lesson in progress is kept on the device, without any message about time or missed days.
+- **Listen.** Any bite can be read aloud by the browser's voice, at a speed chosen in Settings. If the device has no voice for the language, the app says so.
 
 **Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
 
 ## Accessibility
 
-- Keyboard: skip link, one Tab stop per paragraph and arrow keys from word to word (reversed in right-to-left text), visible focus ring, focus moved to the page title after navigation.
-- Screen readers: semantic HTML, a permanent live region (Angular CDK `LiveAnnouncer`), `lang` and `dir` on every text in its real language, so Arabic is not read with an English voice.
-- Three themes (light, dark, high contrast), text size and line spacing settings, `prefers-reduced-motion` respected, 44 px touch targets, self-hosted fonts (Atkinson Hyperlegible, Cairo, Playfair Display).
-- Every state (barrier, success, error) uses an icon and text, never colour alone.
+- Keyboard: skip link, a navigation bar with a visible focus ring, one Tab stop per paragraph and arrow keys from word to word (reversed in right-to-left text), focus moved to the page title after navigation.
+- Screen readers: semantic HTML, `aria-current` on the current page, a permanent live region (Angular CDK `LiveAnnouncer`), `lang` and `dir` on every text in its real language (so Arabic is not read with an English voice, and an Arabic lesson title next to an English word list keeps its own direction).
+- Three themes (light, dark, high contrast), text size and line spacing settings, `prefers-reduced-motion` respected (the "barrier cleared" arch is simply drawn, nothing moves), 44 px touch targets, one primary button per screen kept within thumb reach, self-hosted fonts (Atkinson Hyperlegible, Cairo, Playfair Display).
+- Every state (barrier, success, error, current page) uses an icon, a shape or text, never colour alone.
 
-**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen of the demo loop: home, start, settings, reading, word bubble, the four adaptations, question and barrier map. We ran it in the light theme at 1280 px, the dark theme at 360 px and the high-contrast theme at 360 px. Result: no violations, and no running animation when reduced motion is requested. An automated tool cannot find every problem: a test with a real screen reader is still on our list.
+**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (with and without "Continue"), new lesson, Words (empty and full), word review (question, answer, done), Settings, reading, word bubble, the four adaptations, question, barrier cleared, end summary and barrier map. We ran it in the light theme at 360 and 1280 px, the dark theme at 360 px and the high-contrast theme at 360 px. Result: no violations. We also walked through Learn and a lesson with the keyboard only, checked that nothing keeps moving when reduced motion is requested, and looked at an Arabic lesson (right to left) on the new screens at 360 px. Before and after screenshots are in `docs/design-review/`.
+
+**What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver) and a listen to the real Arabic and French voices on a phone are still on our list.
 
 ## AI usage
 
@@ -99,4 +108,6 @@ Pasted and imported lessons call the Edge Functions of our Supabase project. To 
 
 - [PROJECT.md](PROJECT.md): what we build and what we do not build.
 - [DESIGN.md](DESIGN.md): the visual system and accessibility rules.
+- [docs/research-ux.md](docs/research-ux.md): the UX research behind the redesign (sources, and what we could not read).
+- [docs/design-review/](docs/design-review/): before and after screenshots.
 - [PROGRESS.md](PROGRESS.md): steps, decisions and known problems.
