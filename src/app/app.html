@@ -1,1 +1,15 @@
-<router-outlet />
+<a class="skip-link" href="#main" (click)="skipToMain($event, main)">Skip to lesson</a>
+
+<div class="ambient-orbs" aria-hidden="true">
+  <div class="ambient-orb ambient-orb--amber"></div>
+  <div class="ambient-orb ambient-orb--mint"></div>
+  <div class="ambient-orb ambient-orb--coral"></div>
+</div>
+
+<div class="app-shell">
+  <app-site-header />
+  <main #main id="main" tabindex="-1" class="page-container app-main">
+    <router-outlet />
+  </main>
+  <app-site-footer />
+</div>
