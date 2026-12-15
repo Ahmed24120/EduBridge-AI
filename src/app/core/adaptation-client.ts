@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { translationProblem } from '../shared/language';
 import { Adaptation, BarrierType, LessonLanguage, Section, adaptationSchema } from '../shared/models';
 import { AiApi } from './ai-api';
 
@@ -30,9 +31,10 @@ export class AdaptationClient {
         const result = adaptationSchema.safeParse((data as { adaptation?: unknown } | null)?.adaptation);
         if (!result.success || result.data.type !== barrier) return null;
         // LANGUAGE is shown side by side: one translated paragraph per original paragraph.
+        // A copy of the original, or text in the wrong letters, is not a translation.
         if (
           result.data.type === 'LANGUAGE' &&
-          result.data.translations.some((t) => t.paragraphs.length !== section.paragraphs.length || t.lang === language)
+          result.data.translations.some((t) => translationProblem(section.paragraphs, language, t) !== null)
         ) {
           return null;
         }

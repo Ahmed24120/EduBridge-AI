@@ -1,5 +1,7 @@
 <section class="reading-surface reader" aria-labelledby="section-title">
-  <h2 #heading id="section-title" class="text-headline-md" tabindex="-1">{{ flow.section()?.title }}</h2>
+  <h2 #heading id="section-title" class="text-headline-md" tabindex="-1" [attr.lang]="language()" [attr.dir]="dir()">
+    {{ flow.section()?.title }}
+  </h2>
   @if (flow.section()?.keyTerms?.length) {
     <p id="words-hint" class="text-body-md text-muted">Select any underlined word that feels hard. Select it again to unmark it.</p>
   }

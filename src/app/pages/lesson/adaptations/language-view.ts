@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { HelpLanguageService } from '../../../core/help-language.service';
 import { SpeechService } from '../../../core/speech.service';
 import { LanguageAdaptation, LessonLanguage } from '../../../shared/models';
 import { ReadAloud } from '../read-aloud';
@@ -18,6 +19,7 @@ const dirOf = (lang: LessonLanguage) => (lang === 'ar' ? 'rtl' : 'ltr');
             type="button"
             class="segmented__btn"
             [attr.lang]="t.lang"
+            [attr.dir]="dirOf(t.lang)"
             [attr.aria-pressed]="t.lang === translation().lang"
             (click)="chosen.set(t.lang)"
           >
@@ -64,9 +66,16 @@ export class LanguageView {
 
   protected readonly names = NAMES;
   protected readonly dirOf = dirOf;
+  private readonly help = inject(HelpLanguageService);
   protected readonly chosen = signal<LessonLanguage | null>(null);
-  protected readonly translation = computed(
-    () => this.adaptation().translations.find((t) => t.lang === this.chosen()) ?? this.adaptation().translations[0],
-  );
+  /** Shown first: the student's choice here, else "My language", else the first translation. */
+  protected readonly translation = computed(() => {
+    const translations = this.adaptation().translations;
+    return (
+      translations.find((t) => t.lang === this.chosen()) ??
+      translations.find((t) => t.lang === this.help.language()) ??
+      translations[0]
+    );
+  });
   protected readonly speechKey = computed(() => `translation-${this.translation().lang}`);
 }

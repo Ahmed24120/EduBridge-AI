@@ -3,7 +3,7 @@ import { FakeLlm, MemoryUsageStore } from '../_shared/fakes.ts';
 import type { LlmOutcome } from '../_shared/llm.ts';
 import { draftToLesson } from './build-lesson.ts';
 import { handleAnalyze, type AnalyzeDeps } from './handler.ts';
-import { splitParagraphs } from './paragraphs.ts';
+import { splitLesson, splitParagraphs } from './paragraphs.ts';
 import type { DraftQuestion, LessonDraft } from './prompt.ts';
 
 const LESSON_TEXT = [
@@ -24,6 +24,7 @@ const question = (prompt: string): DraftQuestion => ({
 
 function draft(overrides: Partial<LessonDraft> = {}): LessonDraft {
   return {
+    sourceLanguage: 'en',
     title: 'How plants make food',
     sections: [
       {
@@ -86,10 +87,11 @@ describe('splitParagraphs', () => {
 });
 
 describe('draftToLesson', () => {
-  const paragraphs = splitParagraphs(LESSON_TEXT);
+  const split = splitLesson(LESSON_TEXT);
+  const paragraphs = split.paragraphs;
 
   it('cuts sections from the original paragraphs, word for word', () => {
-    const result = draftToLesson(draft(), paragraphs, 'en', 'pasted-abc');
+    const result = draftToLesson(draft(), split, 'en', 'pasted-abc');
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const lesson = result.value;
@@ -102,7 +104,7 @@ describe('draftToLesson', () => {
   });
 
   it('links every wrong option to a barrier and moves the correct answer around', () => {
-    const result = draftToLesson(draft(), paragraphs, 'en', 'pasted-abc');
+    const result = draftToLesson(draft(), split, 'en', 'pasted-abc');
     if (!result.ok) throw new Error(result.error);
     const questions = result.value.sections.flatMap((s) => [s.check, ...s.recheck]);
     for (const q of questions) {
@@ -118,7 +120,7 @@ describe('draftToLesson', () => {
     const d = draft();
     d.sections[0].startParagraph = 1;
     d.sections.push({ ...d.sections[1], startParagraph: 2 }, { ...d.sections[1], startParagraph: 99 });
-    const result = draftToLesson(d, paragraphs, 'en', 'pasted-abc');
+    const result = draftToLesson(d, split, 'en', 'pasted-abc');
     if (!result.ok) throw new Error(result.error);
     expect(result.value.sections.map((s) => s.paragraphs.length)).toEqual([2, 2]);
   });
@@ -126,7 +128,95 @@ describe('draftToLesson', () => {
   it('rejects a question without exactly one correct option', () => {
     const d = draft();
     d.sections[0].check.options = d.sections[0].check.options.map((o) => ({ ...o, barrier: 'DENSITY' as const }));
-    expect(draftToLesson(d, paragraphs, 'en', 'pasted-abc').ok).toBe(false);
+    expect(draftToLesson(d, split, 'en', 'pasted-abc').ok).toBe(false);
+  });
+});
+
+describe('Markdown in pasted text', () => {
+  it('removes the marks, keeps the words, and turns "#" headings into titles', () => {
+    const text = [
+      '# Tenses and Forms Lesson:',
+      '',
+      '## The future',
+      'We use **will** for *quick* decisions, see [this page](https://x.test).',
+      '',
+      '- first point',
+      '- second point!',
+      '',
+      '---',
+      '',
+      '### Going to',
+      'We use `going to` for plans.',
+    ].join('\n');
+    const split = splitLesson(text);
+    expect(split.title).toBe('Tenses and Forms Lesson:');
+    expect(split.paragraphs).toEqual([
+      'We use will for quick decisions, see this page.',
+      'first point. second point!',
+      'We use going to for plans.',
+    ]);
+    expect(split.headings).toEqual(['The future', null, 'Going to']);
+    expect(split.paragraphs.join(' ')).not.toMatch(/[#*`[\]]/);
+  });
+
+  it('uses the headings as section titles and the "#" title as lesson title', () => {
+    const text = '# My lesson\n\n## Light\n\n' + LESSON_TEXT.split('\n\n').slice(0, 2).join('\n\n') +
+      '\n\n## Sugar\n\n' + LESSON_TEXT.split('\n\n').slice(2).join('\n\n');
+    const result = draftToLesson(draft(), splitLesson(text), 'en', 'pasted-abc');
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.title).toBe('My lesson');
+    expect(result.value.sections.map((s) => s.title)).toEqual(['Light', 'Sugar']);
+  });
+});
+
+describe('language of a pasted lesson (bug: English text with the Arabic button)', () => {
+  it('English text sent with language "ar": the lesson is English, the AI is told so', async () => {
+    const d = deps([{ ok: true, value: draft() }]);
+    const res = await handleAnalyze(post({ text: LESSON_TEXT, language: 'ar' }), d);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { lesson: { language: string } };
+    expect(body.lesson.language).toBe('en');
+    expect(d.llm.requests[0].user).toContain('English (en)');
+  });
+
+  it('rejects Arabic questions for an English text, then asks again with the reason', async () => {
+    const arabic = (): DraftQuestion => ({
+      prompt: 'ماذا يفعل الكلوروفيل في الورقة؟',
+      options: [
+        { text: 'يلتقط ضوء الشمس', barrier: null },
+        { text: 'يمتص الماء', barrier: 'VOCABULARY' },
+        { text: 'يطلق الأكسجين', barrier: 'DENSITY' },
+      ],
+    });
+    const bad = draft({ title: 'كيف تصنع النباتات غذاءها' });
+    bad.sections = bad.sections.map((s) => ({ ...s, title: 'قسم', check: arabic(), recheck: [arabic(), arabic()] }));
+    const d = deps([{ ok: true, value: bad }, { ok: true, value: draft() }]);
+    const res = await handleAnalyze(post({ text: LESSON_TEXT, language: 'ar' }), d);
+    expect(res.status).toBe(200);
+    expect(d.llm.requests).toHaveLength(2);
+    expect(d.llm.requests[1].user).toContain('write the title, section titles, questions and options in English');
+  });
+
+  it('Arabic text: the lesson is Arabic whatever the button or the AI says', () => {
+    const text = [
+      'تحتاج النباتات إلى الغذاء لكي تنمو، لكنها لا تأكل مثل الحيوانات. بدلًا من ذلك، تصنع غذاءها بنفسها في أوراقها.',
+      'تمتص الجذور الماء من التربة، ثم ينتقل الماء عبر الساق حتى يصل إلى الأوراق.',
+    ].join('\n\n');
+    const q = (): DraftQuestion => ({
+      prompt: 'كيف يحصل النبات على غذائه؟',
+      options: [
+        { text: 'يصنعه بنفسه', barrier: null },
+        { text: 'يأكله من التربة', barrier: 'LANGUAGE' },
+      ],
+    });
+    const d: LessonDraft = {
+      sourceLanguage: 'fr',
+      title: 'غذاء النبات',
+      sections: [{ title: 'الغذاء', startParagraph: 0, keyTerms: [], check: q(), recheck: [q()] }],
+    };
+    const result = draftToLesson(d, splitLesson(text), 'fr', 'pasted-ar');
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.language).toBe('ar');
   });
 });
 

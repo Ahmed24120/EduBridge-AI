@@ -38,6 +38,44 @@ async function adaptation(res: Response): Promise<Record<string, unknown>> {
   return ((await res.json()) as { adaptation: Record<string, unknown> }).adaptation;
 }
 
+describe('LANGUAGE translations (bug: "Arabic" column showing the English text)', () => {
+  const FR = ['Dans la feuille, la lumière transforme l\'eau et le dioxyde de carbone en glucose.', "L'oxygène est rejeté."];
+  const AR = ['داخل الورقة، تحول طاقة الضوء الماء وثاني أكسيد الكربون إلى جلوكوز.', 'يُطلق الأكسجين كناتج ثانوي.'];
+
+  it('English text + help language AR: a copied "Arabic" translation is refused, then asked again', async () => {
+    const d = deps([
+      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: FR }, { lang: 'ar', paragraphs: SECTION.paragraphs }] } },
+      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: FR }, { lang: 'ar', paragraphs: AR }] } },
+    ]);
+    // The request even says "ar" (the old button): the section's letters decide.
+    const a = await adaptation(await handleAdapt(ask('LANGUAGE', { language: 'ar' }), d));
+    expect(d.llm.requests).toHaveLength(2);
+    expect(d.llm.requests[1].user).toContain('ar translation');
+    const translations = a['translations'] as { lang: string; paragraphs: string[] }[];
+    expect(translations.find((t) => t.lang === 'ar')?.paragraphs).toEqual(AR);
+  });
+
+  it('gives a clear message (no raw error) when the translation stays wrong twice', async () => {
+    const copy = { ok: true as const, value: { translations: [{ lang: 'fr', paragraphs: SECTION.paragraphs }, { lang: 'ar', paragraphs: SECTION.paragraphs }] } };
+    const res = await handleAdapt(ask('LANGUAGE'), deps([copy, copy]));
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as { error: { message: string } };
+    expect(body.error.message).toMatch(/couldn't prepare another explanation/i);
+  });
+
+  it('Arabic text + help language FR: translations into English and French, in their own letters', async () => {
+    const arabicSection = { title: 'صنع السكر', paragraphs: AR, keyTerms: [] };
+    const EN = ['Inside the leaf, light energy turns water and carbon dioxide into glucose.', 'Oxygen is released as a by-product.'];
+    const d = deps([
+      { ok: true, value: { translations: [{ lang: 'en', paragraphs: EN }, { lang: 'fr', paragraphs: FR }] } },
+    ]);
+    const res = await handleAdapt(post({ language: 'fr', barrier: 'LANGUAGE', section: arabicSection, markedWords: [] }), d);
+    const a = await adaptation(res);
+    expect((a['translations'] as { lang: string }[]).map((t) => t.lang)).toEqual(['en', 'fr']);
+    expect(d.llm.requests[0].system).toContain('English ("en") and French ("fr")');
+  });
+});
+
 describe('handleAdapt', () => {
   it('VOCABULARY: reworded text + glossary, and the marked words are sent to the model', async () => {
     const d = deps([
@@ -80,8 +118,8 @@ describe('handleAdapt', () => {
 
   it('LANGUAGE: asks again when a translation merges paragraphs', async () => {
     const d = deps([
-      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: ['Tout en un seul paragraphe.'] }] } },
-      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: ['Un.', 'Deux.'] }] } },
+      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: ['Tout est dans un seul paragraphe.'] }, { lang: 'ar', paragraphs: ['داخل الورقة يصنع الجلوكوز.', 'يُطلق الأكسجين.'] }] } },
+      { ok: true, value: { translations: [{ lang: 'fr', paragraphs: ['Dans la feuille, la lumière fait le glucose.', "L'oxygène est rejeté."] }, { lang: 'ar', paragraphs: ['داخل الورقة يصنع الجلوكوز.', 'يُطلق الأكسجين.'] }] } },
     ]);
     await adaptation(await handleAdapt(ask('LANGUAGE'), d));
     expect(d.llm.requests).toHaveLength(2);

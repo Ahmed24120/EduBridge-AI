@@ -4,8 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { BarrierMapStore } from '../../core/barrier-map.store';
 import { AiError } from '../../core/ai-api';
 import { LessonAnalyzer } from '../../core/lesson-analyzer';
+import { HelpLanguageService } from '../../core/help-language.service';
 import { DEMO_LESSONS } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { detectLanguage } from '../../shared/language';
 import { LessonLanguage, MAX_LESSON_CHARS } from '../../shared/models';
 
 interface LanguageChoice {
@@ -39,7 +41,14 @@ export class Start {
   ];
 
   protected readonly text = signal('');
-  protected readonly language = signal<LessonLanguage>('en');
+  /** Set only when the student corrects the detected language. */
+  private readonly chosenTextLanguage = signal<LessonLanguage | null>(null);
+  /** Language of the text: found from its letters and words, unless the student corrected it. */
+  protected readonly textLanguage = computed(
+    () => this.chosenTextLanguage() ?? detectLanguage(this.text()) ?? 'en',
+  );
+  /** "My language": for translations and explanations (stored for the next visits). */
+  protected readonly help = inject(HelpLanguageService);
   /** Problem with the text itself (empty, too short): shown under the field. */
   protected readonly fieldError = signal<string | null>(null);
   /** The AI service could not prepare the lesson: shown in a card with the demo lessons as a way out. */
@@ -47,7 +56,7 @@ export class Start {
   protected readonly busy = signal(false);
 
   protected readonly count = computed(() => this.text().length);
-  protected readonly textDir = computed(() => (this.language() === 'ar' ? 'rtl' : 'ltr'));
+  protected readonly textDir = computed(() => (this.textLanguage() === 'ar' ? 'rtl' : 'ltr'));
   protected readonly describedBy = computed(
     () => 'lesson-hint lesson-count' + (this.fieldError() ? ' lesson-error' : ''),
   );
@@ -58,6 +67,9 @@ export class Start {
   protected onInput(event: Event): void {
     const value = (event.target as HTMLTextAreaElement).value;
     this.text.set(value);
+    if (!value.trim()) {
+      this.chosenTextLanguage.set(null);
+    }
     if (this.fieldError() && value.trim()) {
       this.fieldError.set(null);
     }
@@ -79,7 +91,7 @@ export class Start {
     this.busy.set(true);
     void this.announcer.announce('Preparing your lesson. This can take up to a minute.');
     try {
-      const lesson = await this.analyzer.analyze(this.text(), this.language());
+      const lesson = await this.analyzer.analyze(this.text(), this.textLanguage());
       this.flow.start(lesson);
       await this.router.navigate(['/lesson']);
     } catch (error) {
@@ -105,6 +117,10 @@ export class Start {
     if (this.flow.startDemo(id)) {
       void this.router.navigate(['/lesson']);
     }
+  }
+
+  protected chooseTextLanguage(language: LessonLanguage): void {
+    this.chosenTextLanguage.set(language);
   }
 
   protected languageName(code: LessonLanguage): string {
