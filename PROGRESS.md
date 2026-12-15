@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 01:07 | ahmed | 12 | Carte des obstacles (localStorage, revalidée par Zod, page /map) + panneau Réglages de lecture (CDK Dialog : taille, interligne, thème) ; routes lazy préchargées. **Boucle complète en Demo mode** | 6ef9f2e |
 | 2026-12-15 01:02 | ahmed | 11 | Carte « Barrier cleared » (annoncée, icône douce) + carte honnête « Still hard, and that's okay » avec les stratégies essayées ; nouvel échec → autre stratégie | 319d17c |
 | 2026-12-15 01:00 | ahmed | 10 | Écrans d'adaptation des 4 obstacles (badge + phrase honnête) + lecture audio speechSynthesis avec repli « No <langue> voice on this device » | 22326bc |
 | 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
@@ -42,8 +43,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ✅ 0d4e12c |
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ✅ 22326bc |
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ✅ 319d17c |
-| 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | 🔄 ahmed · 2026-12-15 01:02 |
-| 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | ⬜ |
+| 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ✅ 6ef9f2e |
+| 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ⬜ |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ⬜ |
 | 16 | Brancher le front sur les fonctions pour les textes collés | parcours complet sur le lien public | | ⬜ |
@@ -86,12 +87,14 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Classifieur : vote pondéré dans `src/app/flow/classify-barrier.ts` (tableau des points en commentaire, facile à expliquer au jury). Égalité → source la plus forte. Résultat = hypothèse vérifiée par la question suivante.
 - Une vue par type d'obstacle (`src/app/pages/lesson/adaptations/`) : fichiers courts, budget CSS par composant respecté.
 - Audio : `SpeechService` lit une liste de textes et publie la position lue (surlignage). LANGUAGE peut aussi lire la traduction (même service, utile pour vérifier les voix AR/FR).
+- Carte des obstacles : une seule (la dernière) dans `localStorage` (`edubridge.barrier-map`), enregistrée à chaque fin de section par `LessonFlowService`, relue par `parseBarrierMap`.
+- Réglages : CDK Dialog (focus trap, Échap, aria-modal, retour du focus) ; variables `--reading-size` / `--reading-leading` sur `<html>`.
+- Routes Start / Lesson / Map en lazy + `PreloadAllModules` : bundle initial 354 kB (sous le budget de 500 kB, sans toucher au budget) et chunks déjà téléchargés avant le clic.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
 
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
-- Sous 768px, le sélecteur de thème est caché dans la nav (DESIGN.md §4) : il reviendra dans le panneau Réglages (étape 12). D'ici là, sur mobile le thème suit le système.
 
 ## Idées (non approuvées, ne pas coder)
 
