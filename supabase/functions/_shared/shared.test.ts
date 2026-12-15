@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ClaudeLlm, type ClaudeMessages } from './claude.ts';
 import { clientHash, corsHeaders, intSetting } from './http.ts';
 import { lessonDraftSchema } from '../analyze-lesson/prompt.ts';
+import { GeminiLlm } from './gemini.ts';
 import { SupabaseUsageStore } from './usage.ts';
 
 describe('shared models copy', () => {
@@ -108,5 +109,70 @@ describe('ClaudeLlm', () => {
     expect(params['fallbacks']).toBe('default');
     expect(params['betas']).toEqual(['server-side-fallback-2026-07-01']);
     expect((params['output_config'] as { format: { type: string } }).format.type).toBe('json_schema');
+  });
+});
+
+describe('GeminiLlm', () => {
+  const request = { system: 'sys', user: 'usr', schema: lessonDraftSchema, maxTokens: 123 };
+  const draft = { title: 'T', sections: [] };
+  const ok = (text: string) =>
+    new Response(
+      JSON.stringify({ status: 'completed', steps: [{ type: 'thought', signature: 'x' }, { type: 'model_output', content: [{ type: 'text', text }] }] }),
+      { status: 200 },
+    );
+  const make = (responses: (Response | Error)[]) => {
+    const fetchFn = vi.fn(async () => {
+      const next = responses.shift();
+      if (!next) throw new Error('no response left');
+      if (next instanceof Error) throw next;
+      return next;
+    });
+    const llm = new GeminiLlm({ apiKey: 'k', models: ['m1', 'm2'], fetchFn: fetchFn as typeof fetch, sleep: async () => {} });
+    return { llm, fetchFn };
+  };
+
+  it('sends the documented request and reads the model_output text', async () => {
+    const { llm, fetchFn } = make([ok(JSON.stringify(draft))]);
+    expect(await llm.generate(request)).toEqual({ ok: true, value: draft });
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions');
+    const headers = init.headers as Record<string, string>;
+    expect(headers['x-goog-api-key']).toBe('k');
+    expect(headers['Api-Revision']).toBe('2026-05-20');
+    const body = JSON.parse(init.body as string);
+    expect(body).toMatchObject({
+      model: 'm1',
+      input: 'usr',
+      system_instruction: 'sys',
+      generation_config: { max_output_tokens: 123 },
+      response_format: { type: 'text', mime_type: 'application/json' },
+    });
+    const text = JSON.stringify(body.response_format.schema);
+    expect(text).not.toContain('$defs');
+    expect(text).not.toContain('$ref');
+    expect(text).not.toContain('additionalProperties');
+  });
+
+  it('tries the next model when one is busy (503) or unreachable', async () => {
+    const { llm, fetchFn } = make([new Response('busy', { status: 503 }), ok(JSON.stringify(draft))]);
+    expect(await llm.generate(request)).toEqual({ ok: true, value: draft });
+    expect(JSON.parse((fetchFn.mock.calls[1] as unknown as [string, RequestInit])[1].body as string).model).toBe('m2');
+    const second = make([new Error('network'), new Response('x', { status: 429 })]);
+    expect(await second.llm.generate(request)).toMatchObject({ ok: false, reason: 'unavailable' });
+  });
+
+  it('does not try other models after a 400 or 403 (our request or key is wrong)', async () => {
+    const { llm, fetchFn } = make([new Response('{"error":{"code":"invalid_request"}}', { status: 400 }), ok('{}')]);
+    expect(await llm.generate(request)).toMatchObject({ ok: false, reason: 'unavailable' });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports cut-off, empty, non-JSON and wrong-shape answers', async () => {
+    const cut = new Response(JSON.stringify({ status: 'incomplete', steps: [] }), { status: 200 });
+    expect(await make([cut]).llm.generate(request)).toMatchObject({ reason: 'truncated' });
+    const empty = new Response(JSON.stringify({ status: 'completed', steps: [{ type: 'thought' }] }), { status: 200 });
+    expect(await make([empty]).llm.generate(request)).toMatchObject({ reason: 'refused' });
+    expect(await make([ok('not json')]).llm.generate(request)).toMatchObject({ reason: 'invalid' });
+    expect(await make([ok('{"title":1}')]).llm.generate(request)).toMatchObject({ reason: 'invalid' });
   });
 });
