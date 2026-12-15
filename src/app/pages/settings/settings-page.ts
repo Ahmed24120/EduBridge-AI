@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { HelpLanguageService } from '../../core/help-language.service';
 import { READING_LIMITS, ReadingSettingsService } from '../../core/reading-settings.service';
+import { SPEECH_RATES, SpeechService } from '../../core/speech.service';
 import { ThemeSwitch } from '../../layout/theme-switch';
 import { LESSON_LANGUAGES, LessonLanguage } from '../../shared/models';
 
@@ -20,6 +21,8 @@ const LANGUAGE_LABELS: Record<LessonLanguage, { label: string; dir: 'ltr' | 'rtl
 export class SettingsPage {
   protected readonly reading = inject(ReadingSettingsService);
   protected readonly help = inject(HelpLanguageService);
+  protected readonly speech = inject(SpeechService);
+  protected readonly speechRates = SPEECH_RATES;
   protected readonly limits = READING_LIMITS;
   protected readonly languages = LESSON_LANGUAGES.map((value) => ({ value, ...LANGUAGE_LABELS[value] }));
 

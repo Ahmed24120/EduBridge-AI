@@ -8,12 +8,14 @@
   </p>
 
   <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
-    @for (paragraph of paragraphs(); track $index) {
-      <p><app-word-text [segments]="paragraph" [lang]="language()" /></p>
+    @for (paragraph of paragraphs(); track $index; let i = $index) {
+      <p [class.is-reading]="speech.isReading(speechKey(), i)"><app-word-text [segments]="paragraph" [lang]="language()" /></p>
     }
   </div>
 
   <div class="reader__help">
+    <app-read-aloud [key]="speechKey()" [texts]="plainParagraphs()" [lang]="language()" label="Listen" />
+
     <button
       type="button"
       class="btn btn--secondary"

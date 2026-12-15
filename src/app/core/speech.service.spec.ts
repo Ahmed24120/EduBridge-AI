@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SpeechService } from './speech.service';
+import { SPEECH_RATE_STORAGE_KEY, SpeechService } from './speech.service';
 
 class FakeUtterance {
   lang = '';
@@ -24,6 +24,7 @@ function installFakeSpeech(voiceLangs: string[]) {
 }
 
 describe('SpeechService', () => {
+  beforeEach(() => localStorage.clear());
   afterEach(() => {
     delete (window as unknown as Record<string, unknown>)['speechSynthesis'];
     delete (globalThis as Record<string, unknown>)['SpeechSynthesisUtterance'];
@@ -67,5 +68,48 @@ describe('SpeechService', () => {
     const { spoken } = installFakeSpeech(['en-US']);
     TestBed.inject(SpeechService).speak('x', ['مرحبا'], 'ar');
     expect(spoken.length).toBe(0);
+  });
+
+  it('reading speed: Normal by default, changed in Settings, kept on this device and used for each paragraph', () => {
+    const { spoken } = installFakeSpeech(['en-GB']);
+    const speech = TestBed.inject(SpeechService);
+    expect(speech.rate()).toBe(0.95);
+
+    speech.setRate(0.75);
+    expect(localStorage.getItem(SPEECH_RATE_STORAGE_KEY)).toBe('0.75');
+    speech.speak('block', ['One.', 'Two.'], 'en');
+    expect(spoken[0].rate).toBe(0.75);
+    // A change in the middle of a reading applies from the next paragraph.
+    speech.setRate(1.2);
+    spoken[0].onend?.();
+    expect(spoken[1].rate).toBe(1.2);
+  });
+
+  it('reading speed: only the offered values are accepted, and a bad saved value is ignored', () => {
+    const speech = TestBed.inject(SpeechService);
+    speech.setRate(5);
+    expect(speech.rate()).toBe(0.95);
+    TestBed.resetTestingModule();
+    localStorage.setItem(SPEECH_RATE_STORAGE_KEY, 'fast');
+    expect(TestBed.inject(SpeechService).rate()).toBe(0.95);
+    TestBed.resetTestingModule();
+    localStorage.setItem(SPEECH_RATE_STORAGE_KEY, '1.2');
+    expect(TestBed.inject(SpeechService).rate()).toBe(1.2);
+  });
+
+  it('a real error says so (never silent); a Stop or a new reading is not an error', () => {
+    const { spoken } = installFakeSpeech(['en-GB']);
+    const speech = TestBed.inject(SpeechService);
+    speech.speak('a', ['One.'], 'en');
+    (spoken[0].onerror as unknown as (e: { error: string }) => void)({ error: 'interrupted' });
+    expect(speech.failure()).toBeNull();
+
+    speech.speak('a', ['One again.'], 'en');
+    (spoken[1].onerror as unknown as (e: { error: string }) => void)({ error: 'synthesis-failed' });
+    expect(speech.failure()).toBe('Reading aloud did not work on this device. You can still read the text.');
+    expect(speech.speaking()).toBe(false);
+
+    speech.speak('a', ['Try again.'], 'en'); // a new try clears the message
+    expect(speech.failure()).toBeNull();
   });
 });
