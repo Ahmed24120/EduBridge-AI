@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BarrierMapStore } from '../../core/barrier-map.store';
+import { AiError } from '../../core/ai-api';
 import { LessonAnalyzer } from '../../core/lesson-analyzer';
 import { DEMO_LESSONS } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -39,14 +40,16 @@ export class Start {
 
   protected readonly text = signal('');
   protected readonly language = signal<LessonLanguage>('en');
-  protected readonly emptyError = signal(false);
-  protected readonly serviceError = signal(false);
+  /** Problem with the text itself (empty, too short): shown under the field. */
+  protected readonly fieldError = signal<string | null>(null);
+  /** The AI service could not prepare the lesson: shown in a card with the demo lessons as a way out. */
+  protected readonly serviceError = signal<string | null>(null);
   protected readonly busy = signal(false);
 
   protected readonly count = computed(() => this.text().length);
   protected readonly textDir = computed(() => (this.language() === 'ar' ? 'rtl' : 'ltr'));
   protected readonly describedBy = computed(
-    () => 'lesson-hint lesson-count' + (this.emptyError() ? ' lesson-error' : ''),
+    () => 'lesson-hint lesson-count' + (this.fieldError() ? ' lesson-error' : ''),
   );
 
   /** Last threshold announced (0, 90 or 100 %), so the counter is not read at every key press. */
@@ -55,8 +58,8 @@ export class Start {
   protected onInput(event: Event): void {
     const value = (event.target as HTMLTextAreaElement).value;
     this.text.set(value);
-    if (value.trim()) {
-      this.emptyError.set(false);
+    if (this.fieldError() && value.trim()) {
+      this.fieldError.set(null);
     }
     this.announceLimit(value.length);
   }
@@ -67,23 +70,35 @@ export class Start {
       return;
     }
     if (!this.text().trim()) {
-      this.emptyError.set(true);
-      this.textarea().nativeElement.focus();
+      this.showFieldError('Paste some lesson text first.');
       return;
     }
 
-    this.serviceError.set(false);
+    this.fieldError.set(null);
+    this.serviceError.set(null);
     this.busy.set(true);
+    void this.announcer.announce('Preparing your lesson. This can take up to a minute.');
     try {
       const lesson = await this.analyzer.analyze(this.text(), this.language());
       this.flow.start(lesson);
       await this.router.navigate(['/lesson']);
-    } catch {
-      this.serviceError.set(true);
-      this.announcer.announce("We couldn't prepare this lesson right now. You can use a demo lesson instead.");
+    } catch (error) {
+      if (error instanceof AiError && error.kind === 'too-short') {
+        this.showFieldError(error.message);
+      } else {
+        const message =
+          error instanceof AiError ? error.message : 'The AI service is not available right now. You can still use a demo lesson.';
+        this.serviceError.set(message);
+        void this.announcer.announce(`We couldn't prepare this lesson. ${message}`);
+      }
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private showFieldError(message: string): void {
+    this.fieldError.set(message);
+    this.textarea().nativeElement.focus();
   }
 
   protected startDemo(id: string): void {

@@ -101,24 +101,6 @@ h1:focus {
   align-self: flex-start;
 }
 
-.error-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 2px solid var(--error);
-  border-radius: var(--radius-md);
-  background: var(--error-container);
-  color: var(--on-surface);
-
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-}
-
 .demo-list {
   display: grid;
   gap: var(--space-3);

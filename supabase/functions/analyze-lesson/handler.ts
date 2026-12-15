@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { guardedGenerate, generateWithRetry, readJsonBody, type GuardDeps } from '../_shared/guarded.ts';
 import { corsHeaders, errorResponse, sha256Hex } from '../_shared/http.ts';
 import type { LlmClient } from '../_shared/llm.ts';
-import { lessonLanguageSchema, MAX_LESSON_CHARS, parseLesson, type Lesson } from '../_shared/models.ts';
+import { lessonLanguageSchema, MAX_LESSON_CHARS, MIN_LESSON_CHARS, parseLesson, type Lesson } from '../_shared/models.ts';
 import { draftToLesson } from './build-lesson.ts';
 import { splitParagraphs } from './paragraphs.ts';
 import { ANALYZE_SYSTEM_PROMPT, buildRetryMessage, buildUserMessage, lessonDraftSchema } from './prompt.ts';
@@ -10,8 +10,6 @@ import { ANALYZE_SYSTEM_PROMPT, buildRetryMessage, buildUserMessage, lessonDraft
 export const FUNCTION_NAME = 'analyze-lesson';
 /** Bump when the prompt or the output changes, so old cached lessons are not reused. */
 const CACHE_VERSION = 'analyze-v1';
-/** Below this, there is not enough text to make sections and questions. */
-export const MIN_LESSON_CHARS = 120;
 const MAX_OUTPUT_TOKENS = 16_000;
 
 export interface AnalyzeDeps extends GuardDeps {

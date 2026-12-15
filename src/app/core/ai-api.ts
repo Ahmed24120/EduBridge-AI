@@ -1,0 +1,75 @@
+import { Injectable, InjectionToken, inject } from '@angular/core';
+
+/**
+ * Base URL of the Supabase Edge Functions (analyze-lesson, adapt-section).
+ * Not a secret: the functions are public and protected by their own limits (supabase/README.md).
+ */
+export const AI_FUNCTIONS_URL = new InjectionToken<string>('AI_FUNCTIONS_URL', {
+  providedIn: 'root',
+  factory: () => 'https://gtmxwdoscijeurysabpe.supabase.co/functions/v1',
+});
+
+/** fetch, replaceable in tests. */
+export const AI_FETCH = new InjectionToken<typeof fetch>('AI_FETCH', {
+  providedIn: 'root',
+  factory: () => (input, init) => fetch(input, init),
+});
+
+/**
+ * What went wrong, in words a student understands. The screens never show raw technical errors:
+ * they show `message` and offer the demo lessons.
+ */
+export type AiErrorKind = 'too-short' | 'busy' | 'refused' | 'unavailable';
+
+export class AiError extends Error {
+  constructor(
+    readonly kind: AiErrorKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AiError';
+  }
+}
+
+const UNAVAILABLE = 'The AI service is not available right now. You can still use a demo lesson.';
+
+/** Calls one Edge Function, with a time limit, and turns every failure into an AiError. */
+@Injectable({ providedIn: 'root' })
+export class AiApi {
+  private readonly baseUrl = inject(AI_FUNCTIONS_URL);
+  private readonly fetchFn = inject(AI_FETCH);
+
+  async post<T>(fn: string, body: unknown, read: (data: unknown) => T | null, timeoutMs: number): Promise<T> {
+    let response: Response;
+    try {
+      response = await this.fetchFn(`${this.baseUrl}/${fn}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      // Offline, blocked, or too slow.
+      throw new AiError('unavailable', UNAVAILABLE);
+    }
+
+    // Not JSON (a gateway page, a cut connection): treated like an empty answer.
+    const data: unknown = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const error = (data as { error?: { code?: unknown; message?: unknown } } | null)?.error;
+      // Our functions write their messages for students; anything else gets a generic one.
+      const message = typeof error?.message === 'string' && error.message ? error.message : UNAVAILABLE;
+      if (error?.code === 'too_short') throw new AiError('too-short', message);
+      if (response.status === 429) throw new AiError('busy', message);
+      if (response.status === 422) throw new AiError('refused', message);
+      throw new AiError('unavailable', message);
+    }
+
+    const value = read(data);
+    if (value === null) {
+      throw new AiError('unavailable', UNAVAILABLE);
+    }
+    return value;
+  }
+}

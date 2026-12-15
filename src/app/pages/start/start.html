@@ -6,7 +6,7 @@
       <div class="field">
         <label for="lesson-text" class="text-title-md">Lesson text</label>
         <p id="lesson-hint" class="text-body-md text-muted">
-          Paste the text of one lesson (up to {{ maxChars }} characters). Do not include personal information.
+          Paste the text of one lesson (up to {{ maxChars }} characters). Free AI service: Google may read what you send. Do not include names or personal information.
         </p>
         <textarea
           #lessonText
@@ -17,17 +17,17 @@
           [attr.lang]="language()"
           [attr.dir]="textDir()"
           [attr.aria-describedby]="describedBy()"
-          [attr.aria-invalid]="emptyError()"
+          [attr.aria-invalid]="fieldError() !== null"
           [value]="text()"
           (input)="onInput($event)"
         ></textarea>
         <p id="lesson-count" class="text-label-sm text-muted">{{ count() }} / {{ maxChars }} characters</p>
-        @if (emptyError()) {
+        @if (fieldError(); as message) {
           <p id="lesson-error" class="field__error text-label-lg">
             <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path fill="currentColor" d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
             </svg>
-            Paste some lesson text first.
+            {{ message }}
           </p>
         }
       </div>
@@ -54,9 +54,12 @@
       <button type="submit" class="btn skeuo-amber start__submit" [disabled]="busy()">
         {{ busy() ? 'Preparing your lesson…' : 'Start this lesson' }}
       </button>
+      @if (busy()) {
+        <p class="text-body-md text-muted">This can take up to a minute. You can also try a demo lesson below.</p>
+      }
     </form>
 
-    @if (serviceError()) {
+    @if (serviceError(); as message) {
       <div class="error-card">
         <h2 class="text-title-lg">
           <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -64,10 +67,7 @@
           </svg>
           We couldn't prepare this lesson right now
         </h2>
-        <p class="text-body-md">
-          Pasted lessons need the AI service, and it is not available at the moment. You can still try the whole loop
-          with a demo lesson.
-        </p>
+        <p class="text-body-md">{{ message }}</p>
         <button type="button" class="btn skeuo-surface" (click)="focusDemos()">Use a demo lesson</button>
       </div>
     }

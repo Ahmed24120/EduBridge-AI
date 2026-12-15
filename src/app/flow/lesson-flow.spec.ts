@@ -11,6 +11,8 @@ import {
   transition,
 } from './lesson-flow';
 import { BARRIER_CLASSIFIER, LessonFlowService } from './lesson-flow.service';
+import { AdaptationClient } from '../core/adaptation-client';
+import { AiError } from '../core/ai-api';
 
 function question(id: string): Question {
   return {
@@ -215,6 +217,42 @@ describe('lesson flow state machine', () => {
   });
 });
 
+/** Same lesson, pasted: no adaptation yet (the AI service makes them on demand). */
+function pasted(): Lesson {
+  const lesson = fixture();
+  return { ...lesson, source: 'pasted', sections: lesson.sections.map((s) => ({ ...s, adaptations: {} })) };
+}
+
+describe('pasted lessons (adaptations made on demand)', () => {
+  it('goes to ADAPT even without a ready adaptation, then stores the one that arrives', () => {
+    const adapt = run([START, answer('den')], initialState(pasted()));
+    expect(adapt.phase).toBe('adapt');
+    expect(currentBarrier(adapt)).toBe('DENSITY');
+    expect(currentAdaptation(adapt)).toBeNull();
+
+    const loaded = transition(adapt, {
+      type: 'ADAPTATION_LOADED',
+      sectionId: 's1',
+      adaptation: { type: 'DENSITY', steps: ['a', 'b'] },
+    });
+    expect(loaded.phase).toBe('adapt');
+    expect(currentAdaptation(loaded)).toEqual({ type: 'DENSITY', steps: ['a', 'b'] });
+    expect(adapt.lesson.sections[0].adaptations).toEqual({}); // previous state untouched
+  });
+
+  it('still tries a new strategy after a new failure, and ends "still hard" when no question is left', () => {
+    const s = run([START, answer('den'), TRY, answer('voc'), TRY, answer('voc')], initialState(pasted()));
+    expect(s.tried).toEqual(['DENSITY', 'VOCABULARY']);
+    expect(s.phase).toBe('still-hard');
+  });
+
+  it('ignores an adaptation for an unknown section', () => {
+    const adapt = run([START, answer('den')], initialState(pasted()));
+    const same = transition(adapt, { type: 'ADAPTATION_LOADED', sectionId: 'nope', adaptation: { type: 'DENSITY', steps: ['a', 'b'] } });
+    expect(same).toBe(adapt);
+  });
+});
+
 describe('LessonFlowService', () => {
   it('starts a demo lesson and exposes the current section and progress', () => {
     const flow = TestBed.inject(LessonFlowService);
@@ -251,5 +289,45 @@ describe('LessonFlowService', () => {
     flow.startCheck();
     flow.answer('voc');
     expect(flow.barrier()).toBe('DENSITY');
+  });
+
+  it('pasted lesson: fetches the adaptation when needed, reports a failure, and can retry', async () => {
+    const fetchAdaptation = vi
+      .fn()
+      .mockRejectedValueOnce(new AiError('unavailable', 'The AI service is not available right now.'))
+      .mockResolvedValueOnce({ type: 'DENSITY', steps: ['a', 'b'] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AdaptationClient, useValue: { fetch: fetchAdaptation } }],
+    });
+    const flow = TestBed.inject(LessonFlowService);
+    flow.start(pasted());
+    flow.startCheck();
+    flow.answer('den');
+    expect(flow.phase()).toBe('adapt');
+    expect(flow.adaptationStatus()).toBe('loading');
+    expect(fetchAdaptation).toHaveBeenCalledWith(expect.objectContaining({ id: 's1' }), 'DENSITY', 'en', []);
+
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(flow.adaptationStatus()).toBe('failed');
+    expect(flow.adaptationError()).toBe('The AI service is not available right now.');
+
+    flow.retryAdaptation();
+    expect(flow.adaptationStatus()).toBe('loading');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(flow.adaptationStatus()).toBe('idle');
+    expect(flow.adaptation()).toEqual({ type: 'DENSITY', steps: ['a', 'b'] });
+  });
+
+  it('demo lesson: never calls the AI service', () => {
+    const fetchAdaptation = vi.fn();
+    TestBed.configureTestingModule({ providers: [{ provide: AdaptationClient, useValue: { fetch: fetchAdaptation } }] });
+    const flow = TestBed.inject(LessonFlowService);
+    flow.start(fixture());
+    flow.startCheck();
+    flow.answer('den');
+    expect(flow.adaptation()?.type).toBe('DENSITY');
+    expect(fetchAdaptation).not.toHaveBeenCalled();
   });
 });

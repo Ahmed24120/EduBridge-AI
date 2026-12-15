@@ -321,6 +321,32 @@ input[type='range'].skeuo-slider {
   background: linear-gradient(180deg, #151d1a 0%, #29322e 100%);
 }
 
+// ---------- Error card (AI service unavailable): icon + title + text + way out ----------
+.error-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--error);
+  border-radius: var(--radius-md);
+  background: var(--error-container);
+  color: var(--on-surface);
+
+  h2,
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.error-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 // ---------- High contrast: solid surfaces, no blur, no gradients, no orbs ----------
 [data-theme='high-contrast'] {
   .ambient-orbs {
