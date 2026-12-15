@@ -48,21 +48,34 @@ describe('Adaptation screens', () => {
     expect(dfn.nextElementSibling?.textContent).toContain('water in the form of a gas');
   });
 
-  it('LANGUAGE: original and translation paired, each with lang/dir; switch to Arabic', async () => {
+  it('LANGUAGE: shows "My language" (Arabic by default) first, each column with its lang/dir; switch to French', async () => {
+    localStorage.removeItem('edubridge.help-language');
     const { fixture, el } = await renderFor('LANGUAGE');
     const originals = el.querySelectorAll('.pairs__cell:not(.pairs__cell--translation)');
     const translations = () => el.querySelectorAll('.pairs__cell--translation');
     expect(originals.length).toBe(flow.section()!.paragraphs.length);
     expect(translations().length).toBe(originals.length);
     expect(originals[0].getAttribute('lang')).toBe('en');
-    expect(translations()[0].getAttribute('lang')).toBe('fr');
-
-    const arabic = el.querySelector<HTMLButtonElement>('.segmented__btn[lang="ar"]')!;
-    arabic.click();
-    await fixture.whenStable();
-    expect(arabic.getAttribute('aria-pressed')).toBe('true');
+    expect(originals[0].getAttribute('dir')).toBe('ltr');
     expect(translations()[0].getAttribute('lang')).toBe('ar');
     expect(translations()[0].getAttribute('dir')).toBe('rtl');
+    // Only languages other than the text's are offered.
+    const buttons = [...el.querySelectorAll('.segmented__btn')].map((b) => b.getAttribute('lang'));
+    expect(buttons).toEqual(['fr', 'ar']);
+
+    const french = el.querySelector<HTMLButtonElement>('.segmented__btn[lang="fr"]')!;
+    french.click();
+    await fixture.whenStable();
+    expect(french.getAttribute('aria-pressed')).toBe('true');
+    expect(translations()[0].getAttribute('lang')).toBe('fr');
+    expect(translations()[0].getAttribute('dir')).toBe('ltr');
+  });
+
+  it('LANGUAGE: with "My language" French, French is shown first', async () => {
+    localStorage.setItem('edubridge.help-language', 'fr');
+    const { el } = await renderFor('LANGUAGE');
+    expect(el.querySelector('.pairs__cell--translation')?.getAttribute('lang')).toBe('fr');
+    localStorage.removeItem('edubridge.help-language');
   });
 
   it('MISSING_PREREQUISITE: a quick step back with an example, then the section again', async () => {

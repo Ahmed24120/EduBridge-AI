@@ -6,12 +6,14 @@ import { lessonDraftSchema } from '../analyze-lesson/prompt.ts';
 import { GeminiLlm } from './gemini.ts';
 import { SupabaseUsageStore } from './usage.ts';
 
-describe('shared models copy', () => {
-  it('is identical to src/app/shared/models.ts (run: npm run functions:sync)', () => {
-    const front = readFileSync(new URL('../../../src/app/shared/models.ts', import.meta.url), 'utf8');
-    const copy = readFileSync(new URL('./models.ts', import.meta.url), 'utf8');
-    expect(copy).toBe(front);
-  });
+describe('shared copies of front-end files', () => {
+  for (const file of ['models.ts', 'language.ts']) {
+    it(`${file} is identical to src/app/shared/${file} (run: npm run functions:sync)`, () => {
+      const front = readFileSync(new URL(`../../../src/app/shared/${file}`, import.meta.url), 'utf8');
+      const copy = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+      expect(copy).toBe(front);
+    });
+  }
 });
 
 describe('http helpers', () => {
@@ -85,7 +87,7 @@ describe('ClaudeLlm', () => {
     ({ parse: vi.fn(async () => result) }) as unknown as ClaudeMessages;
 
   it('returns the parsed output', async () => {
-    const value = { title: 'T', sections: [] };
+    const value = { sourceLanguage: 'en', title: 'T', sections: [] };
     const outcome = await new ClaudeLlm(stub({ stop_reason: 'end_turn', parsed_output: value })).generate(request);
     expect(outcome).toEqual({ ok: true, value });
   });
@@ -102,7 +104,7 @@ describe('ClaudeLlm', () => {
   });
 
   it('sends the model, the fallback and the structured output format', async () => {
-    const messages = stub({ stop_reason: 'end_turn', parsed_output: { title: 'T', sections: [] } });
+    const messages = stub({ stop_reason: 'end_turn', parsed_output: { sourceLanguage: 'en', title: 'T', sections: [] } });
     await new ClaudeLlm(messages).generate(request);
     const params = (messages.parse as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock.calls[0][0];
     expect(params['model']).toBe('claude-opus-5-5');
@@ -114,7 +116,7 @@ describe('ClaudeLlm', () => {
 
 describe('GeminiLlm', () => {
   const request = { system: 'sys', user: 'usr', schema: lessonDraftSchema, maxTokens: 123 };
-  const draft = { title: 'T', sections: [] };
+  const draft = { sourceLanguage: 'en', title: 'T', sections: [] };
   const ok = (text: string) =>
     new Response(
       JSON.stringify({ status: 'completed', steps: [{ type: 'thought', signature: 'x' }, { type: 'model_output', content: [{ type: 'text', text }] }] }),

@@ -1,7 +1,7 @@
 @if (flow.lesson(); as lesson) {
   <div class="lesson">
     <header class="lesson__header">
-      <h1 class="text-headline-md" tabindex="-1">{{ lesson.title }}</h1>
+      <h1 class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
       @if (flow.phase() !== 'map') {
         <div class="progress">
           <p id="progress-label" class="text-label-lg">{{ progressText() }}</p>

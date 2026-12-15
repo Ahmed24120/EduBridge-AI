@@ -1,5 +1,9 @@
+import { isInScriptOf, realLanguage } from '../_shared/language.ts';
 import { parseLesson, type Lesson, type LessonLanguage, type ParseResult, type Question } from '../_shared/models.ts';
+import type { SplitLesson } from './paragraphs.ts';
 import type { DraftQuestion, LessonDraft } from './prompt.ts';
+
+const LANGUAGE_NAMES: Record<LessonLanguage, string> = { en: 'English', fr: 'French', ar: 'Arabic' };
 
 const OPTION_IDS = ['a', 'b', 'c', 'd', 'e'];
 const MAX_KEY_TERMS = 6;
@@ -47,10 +51,15 @@ function keepKeyTerms(terms: readonly string[], sectionText: string): string[] {
  */
 export function draftToLesson(
   draft: LessonDraft,
-  paragraphs: readonly string[],
-  language: LessonLanguage,
+  split: SplitLesson,
+  hint: LessonLanguage,
   lessonId: string,
 ): ParseResult<Lesson> {
+  const { paragraphs, headings } = split;
+  // The language of the lesson is the REAL language of the text (its script first), never a button.
+  const reported = draft.sourceLanguage === 'other' ? null : draft.sourceLanguage;
+  const language = realLanguage(paragraphs.join(' '), reported ?? hint);
+
   // One section per valid start number, in order; the first section always starts at 0.
   const byStart = new Map<number, LessonDraft['sections'][number]>();
   for (const section of draft.sections) {
@@ -76,7 +85,7 @@ export function draftToLesson(
     const sectionId = `s${index + 1}`;
     return {
       id: sectionId,
-      title: draftSection.title.trim(),
+      title: headings[start] ?? draftSection.title.trim(),
       paragraphs: sectionParagraphs,
       keyTerms: keepKeyTerms(draftSection.keyTerms, sectionParagraphs.join(' ')),
       check: toQuestion(draftSection.check, `${sectionId}-check`, index),
@@ -88,5 +97,16 @@ export function draftToLesson(
     };
   });
 
-  return parseLesson({ id: lessonId, title: draft.title.trim(), language, source: 'pasted', sections });
+  // Questions and titles must be in the language of the text (Arabic letters for ar, Latin for en/fr).
+  const written = sections.flatMap((s) => [s.title, s.check, ...s.recheck]).map((q) =>
+    typeof q === 'string' ? q : [q.prompt, ...q.options.map((o) => o.text)].join(' '),
+  );
+  if (!isInScriptOf([draft.title, ...written].join(' '), language)) {
+    return {
+      ok: false,
+      error: `The lesson text is in ${LANGUAGE_NAMES[language]}: write the title, section titles, questions and options in ${LANGUAGE_NAMES[language]}.`,
+    };
+  }
+
+  return parseLesson({ id: lessonId, title: split.title ?? draft.title.trim(), language, source: 'pasted', sections });
 }

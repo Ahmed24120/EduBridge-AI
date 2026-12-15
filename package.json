@@ -9,7 +9,7 @@
     "test": "ng test",
     "lint": "ng lint",
     "test:functions": "tsc -p supabase/functions/tsconfig.json && vitest run --root supabase/functions",
-    "functions:sync": "cp src/app/shared/models.ts supabase/functions/_shared/models.ts"
+    "functions:sync": "cp src/app/shared/models.ts src/app/shared/language.ts supabase/functions/_shared/"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

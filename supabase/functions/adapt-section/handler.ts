@@ -1,3 +1,4 @@
+import { realLanguage } from '../_shared/language.ts';
 import * as z from 'zod';
 import { guardedGenerate, generateWithRetry, readJsonBody, type GuardDeps } from '../_shared/guarded.ts';
 import { corsHeaders, errorResponse, sha256Hex } from '../_shared/http.ts';
@@ -8,7 +9,7 @@ import { draftSchemas, systemPrompt, userMessage } from './prompt.ts';
 
 export const FUNCTION_NAME = 'adapt-section';
 /** Bump when a prompt or the output changes, so old cached adaptations are not reused. */
-const CACHE_VERSION = 'adapt-v2';
+const CACHE_VERSION = 'adapt-v3';
 const MAX_OUTPUT_TOKENS = 8_000;
 
 export interface AdaptDeps extends GuardDeps {
@@ -43,7 +44,9 @@ export async function handleAdapt(request: Request, deps: AdaptDeps): Promise<Re
   if (!parsed.success) {
     return errorResponse(400, { code: 'bad_request', message: 'Send a section, its language and a barrier type.' }, cors);
   }
-  const { language, barrier, section, markedWords } = parsed.data;
+  const { barrier, section, markedWords } = parsed.data;
+  // The section's real language (its letters) wins over what the request says.
+  const language = realLanguage(section.paragraphs.join(' '), parsed.data.language);
   if (section.paragraphs.join(' ').length > 12_000) {
     return errorResponse(400, { code: 'too_long', message: 'This section is too long to adapt.' }, cors);
   }
@@ -69,7 +72,7 @@ export async function handleAdapt(request: Request, deps: AdaptDeps): Promise<Re
         schema: draftSchemas[barrier] as z.ZodType<unknown>,
         maxTokens: MAX_OUTPUT_TOKENS,
         user: (problem) => userMessage(section, language, markedWords, problem),
-        build: (draft) => draftToAdaptation(barrier, draft, language, paragraphCount),
+        build: (draft) => draftToAdaptation(barrier, draft, language, section.paragraphs),
         log: deps.log,
       }),
     toBody: (adaptation, cached) => ({ adaptation, cached }),

@@ -15,6 +15,7 @@ describe('Start screen', () => {
   const LESSON_TEXT = 'Plants make their own food through photosynthesis. '.repeat(4);
 
   beforeEach(async () => {
+    localStorage.clear();
     announce = vi.fn().mockResolvedValue(undefined);
     fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch'));
     await TestBed.configureTestingModule({
@@ -118,15 +119,45 @@ describe('Start screen', () => {
     expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
 
-  it('Arabic lesson language sets lang="ar" and dir="rtl" on the text field', async () => {
+  it('English text, My language Arabic (bug): the text stays English, Arabic is only the help language', async () => {
     const { fixture, el } = await render();
-    const arabic = el.querySelector<HTMLInputElement>('input[value="ar"]')!;
-    arabic.click();
+    type(el, LESSON_TEXT);
+    await fixture.whenStable();
+    const textarea = el.querySelector('textarea')!;
+    expect(textarea.getAttribute('lang')).toBe('en');
+    expect(textarea.getAttribute('dir')).toBe('ltr');
+    expect(el.querySelector<HTMLInputElement>('input[name="text-language"][value="en"]')!.checked).toBe(true);
+    // "My language" is Arabic by default, and each choice carries its own lang/dir.
+    const helpArabic = el.querySelector<HTMLInputElement>('input[name="help-language"][value="ar"]')!;
+    expect(helpArabic.checked).toBe(true);
+    expect(helpArabic.closest('label')?.getAttribute('dir')).toBe('rtl');
+
+    const lesson = { ...getDemoLesson('water-cycle')!, id: 'pasted-abc', source: 'pasted' };
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ lesson, cached: false }), { status: 200 }));
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await submitAndWait(fixture, el);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string).language).toBe('en');
+  });
+
+  it('Arabic text, My language French: the field is Arabic RTL and French is saved as help language', async () => {
+    const { fixture, el } = await render();
+    type(el, 'تصنع النباتات غذاءها بنفسها في أوراقها، وتسمى هذه العملية البناء الضوئي.');
+    el.querySelector<HTMLInputElement>('input[name="help-language"][value="fr"]')!.click();
     await fixture.whenStable();
     const textarea = el.querySelector('textarea')!;
     expect(textarea.getAttribute('lang')).toBe('ar');
     expect(textarea.getAttribute('dir')).toBe('rtl');
-    expect(arabic.closest('label')?.getAttribute('lang')).toBe('ar');
+    expect(el.querySelector<HTMLInputElement>('input[name="text-language"][value="ar"]')!.checked).toBe(true);
+    expect(localStorage.getItem('edubridge.help-language')).toBe('fr');
+  });
+
+  it('the student can correct the detected text language', async () => {
+    const { fixture, el } = await render();
+    type(el, LESSON_TEXT);
+    el.querySelector<HTMLInputElement>('input[name="text-language"][value="fr"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('textarea')!.getAttribute('lang')).toBe('fr');
   });
 
   it('announces the character count only at 90 % and 100 %', async () => {

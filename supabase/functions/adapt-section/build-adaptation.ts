@@ -1,3 +1,4 @@
+import { translationProblem } from '../_shared/language.ts';
 import { adaptationSchema, type Adaptation, type BarrierType, type LessonLanguage, type ParseResult } from '../_shared/models.ts';
 import { translationTargets, type DraftFor } from './prompt.ts';
 import * as z from 'zod';
@@ -14,7 +15,7 @@ export function draftToAdaptation(
   barrier: BarrierType,
   draft: unknown,
   language: LessonLanguage,
-  paragraphCount: number,
+  original: readonly string[],
 ): ParseResult<Adaptation> {
   switch (barrier) {
     case 'VOCABULARY': {
@@ -33,12 +34,13 @@ export function draftToAdaptation(
         .map((lang) => d.translations.find((t) => t.lang === lang))
         .filter((t) => t !== undefined)
         .map((t) => ({ lang: t.lang, paragraphs: clean(t.paragraphs) }));
-      if (translations.length === 0) {
-        return { ok: false, error: `Give a translation into ${targets.join(' and ')}.` };
+      if (translations.length !== targets.length) {
+        return { ok: false, error: `Give one translation into each of these languages: ${targets.join(' and ')}.` };
       }
-      const wrong = translations.find((t) => t.paragraphs.length !== paragraphCount);
-      if (wrong) {
-        return { ok: false, error: `The ${wrong.lang} translation must have exactly ${paragraphCount} paragraph(s).` };
+      // A "translation" that is the original text, or in the wrong letters, is refused (bug seen on 2026-12-15).
+      for (const t of translations) {
+        const problem = translationProblem(original, language, t);
+        if (problem) return { ok: false, error: problem };
       }
       return validate({ type: 'LANGUAGE', translations });
     }

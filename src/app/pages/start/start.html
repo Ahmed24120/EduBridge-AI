@@ -14,7 +14,7 @@
           class="field__textarea text-reading"
           rows="10"
           [attr.maxlength]="maxChars"
-          [attr.lang]="language()"
+          [attr.lang]="textLanguage()"
           [attr.dir]="textDir()"
           [attr.aria-describedby]="describedBy()"
           [attr.aria-invalid]="fieldError() !== null"
@@ -33,17 +33,38 @@
       </div>
 
       <fieldset class="field">
-        <legend class="text-title-md">Lesson language</legend>
-        <p class="text-body-md text-muted">Used to read the lesson aloud and to choose the translation.</p>
+        <legend class="text-title-md">Text language</legend>
+        <p class="text-body-md text-muted">Found from your text. Change it if it is wrong.</p>
         <div class="choices">
           @for (choice of languages; track choice.value) {
             <label class="choice" [attr.lang]="choice.value" [attr.dir]="choice.dir">
               <input
                 type="radio"
-                name="lesson-language"
+                name="text-language"
                 [value]="choice.value"
-                [checked]="language() === choice.value"
-                (change)="language.set(choice.value)"
+                [checked]="textLanguage() === choice.value"
+                (change)="chooseTextLanguage(choice.value)"
+              />
+              <span class="text-label-lg">{{ choice.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="text-title-md">My language</legend>
+        <p class="text-body-md text-muted">
+          Used for translations and explanations. The lesson and its questions stay in the language of the text.
+        </p>
+        <div class="choices">
+          @for (choice of languages; track choice.value) {
+            <label class="choice" [attr.lang]="choice.value" [attr.dir]="choice.dir">
+              <input
+                type="radio"
+                name="help-language"
+                [value]="choice.value"
+                [checked]="help.language() === choice.value"
+                (change)="help.set(choice.value)"
               />
               <span class="text-label-lg">{{ choice.label }}</span>
             </label>
