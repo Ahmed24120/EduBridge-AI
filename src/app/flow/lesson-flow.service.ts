@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, computed, inject, signal } from '@angular/c
 import { AdaptationClient } from '../core/adaptation-client';
 import { AiError } from '../core/ai-api';
 import { BarrierMapStore } from '../core/barrier-map.store';
+import { ResumePoint, ResumeStore } from '../core/resume-store';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { BarrierType, Lesson, LookupKind } from '../shared/models';
 import {
@@ -32,6 +33,7 @@ export const BARRIER_CLASSIFIER = new InjectionToken<BarrierClassifier>('BARRIER
 export class LessonFlowService {
   private readonly classify = inject(BARRIER_CLASSIFIER);
   private readonly mapStore = inject(BarrierMapStore);
+  private readonly resumeStore = inject(ResumeStore);
   private readonly adaptationClient = inject(AdaptationClient);
   private readonly stateSignal = signal<FlowState | null>(null);
   private readonly loadStatus = signal<'idle' | 'loading' | 'failed'>('idle');
@@ -61,7 +63,18 @@ export class LessonFlowService {
   start(lesson: Lesson): void {
     this.requestId++;
     this.loadStatus.set('idle');
-    this.stateSignal.set(initialState(lesson));
+    const state = initialState(lesson);
+    this.stateSignal.set(state);
+    this.rememberPlace(state);
+  }
+
+  /** Continues a lesson where the student left it (the start of that bite). */
+  resume(point: ResumePoint): void {
+    this.requestId++;
+    this.loadStatus.set('idle');
+    const state = { ...initialState(point.lesson), sectionIndex: point.sectionIndex, entries: point.entries };
+    this.stateSignal.set(state);
+    this.rememberPlace(state);
   }
 
   /** Starts a bundled demo lesson. Returns false if the id is unknown. */
@@ -113,8 +126,20 @@ export class LessonFlowService {
     if (next.entries !== state.entries) {
       this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries: [...next.entries] });
     }
+    if (next.sectionIndex !== state.sectionIndex || next.phase === 'map') {
+      this.rememberPlace(next);
+    }
     if (next.phase !== state.phase || next.tried !== state.tried) {
       this.ensureAdaptation();
+    }
+  }
+
+  /** "Continue where you left off": saved at each new bite, forgotten when the lesson is finished. */
+  private rememberPlace(state: FlowState): void {
+    if (state.phase === 'map') {
+      this.resumeStore.clear();
+    } else {
+      this.resumeStore.save(state.lesson, state.sectionIndex, state.entries);
     }
   }
 

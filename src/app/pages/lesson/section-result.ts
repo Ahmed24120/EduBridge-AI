@@ -12,7 +12,13 @@ import { Icon } from '../../shared/icon/icon';
   template: `
     <section class="card result" [class.card--success]="cleared()" aria-labelledby="result-title">
       @if (cleared()) {
-        <span class="result__icon" aria-hidden="true"><app-icon name="check-circle" size="56px" /></span>
+        <svg class="result__art" viewBox="0 0 200 90" aria-hidden="true" focusable="false">
+          <path d="M10 74 H190" fill="none" stroke="#6FD3AD" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" />
+          <circle cx="100" cy="66" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
+          <path class="result__arch" d="M24 72 C 60 6, 140 6, 176 72" fill="none" stroke="#F2B544" stroke-width="8" stroke-linecap="round" />
+          <circle cx="178" cy="72" r="10" fill="#6FD3AD" stroke="#1B2420" stroke-width="2" />
+          <path d="M173 72 l4 4 l7 -8" fill="none" stroke="#1B2420" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <h2 #heading id="result-title" class="text-headline-md" tabindex="-1">Barrier cleared</h2>
         <p class="text-body-lg">{{ clearedText() }}</p>
       } @else {
@@ -59,15 +65,16 @@ import { Icon } from '../../shared/icon/icon';
       }
     }
 
-    .result__icon {
-      display: inline-flex;
-      color: var(--success);
-      animation: icon-rise var(--dur-surface) var(--ease-standard) both;
+    .result__art {
+      width: 160px;
+      max-width: 100%;
+    }
 
-      &--muted {
-        color: var(--on-surface);
-        animation: none;
-      }
+    // The arch is drawn once, softly. With reduced motion there is no animation: it is simply drawn.
+    .result__arch {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 0;
+      animation: arch-draw 600ms var(--ease-standard) both;
     }
 
     .result__tried {
@@ -79,14 +86,12 @@ import { Icon } from '../../shared/icon/icon';
       list-style: none;
     }
 
-    @keyframes icon-rise {
+    @keyframes arch-draw {
       from {
-        opacity: 0;
-        transform: translateY(12px);
+        stroke-dashoffset: 260;
       }
       to {
-        opacity: 1;
-        transform: translateY(0);
+        stroke-dashoffset: 0;
       }
     }
   `,
@@ -105,7 +110,7 @@ export class SectionResult {
   protected readonly clearedText = computed(() => {
     const last = this.flow.barrier();
     const view = last ? `“${BARRIERS[last].label}”` : 'new';
-    return `You got the new question right. The ${view} view helped you past this part.`;
+    return `You got past it. The ${view} view helped with this part.`;
   });
 
   constructor() {
