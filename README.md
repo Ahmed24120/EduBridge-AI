@@ -1,0 +1,102 @@
+# EduBridge AI
+
+**EduBridge AI finds the exact point where a student stops understanding a lesson, figures out why, and re-teaches that part in the way that removes the barrier.**
+
+Ryze Hacks 2026 · Accessible Education track · Team Kryptos
+
+## The problem
+
+When a student does not understand a lesson, the usual tools change *everything* the same way: simpler text, a translation of the whole page, or text to speech for every paragraph. The student still does not know **where** they got lost, and the help is not aimed at **why**.
+
+The reason is often one of a few things: a hard word, a lesson written in a language that is not the student's first language, a step the lesson takes for granted, or simply too much at once. Each of these needs a different kind of help.
+
+## Who it is for
+
+- Students who learn in a language that is not their first language (our app supports English, French and Arabic, with correct right-to-left layout).
+- Students who meet hard vocabulary, missing background knowledge, or very dense texts.
+- Anyone who reads better with larger text, more line spacing, a dark theme or high contrast.
+
+No account, no profile, no personal data: the app does not ask the student to declare a disability or a "learning profile". It looks at where the student actually gets stuck.
+
+## How it works
+
+```
+Read → Check → Adapt → Re-check → Barrier map
+```
+
+1. **Input.** The student pastes a lesson, imports a PDF or a photo, or picks a demo lesson. The language of the text is detected from its letters and words; the student chooses their own "help language" (Arabic, French or English).
+2. **Split.** The lesson is cut into short sections. Long texts (up to 60,000 characters) are studied in parts of up to 8,000 characters.
+3. **Check.** Each section has one comprehension question. Every wrong answer is linked to a type of barrier.
+4. **Detect.** Three signals only:
+   - the answer (and which wrong answer was chosen);
+   - the words the student looks up (every word can be clicked: translation into the help language, or its meaning *in this sentence*);
+   - the "I didn't get this" button with a quick reason.
+5. **Classify.** A small, explainable rule-based vote (`src/app/flow/classify-barrier.ts`) picks one of four barriers: **Hard words**, **Language**, **Missing step**, **Too dense**. This is a *hypothesis*, never a diagnosis: the next question checks it.
+6. **Adapt.** The section is shown again in the way that matches the barrier:
+   - Hard words → the hard words are explained inside the text, plus a simpler rewording;
+   - Language → original text and translation side by side, each with the right `lang` and `dir`;
+   - Missing step → a short explanation of the missing idea, with an example;
+   - Too dense → small numbered steps, one at a time, with read-aloud.
+7. **Re-check.** A new question on the same section. Right → "Barrier cleared". Wrong → another strategy is tried.
+8. **Barrier map.** At the end, a list of the sections with the barrier found and whether it was cleared. It is stored only in the browser (`localStorage`).
+
+**Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
+
+## Accessibility
+
+- Keyboard: skip link, one Tab stop per paragraph and arrow keys from word to word (reversed in right-to-left text), visible focus ring, focus moved to the page title after navigation.
+- Screen readers: semantic HTML, a permanent live region (Angular CDK `LiveAnnouncer`), `lang` and `dir` on every text in its real language, so Arabic is not read with an English voice.
+- Three themes (light, dark, high contrast), text size and line spacing settings, `prefers-reduced-motion` respected, 44 px touch targets, self-hosted fonts (Atkinson Hyperlegible, Cairo, Playfair Display).
+- Every state (barrier, success, error) uses an icon and text, never colour alone.
+
+**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen of the demo loop: home, start, settings, reading, word bubble, the four adaptations, question and barrier map. We ran it in the light theme at 1280 px, the dark theme at 360 px and the high-contrast theme at 360 px. Result: no violations, and no running animation when reduced motion is requested. An automated tool cannot find every problem: a test with a real screen reader is still on our list.
+
+## AI usage
+
+**In the product.** AI is used only for lessons the student brings (pasted text, PDF or photo). Demo mode uses no AI at run time.
+
+| Supabase Edge Function | What the AI does |
+|---|---|
+| `analyze-lesson` | Chooses where each section starts and writes the questions. The student's text itself is never rewritten. |
+| `adapt-section` | Writes the adaptation for the barrier that was found, when the student gets stuck. |
+| `explain` | Translates a word or sentence into the help language and explains its meaning in context. |
+| `extract-text` | Copies the text of a PDF or photo. The file is not stored and the result is not cached. |
+
+- The model is Google Gemini (free tier), behind one small interface, so it can be swapped. The API key exists only in Supabase secrets.
+- Every answer from the model is validated with Zod schemas shared with the front end. We also check that a translation is really in the target script and is not a copy. A bad answer is retried once, then the student sees a clear message and can use a demo lesson.
+- Each visitor has an hourly limit, the whole app has a daily cap, and repeated requests are served from a cache. The visitor's IP is never stored, only a salted hash that changes every day.
+- With the free tier, Google may read what is sent. The app says this under the text box and asks students not to send faces, names or personal information.
+- AI output can be wrong. Explanations and adaptations are help, not truth, and the student can always check the original text.
+
+**In development.** We used AI coding assistants (Claude Code and Codex) to write and review a large part of the code and of the demo content, with rules written by the team (`AGENTS.md`, `PROJECT.md`, `DESIGN.md`). The demo glossary and the French and Arabic translations of the demo lessons were drafted with AI and are reviewed by team members. Each team member can explain each part of the code.
+
+## Tools
+
+- Angular 22 (standalone, signals, zoneless) and Angular CDK (a11y, Overlay, Dialog), TypeScript strict, SCSS with CSS variables.
+- Zod 4 for every data schema (lessons, adaptations, AI answers, saved barrier map).
+- Supabase Edge Functions (Deno, TypeScript) and Postgres (usage limits and cache, RLS, no auth).
+- Google Gemini API (free tier). An optional Claude provider is selected only if no Gemini key is set.
+- Browser `speechSynthesis` for read-aloud.
+- Vitest, ESLint (angular-eslint with template accessibility rules), axe-core for the audit.
+- Material Symbols icons (inline SVG, Apache-2.0), Fontsource fonts (OFL).
+
+## Run it locally
+
+Requirements: Node.js 22.22.3+ or 24.15+ (what Angular 22 supports) and npm.
+
+```bash
+npm install
+npm start            # http://localhost:4200 — demo lessons work right away
+npm test -- --watch=false
+npm run lint
+npm run build
+npm run test:functions   # Edge Function tests with a fake model (no key, no Deno needed)
+```
+
+Pasted and imported lessons call the Edge Functions of our Supabase project. To run your own backend, see [supabase/README.md](supabase/README.md) for the tables, the secrets and the deploy command.
+
+## Project files
+
+- [PROJECT.md](PROJECT.md): what we build and what we do not build.
+- [DESIGN.md](DESIGN.md): the visual system and accessibility rules.
+- [PROGRESS.md](PROGRESS.md): steps, decisions and known problems.
