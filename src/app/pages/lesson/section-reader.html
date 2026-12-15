@@ -2,26 +2,14 @@
   <h2 #heading id="section-title" class="text-headline-md" tabindex="-1" [attr.lang]="language()" [attr.dir]="dir()">
     {{ flow.section()?.title }}
   </h2>
-  @if (flow.section()?.keyTerms?.length) {
-    <p id="words-hint" class="text-body-md text-muted">Select any underlined word that feels hard. Select it again to unmark it.</p>
-  }
+  <p id="words-hint" class="text-body-md text-muted">
+    Choose any word to see it in your language. Underlined words are often hard. With a keyboard: Tab to a
+    paragraph, then use the arrow keys and Enter.
+  </p>
 
   <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
     @for (paragraph of paragraphs(); track $index) {
-      <p>
-        @for (segment of paragraph; track $index) {
-          @if (segment.term; as term) {
-            <button
-              type="button"
-              class="word"
-              [class.word--marked]="marked().has(term)"
-              [attr.aria-pressed]="marked().has(term)"
-              aria-describedby="words-hint"
-              (click)="toggleWord(term)"
-            >{{ segment.text }}@if (marked().has(term)) {<app-icon class="word__icon" name="bookmark" size="0.9em" />}</button>
-          } @else {{{ segment.text }}}
-        }
-      </p>
+      <p><app-word-text [segments]="paragraph" [lang]="language()" /></p>
     }
   </div>
 

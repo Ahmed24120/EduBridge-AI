@@ -253,12 +253,23 @@ export type Explanation = z.infer<typeof explanationSchema>;
 
 // ---------- DETECT: signals collected for one section ----------
 
+/**
+ * How the student looked something up in a word bubble (DETECT signal b):
+ * a word's translation, a word's meaning here, or a whole sentence / selection explained.
+ */
+export const LOOKUP_KINDS = ['translation', 'meaning', 'sentence'] as const;
+export type LookupKind = (typeof LOOKUP_KINDS)[number];
+export interface WordLookup {
+  term: string;
+  kind: LookupKind;
+}
+
 /** The 3 signals of PROJECT.md §3 (DETECT), plus the barriers already tried on this section. */
 export interface BarrierSignals {
   /** Barrier linked to the wrong option the student chose (null if none). */
   wrongOptionBarrier: BarrierType | null;
-  /** Words the student marked as hard. */
-  markedWords: readonly string[];
+  /** Words and sentences the student looked up in this section (each kind once per term). */
+  lookups: readonly WordLookup[];
   /** Reason picked after "I didn't get this" (null if none). */
   reportedReason: BarrierType | null;
   /** Barriers already tried on this section, in order. */

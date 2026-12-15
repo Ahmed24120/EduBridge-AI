@@ -1,13 +1,23 @@
 import { BarrierSignals } from '../shared/models';
 import { classifyBarrier, scoreBarriers } from './classify-barrier';
 
-const none: BarrierSignals = { wrongOptionBarrier: null, markedWords: [], reportedReason: null, tried: [] };
+const none: BarrierSignals = { wrongOptionBarrier: null, lookups: [], reportedReason: null, tried: [] };
+const meaning = (term: string) => ({ term, kind: 'meaning' as const });
+const translation = (term: string) => ({ term, kind: 'translation' as const });
 const signals = (s: Partial<BarrierSignals>): BarrierSignals => ({ ...none, ...s });
 
 describe('classifyBarrier (rule-based)', () => {
   describe('one case per barrier type', () => {
-    it('VOCABULARY: the student marked hard words', () => {
-      expect(classifyBarrier(signals({ markedWords: ['vapour', 'atmosphere'] }))).toBe('VOCABULARY');
+    it('VOCABULARY: the student asked what hard words mean', () => {
+      expect(classifyBarrier(signals({ lookups: [meaning('vapour'), meaning('atmosphere')] }))).toBe('VOCABULARY');
+    });
+
+    it('LANGUAGE: the student asked for translations of words', () => {
+      expect(classifyBarrier(signals({ lookups: [translation('vapour'), translation('rises')] }))).toBe('LANGUAGE');
+    });
+
+    it('LANGUAGE: a sentence explained counts like a translation', () => {
+      expect(classifyBarrier(signals({ lookups: [{ term: 'The water rises.', kind: 'sentence' }] }))).toBe('LANGUAGE');
     });
 
     it('LANGUAGE: the student said the language was the problem', () => {
@@ -31,16 +41,24 @@ describe('classifyBarrier (rule-based)', () => {
     expect(classifyBarrier(signals({ reportedReason: 'LANGUAGE', wrongOptionBarrier: 'DENSITY' }))).toBe('LANGUAGE');
   });
 
-  it('signals add up: a VOCABULARY wrong option + 2 marked words (4) beat a DENSITY reason (3)', () => {
-    // VOCABULARY = 2 (option) + 2 (two words) = 4 > DENSITY = 3 (reason)
+  it('signals add up: a VOCABULARY wrong option + 2 meanings asked (4) beat a DENSITY reason (3)', () => {
+    // VOCABULARY = 2 (option) + 2 (two meanings) = 4 > DENSITY = 3 (reason)
     expect(
-      classifyBarrier(signals({ reportedReason: 'DENSITY', wrongOptionBarrier: 'VOCABULARY', markedWords: ['a', 'b'] })),
+      classifyBarrier(
+        signals({ reportedReason: 'DENSITY', wrongOptionBarrier: 'VOCABULARY', lookups: [meaning('a'), meaning('b')] }),
+      ),
     ).toBe('VOCABULARY');
   });
 
-  it('on a tie the stronger source wins (wrong option over marked words)', () => {
-    // DENSITY = 2 (option), VOCABULARY = 2 (two words)
-    expect(classifyBarrier(signals({ wrongOptionBarrier: 'DENSITY', markedWords: ['a', 'b'] }))).toBe('DENSITY');
+  it('on a tie the stronger source wins (wrong option over looked-up words)', () => {
+    // DENSITY = 2 (option), VOCABULARY = 2 (two meanings)
+    expect(classifyBarrier(signals({ wrongOptionBarrier: 'DENSITY', lookups: [meaning('a'), meaning('b')] }))).toBe('DENSITY');
+  });
+
+  it('more translations than meanings: LANGUAGE wins over VOCABULARY', () => {
+    expect(
+      classifyBarrier(signals({ lookups: [translation('a'), translation('b'), meaning('c')] })),
+    ).toBe('LANGUAGE');
   });
 
   it('never returns a barrier already tried on this section', () => {
@@ -51,9 +69,11 @@ describe('classifyBarrier (rule-based)', () => {
   });
 
   it('exposes the scores so the rule can be explained', () => {
-    expect(scoreBarriers(signals({ reportedReason: 'LANGUAGE', wrongOptionBarrier: 'LANGUAGE', markedWords: ['x'] }))).toEqual({
+    expect(
+      scoreBarriers(signals({ reportedReason: 'LANGUAGE', wrongOptionBarrier: 'LANGUAGE', lookups: [meaning('x'), translation('y')] })),
+    ).toEqual({
       VOCABULARY: 1,
-      LANGUAGE: 5,
+      LANGUAGE: 6,
       MISSING_PREREQUISITE: 0,
       DENSITY: 0,
     });

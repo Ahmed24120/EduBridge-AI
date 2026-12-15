@@ -11,6 +11,7 @@ import {
   transition,
 } from './lesson-flow';
 import { BARRIER_CLASSIFIER, LessonFlowService } from './lesson-flow.service';
+import { classifyBarrier } from './classify-barrier';
 import { AdaptationClient } from '../core/adaptation-client';
 import { AiError } from '../core/ai-api';
 
@@ -82,14 +83,28 @@ describe('lesson flow state machine', () => {
     const s = initialState(fixture());
     expect(s.phase).toBe('read');
     expect(s.sectionIndex).toBe(0);
-    expect(s.markedWords).toEqual([]);
+    expect(s.lookups).toEqual([]);
     expect(s.entries).toEqual([]);
   });
 
-  it('READ: toggles hard words on and off', () => {
-    const s1 = run([{ type: 'TOGGLE_WORD', term: 'beta' }]);
-    expect(s1.markedWords).toEqual(['beta']);
-    expect(run([{ type: 'TOGGLE_WORD', term: 'beta' }], s1).markedWords).toEqual([]);
+  it('records each looked-up word once per kind (signal b), in any phase but the map', () => {
+    const look = (term: string, kind: 'translation' | 'meaning' | 'sentence'): FlowEvent => ({ type: 'WORD_LOOKED_UP', term, kind });
+    const s1 = run([look('beta', 'translation'), look('Beta', 'translation'), look('beta', 'meaning')]);
+    expect(s1.lookups).toEqual([
+      { term: 'beta', kind: 'translation' },
+      { term: 'beta', kind: 'meaning' },
+    ]);
+    const inCheck = run([START, look('alpha', 'sentence')]);
+    expect(inCheck.lookups).toEqual([{ term: 'alpha', kind: 'sentence' }]);
+    // A new section starts with no signal.
+    expect(run([look('beta', 'meaning'), START, answer('ok'), NEXT]).lookups).toEqual([]);
+  });
+
+  it('looked-up words are signals for the classifier, weaker than the student\'s own reason', () => {
+    const look = (term: string, kind: 'translation' | 'meaning'): FlowEvent => ({ type: 'WORD_LOOKED_UP', term, kind });
+    const stuck = [look('beta', 'translation'), look('gamma', 'translation'), { type: 'NOT_UNDERSTOOD', reason: 'DENSITY' } as FlowEvent];
+    // LANGUAGE = 2 (two translations) < DENSITY = 3 (reason): the reason still wins.
+    expect(currentBarrier(stuck.reduce((s, e) => transition(s, e, classifyBarrier), initialState(fixture())))).toBe('DENSITY');
   });
 
   it('READ → CHECK shows the check question', () => {
@@ -125,10 +140,11 @@ describe('lesson flow state machine', () => {
   });
 
   it('simple classifier: reason first, then wrong option, then marked words, skipping tried ones', () => {
-    const base = { wrongOptionBarrier: null, markedWords: [], reportedReason: null, tried: [] };
+    const base = { wrongOptionBarrier: null, lookups: [], reportedReason: null, tried: [] };
     expect(simpleClassifier({ ...base, reportedReason: 'LANGUAGE', wrongOptionBarrier: 'DENSITY' })).toBe('LANGUAGE');
-    expect(simpleClassifier({ ...base, wrongOptionBarrier: 'DENSITY', markedWords: ['beta'] })).toBe('DENSITY');
-    expect(simpleClassifier({ ...base, markedWords: ['beta'] })).toBe('VOCABULARY');
+    expect(simpleClassifier({ ...base, wrongOptionBarrier: 'DENSITY', lookups: [{ term: 'beta', kind: 'meaning' }] })).toBe('DENSITY');
+    expect(simpleClassifier({ ...base, lookups: [{ term: 'beta', kind: 'meaning' }] })).toBe('VOCABULARY');
+    expect(simpleClassifier({ ...base, lookups: [{ term: 'beta', kind: 'translation' }] })).toBe('LANGUAGE');
     expect(simpleClassifier({ ...base, wrongOptionBarrier: 'DENSITY', tried: ['DENSITY'] })).toBeNull();
     expect(simpleClassifier(base)).toBeNull();
   });
@@ -204,7 +220,6 @@ describe('lesson flow state machine', () => {
     expect(transition(read, TRY)).toBe(read);
 
     const check = run([START]);
-    expect(transition(check, { type: 'TOGGLE_WORD', term: 'beta' })).toBe(check);
     expect(transition(check, answer('does-not-exist'))).toBe(check);
     expect(transition(check, { type: 'NOT_UNDERSTOOD', reason: 'DENSITY' })).toBe(check);
   });

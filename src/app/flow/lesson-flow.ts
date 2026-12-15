@@ -5,8 +5,10 @@ import {
   BarrierSignals,
   BarrierType,
   Lesson,
+  LookupKind,
   Question,
   Section,
+  WordLookup,
 } from '../shared/models';
 
 /**
@@ -28,7 +30,8 @@ import {
 export type FlowPhase = 'read' | 'check' | 'passed' | 'adapt' | 'recheck' | 'cleared' | 'still-hard' | 'map';
 
 export type FlowEvent =
-  | { type: 'TOGGLE_WORD'; term: string }
+  /** A word or sentence was looked up in a bubble (signal b). */
+  | { type: 'WORD_LOOKED_UP'; term: string; kind: LookupKind }
   | { type: 'NOT_UNDERSTOOD'; reason: BarrierType }
   | { type: 'START_CHECK' }
   | { type: 'ANSWER'; optionId: string }
@@ -42,7 +45,7 @@ export interface FlowState {
   readonly sectionIndex: number;
   readonly phase: FlowPhase;
   /** Signals for the current section. */
-  readonly markedWords: readonly string[];
+  readonly lookups: readonly WordLookup[];
   readonly reportedReason: BarrierType | null;
   readonly wrongOptionBarrier: BarrierType | null;
   /** Barriers tried on the current section, in order. The last one is the current adaptation. */
@@ -61,11 +64,10 @@ export interface FlowState {
 export type BarrierClassifier = (signals: BarrierSignals) => BarrierType | null;
 
 export const simpleClassifier: BarrierClassifier = (signals) => {
-  const candidates = [
-    signals.reportedReason,
-    signals.wrongOptionBarrier,
-    signals.markedWords.length > 0 ? 'VOCABULARY' : null,
-  ] as const;
+  const meanings = signals.lookups.filter((l) => l.kind === 'meaning').length;
+  const others = signals.lookups.length - meanings;
+  const fromLookups = signals.lookups.length === 0 ? null : meanings >= others ? 'VOCABULARY' : 'LANGUAGE';
+  const candidates = [signals.reportedReason, signals.wrongOptionBarrier, fromLookups] as const;
   return candidates.find((b): b is BarrierType => b !== null && !signals.tried.includes(b)) ?? null;
 };
 
@@ -74,7 +76,7 @@ export function initialState(lesson: Lesson): FlowState {
     lesson,
     sectionIndex: 0,
     phase: 'read',
-    markedWords: [],
+    lookups: [],
     reportedReason: null,
     wrongOptionBarrier: null,
     tried: [],
@@ -87,6 +89,11 @@ export function initialState(lesson: Lesson): FlowState {
 
 export function currentSection(state: FlowState): Section {
   return state.lesson.sections[Math.min(state.sectionIndex, state.lesson.sections.length - 1)];
+}
+
+/** Words looked up in this section (any kind), for the VOCABULARY adaptation of a pasted lesson. */
+export function lookedUpWords(state: FlowState): string[] {
+  return [...new Set(state.lookups.filter((l) => l.kind !== 'sentence').map((l) => l.term))];
 }
 
 /** The barrier currently being adapted for (last one tried). */
@@ -119,12 +126,13 @@ export function transition(
   classify: BarrierClassifier = simpleClassifier,
 ): FlowState {
   switch (event.type) {
-    case 'TOGGLE_WORD': {
-      if (state.phase !== 'read') return state;
-      const marked = state.markedWords.includes(event.term)
-        ? state.markedWords.filter((w) => w !== event.term)
-        : [...state.markedWords, event.term];
-      return { ...state, markedWords: marked };
+    case 'WORD_LOOKED_UP': {
+      // Looking up is possible while reading, answering and in an adaptation; not on the map.
+      if (state.phase === 'map') return state;
+      const term = event.term.trim();
+      const seen = state.lookups.some((l) => l.kind === event.kind && l.term.toLowerCase() === term.toLowerCase());
+      if (!term || seen) return state;
+      return { ...state, lookups: [...state.lookups, { term, kind: event.kind }] };
     }
 
     case 'NOT_UNDERSTOOD': {
@@ -196,7 +204,7 @@ function adaptOrGiveUp(state: FlowState, classify: BarrierClassifier): FlowState
 
   const suggested = classify({
     wrongOptionBarrier: state.wrongOptionBarrier,
-    markedWords: state.markedWords,
+    lookups: state.lookups,
     reportedReason: state.reportedReason,
     tried: state.tried,
   });
