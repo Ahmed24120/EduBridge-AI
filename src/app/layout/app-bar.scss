@@ -1,0 +1,146 @@
+// Mobile first: fixed bar at the bottom. Wide screens: sticky bar at the top (see the media query).
+.app-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.app-bar__inner {
+  display: flex;
+  align-items: center;
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: var(--space-2);
+}
+
+.app-bar__brand {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--on-surface);
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.app-bar__list {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.app-bar__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--nav-h);
+  padding-block: var(--space-2);
+  border-radius: var(--radius);
+  color: var(--on-surface);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+// The pill carries the current state (a shape, not only a colour); the label is bold too.
+.app-bar__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+}
+
+.app-bar__link.is-current {
+  font-weight: 700;
+
+  .app-bar__icon {
+    background: var(--on-surface);
+    color: var(--surface);
+  }
+}
+
+:host-context([data-theme='high-contrast']) .app-bar {
+  border-top: 2px solid #000000;
+}
+
+@media (min-width: 768px) {
+  .app-bar {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    padding-bottom: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  :host-context([data-theme='high-contrast']) .app-bar {
+    border-top: 0;
+    border-bottom: 2px solid #000000;
+  }
+
+  .app-bar__inner {
+    padding-inline: var(--page-margin);
+    gap: var(--space-4);
+  }
+
+  .app-bar__brand {
+    display: inline-flex;
+  }
+
+  .app-bar__list {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+
+    li {
+      flex: 0 0 auto;
+    }
+  }
+
+  .app-bar__link {
+    flex-direction: row;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+  }
+
+  .app-bar__icon {
+    width: auto;
+    height: auto;
+    background: transparent;
+  }
+
+  // On the top bar the whole link is the pill.
+  .app-bar__link.is-current {
+    background: var(--on-surface);
+    color: var(--surface);
+
+    .app-bar__icon {
+      background: transparent;
+      color: inherit;
+    }
+  }
+}

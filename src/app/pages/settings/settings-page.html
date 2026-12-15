@@ -1,0 +1,88 @@
+<div class="settings">
+  <section class="reading-surface settings__card" aria-labelledby="settings-title">
+    <h1 id="settings-title" class="text-headline-lg" tabindex="-1">Settings</h1>
+
+    <div class="settings__field">
+      <div class="settings__label-row">
+        <label for="reading-size" class="text-title-md">Text size</label>
+        <span class="text-label-lg" aria-hidden="true">{{ size() }} px</span>
+      </div>
+      <input
+        id="reading-size"
+        type="range"
+        class="skeuo-slider"
+        [min]="limits.size.min"
+        [max]="limits.size.max"
+        [step]="limits.size.step"
+        [value]="size()"
+        [attr.aria-valuetext]="size() + ' pixels'"
+        (input)="onSize($event)"
+      />
+    </div>
+
+    <div class="settings__field">
+      <div class="settings__label-row">
+        <label for="reading-leading" class="text-title-md">Line spacing</label>
+        <span class="text-label-lg" aria-hidden="true">{{ leading() }}</span>
+      </div>
+      <input
+        id="reading-leading"
+        type="range"
+        class="skeuo-slider"
+        [min]="limits.leading.min"
+        [max]="limits.leading.max"
+        [step]="limits.leading.step"
+        [value]="leading()"
+        [attr.aria-valuetext]="leading() + ' line spacing'"
+        (input)="onLeading($event)"
+      />
+    </div>
+
+    <p class="settings__preview text-reading">
+      Preview: water on Earth is always moving. The Sun heats the water in oceans, lakes and rivers.
+    </p>
+
+    <div class="settings__field">
+      <p class="text-title-md">Theme</p>
+      <app-theme-switch />
+    </div>
+
+    <fieldset class="settings__field settings__fieldset">
+      <legend class="text-title-md">My language</legend>
+      <p class="text-body-md text-muted">
+        Used for translations and explanations. The lesson and its questions stay in the language of the text.
+      </p>
+      <div class="settings__choices">
+        @for (choice of languages; track choice.value) {
+          <label class="settings__choice" [attr.lang]="choice.value" [attr.dir]="choice.dir">
+            <input
+              type="radio"
+              name="help-language"
+              [value]="choice.value"
+              [checked]="help.language() === choice.value"
+              (change)="help.set(choice.value)"
+            />
+            <span class="text-label-lg">{{ choice.label }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div>
+      <button type="button" class="btn skeuo-surface" (click)="reading.reset()">Reset text settings</button>
+    </div>
+  </section>
+
+  <section class="reading-surface settings__card" aria-labelledby="about-title">
+    <h2 id="about-title" class="text-title-lg">About</h2>
+    <p class="text-body-md">EduBridge AI · Built by students for Ryze Hacks 2026</p>
+    <p class="text-body-md text-muted">
+      EduBridge AI guesses what makes a part of a lesson hard. It is a guess that the next question checks, not a
+      diagnosis.
+    </p>
+    <p class="text-body-md text-muted">
+      Pasted or imported lessons are sent to a free AI service: do not send faces, names or personal information.
+      Your barrier map and settings stay on this device.
+    </p>
+  </section>
+</div>

@@ -19,5 +19,15 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/map/map-page').then((m) => m.MapPage),
     title: 'Your barrier map · EduBridge AI',
   },
+  {
+    path: 'words',
+    loadComponent: () => import('./pages/words/words-page').then((m) => m.WordsPage),
+    title: 'Words · EduBridge AI',
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage),
+    title: 'Settings · EduBridge AI',
+  },
   { path: '**', redirectTo: '' },
 ];
