@@ -1,4 +1,8 @@
 // Global styles. Fonts are self-hosted via @fontsource (see angular.json "styles").
+@use '@angular/cdk' as cdk;
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/components';
+
+// Hides the CDK LiveAnnouncer region visually (it must stay readable by screen readers).
+@include cdk.a11y-visually-hidden();
