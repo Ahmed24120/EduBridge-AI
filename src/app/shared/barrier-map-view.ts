@@ -1,7 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { BarrierBadge } from './barrier-badge';
 import { Icon } from './icon/icon';
-import { detectLanguage, dirOf } from './language';
+import { dirOf } from './language';
+import { textLang } from './language-ui';
 import { BarrierMap } from './models';
 
 /** The barrier map as a list (not a chart): readable by screen readers, one item per section. */
@@ -104,7 +105,7 @@ import { BarrierMap } from './models';
 export class BarrierMapView {
   /** The map keeps no language: each title's own letters tell it. */
   protected langOf(text: string) {
-    return detectLanguage(text) ?? 'en';
+    return textLang(text);
   }
   protected readonly dirOf = dirOf;
 

@@ -202,6 +202,8 @@ export const barrierMapEntrySchema = z
     /** Barrier types tried for this section, in order (empty when the first check passed). */
     barriers: z.array(barrierTypeSchema),
     status: barrierStatusSchema,
+    /** Optional (v2.1): the bite's question, kept for "Questions to revisit" when the bite is still hard. */
+    question: z.string().trim().min(1).max(600).optional(),
   })
   .refine((e) => (e.status === 'no-barrier' ? e.barriers.length === 0 : true), {
     message: '"no-barrier" means no barrier was tried.',

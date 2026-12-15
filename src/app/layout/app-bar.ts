@@ -16,7 +16,7 @@ interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Learn', path: '/', icon: 'menu-book', paths: ['/', '/start'] },
   { label: 'Words', path: '/words', icon: 'bookmark', paths: ['/words'] },
-  { label: 'Map', path: '/map', icon: 'map', paths: ['/map'] },
+  { label: 'Insights', path: '/insights', icon: 'lightbulb', paths: ['/insights', '/map'] },
   { label: 'Settings', path: '/settings', icon: 'settings', paths: ['/settings'] },
 ];
 

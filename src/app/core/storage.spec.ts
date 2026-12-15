@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BarrierMap } from '../shared/models';
-import { BARRIER_MAP_STORAGE_KEY, BarrierMapStore } from './barrier-map.store';
+import { BARRIER_MAP_STORAGE_KEY, BarrierMapStore, INSIGHTS_STORAGE_KEY, MAX_INSIGHT_LESSONS } from './barrier-map.store';
 import { DEFAULT_READING, READING_STORAGE_KEY, ReadingSettingsService } from './reading-settings.service';
 
 const map: BarrierMap = {
@@ -28,6 +28,30 @@ describe('BarrierMapStore (localStorage)', () => {
     expect(store.load()).toBeNull();
     localStorage.setItem(BARRIER_MAP_STORAGE_KEY, JSON.stringify({ ...map, entries: [{ sectionId: 'x' }] }));
     expect(store.load()).toBeNull();
+  });
+
+  it('keeps the last lessons for Insights: newest first, same lesson replaced, at most 10', () => {
+    const store = TestBed.inject(BarrierMapStore);
+    store.save(map, 1);
+    store.save({ ...map, lessonId: 'fractions', lessonTitle: 'Fractions' }, 2);
+    store.save({ ...map, entries: [] }, 3); // the water cycle again
+    expect(store.history().map((m) => [m.lessonId, m.entries.length, m.savedAt])).toEqual([
+      ['water-cycle', 0, 3],
+      ['fractions', 2, 2],
+    ]);
+    for (let i = 0; i < MAX_INSIGHT_LESSONS + 3; i++) store.save({ ...map, lessonId: `l${i}` }, 10 + i);
+    expect(store.history()).toHaveLength(MAX_INSIGHT_LESSONS);
+    expect(store.history()[0].lessonId).toBe(`l${MAX_INSIGHT_LESSONS + 2}`);
+  });
+
+  it('a map saved before v2.1 (no history yet) still shows in Insights; broken history entries are dropped', () => {
+    localStorage.setItem(BARRIER_MAP_STORAGE_KEY, JSON.stringify(map));
+    const store = TestBed.inject(BarrierMapStore);
+    expect(store.history().map((m) => m.lessonId)).toEqual(['water-cycle']);
+    localStorage.setItem(INSIGHTS_STORAGE_KEY, JSON.stringify([{ lessonId: 'x' }, 42, { ...map, lessonId: 'ok', savedAt: 5 }]));
+    expect(store.history().map((m) => m.lessonId)).toEqual(['ok', 'water-cycle']);
+    localStorage.setItem(INSIGHTS_STORAGE_KEY, '{not json');
+    expect(store.history().map((m) => m.lessonId)).toEqual(['water-cycle']);
   });
 
   it('clears the map', () => {

@@ -38,11 +38,11 @@ describe('App shell', () => {
     expect(el.querySelector('footer')).toBeNull();
   });
 
-  it('nav has exactly 4 entries (Learn, Words, Map, Settings), each with icon and visible label', async () => {
+  it('nav has exactly 4 entries (Learn, Words, Insights, Settings), each with icon and visible label', async () => {
     const { el } = await render();
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.app-bar__list a'));
-    expect(links.map((l) => l.textContent?.trim())).toEqual(['Learn', 'Words', 'Map', 'Settings']);
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/words', '/map', '/settings']);
+    expect(links.map((l) => l.textContent?.trim())).toEqual(['Learn', 'Words', 'Insights', 'Settings']);
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/', '/words', '/insights', '/settings']);
     expect(links.every((l) => l.querySelector('svg[aria-hidden="true"]'))).toBe(true);
   });
 
@@ -54,6 +54,12 @@ describe('App shell', () => {
     await TestBed.inject(Router).navigateByUrl('/start');
     await fixture.whenStable();
     expect(current()).toEqual(['Learn']);
+  });
+
+  it('old /map links still work: they open Insights', async () => {
+    const { el } = await render('/map');
+    expect(TestBed.inject(Router).url).toBe('/insights');
+    expect(Array.from(el.querySelectorAll('.app-bar__list a[aria-current="page"]')).map((a) => a.textContent?.trim())).toEqual(['Insights']);
   });
 
   it('focus mode: the lesson loop has no navigation bar', async () => {

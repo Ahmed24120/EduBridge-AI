@@ -4,7 +4,8 @@ import { AiError } from '../../core/ai-api';
 import { LessonParts } from '../../core/lesson-parts';
 import { WordNotebook } from '../../core/word-notebook';
 import { BARRIERS } from '../../shared/barriers';
-import { detectLanguage, dirOf } from '../../shared/language';
+import { dirOf } from '../../shared/language';
+import { textLang } from '../../shared/language-ui';
 import { Icon } from '../../shared/icon/icon';
 import { RouterLink } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -130,7 +131,7 @@ export class LessonMap {
   private readonly notebook = inject(WordNotebook);
   protected readonly dirOf = dirOf;
   protected langOf(text: string) {
-    return detectLanguage(text) ?? 'en';
+    return textLang(text);
   }
 
   // "This lesson in 3 lines": what the lesson covered, which barriers were passed, which words were kept.
