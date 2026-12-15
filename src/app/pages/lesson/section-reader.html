@@ -1,0 +1,53 @@
+<section class="reading-surface reader" aria-labelledby="section-title">
+  <h2 #heading id="section-title" class="text-headline-md" tabindex="-1">{{ flow.section()?.title }}</h2>
+  @if (flow.section()?.keyTerms?.length) {
+    <p id="words-hint" class="text-body-md text-muted">Select any underlined word that feels hard. Select it again to unmark it.</p>
+  }
+
+  <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
+    @for (paragraph of paragraphs(); track $index) {
+      <p>
+        @for (segment of paragraph; track $index) {
+          @if (segment.term; as term) {
+            <button
+              type="button"
+              class="word"
+              [class.word--marked]="marked().has(term)"
+              [attr.aria-pressed]="marked().has(term)"
+              aria-describedby="words-hint"
+              (click)="toggleWord(term)"
+            >{{ segment.text }}@if (marked().has(term)) {<app-icon class="word__icon" name="bookmark" size="0.9em" />}</button>
+          } @else {{{ segment.text }}}
+        }
+      </p>
+    }
+  </div>
+
+  <div class="reader__actions">
+    <button type="button" class="btn skeuo-amber" (click)="flow.startCheck()">Check my understanding</button>
+    <button
+      type="button"
+      class="btn skeuo-surface"
+      aria-controls="reasons"
+      [attr.aria-expanded]="reasonsOpen()"
+      (click)="reasonsOpen.set(!reasonsOpen())"
+    >
+      <app-icon name="help" />
+      I didn't get this
+    </button>
+  </div>
+
+  @if (reasonsOpen()) {
+    <fieldset id="reasons" class="reasons">
+      <legend class="text-title-md">What made it hard?</legend>
+      <div class="reasons__chips">
+        @for (reason of reasons; track reason.type) {
+          <button type="button" class="chip" (click)="chooseReason(reason.type)">
+            <app-icon [name]="reason.icon" />
+            {{ reason.reason }}
+          </button>
+        }
+      </div>
+    </fieldset>
+  }
+</section>
