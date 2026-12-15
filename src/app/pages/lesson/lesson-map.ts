@@ -14,7 +14,7 @@ import { BarrierMap } from '../../shared/models';
   imports: [BarrierMapView, RouterLink, Icon],
   template: `
     @if (map(); as m) {
-      <section class="reading-surface lesson-map" aria-labelledby="map-title">
+      <section class="card lesson-map" aria-labelledby="map-title">
         <h2 #heading id="map-title" class="text-headline-md" tabindex="-1">Your barrier map</h2>
         <app-barrier-map-view [map]="m" />
         @if (parts.current(); as part) {
@@ -22,23 +22,6 @@ import { BarrierMap } from '../../shared/models';
             You finished part {{ part.index + 1 }} of {{ part.count }} of this text.
           </p>
         }
-        <div class="lesson-map__actions">
-          @if (parts.hasNext()) {
-            <button
-              type="button"
-              class="btn skeuo-amber"
-              [attr.aria-disabled]="loading()"
-              [attr.aria-describedby]="nextError() ? 'next-error' : null"
-              (click)="next()"
-            >
-              {{ loading() ? 'Preparing the next part…' : nextLabel() }}
-            </button>
-            <a routerLink="/start" class="btn skeuo-surface">Start another lesson</a>
-          } @else {
-            <a routerLink="/start" class="btn skeuo-amber">Start another lesson</a>
-          }
-          <button type="button" class="btn skeuo-surface" (click)="restart()">Read this lesson again</button>
-        </div>
         @if (loading()) {
           <p class="text-body-md text-muted">This can take up to a minute.</p>
         }
@@ -49,17 +32,38 @@ import { BarrierMap } from '../../shared/models';
           </p>
         }
       </section>
+
+      <div class="action-bar">
+        @if (parts.hasNext()) {
+          <button
+            type="button"
+            class="btn skeuo-amber"
+            [attr.aria-disabled]="loading()"
+            [attr.aria-describedby]="nextError() ? 'next-error' : null"
+            (click)="next()"
+          >
+            {{ loading() ? 'Preparing the next part…' : nextLabel() }}
+          </button>
+          <a routerLink="/" class="btn btn--secondary">Back to Learn</a>
+        } @else {
+          <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
+        }
+        <button type="button" class="btn btn--secondary" (click)="restart()">Read this lesson again</button>
+      </div>
     }
   `,
   styles: `
+    :host {
+      display: contents;
+    }
+
     .lesson-map {
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
-      padding: var(--space-4);
 
-      @media (min-width: 768px) {
-        padding: var(--space-5);
+      h2 {
+        margin: 0;
       }
 
       h2:focus {
@@ -73,12 +77,6 @@ import { BarrierMap } from '../../shared/models';
       gap: var(--space-2);
       margin: 0;
       color: var(--error);
-    }
-
-    .lesson-map__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
     }
   `,
 })

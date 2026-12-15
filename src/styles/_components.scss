@@ -1,147 +1,77 @@
-// Shared surfaces and buttons from the mockup, with the DESIGN.md §3 corrections.
+// Shared components (DESIGN.md v2, §3): one family. Card, button, chip, action bar, list row, empty state.
+// Relief exists only on the primary button. No glass, no orbs, no card shadows other than --shadow-card.
 
-// ---------- Ambient orbs (3 max, decorative) ----------
-.ambient-orbs {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
+// ---------- Page layout ----------
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--page-max);
+  margin-inline: auto;
 }
 
-.ambient-orb {
-  position: absolute;
-  border-radius: var(--radius-pill);
-  filter: blur(64px);
+.page--wide {
+  max-width: 960px;
+}
 
-  &--amber {
-    top: -96px;
-    left: -96px;
-    width: 460px;
-    height: 460px;
-    background: rgb(242 181 68 / 30%);
-    animation: orb-drift-a 22s ease-in-out infinite;
+// One h1 per page, same place and size everywhere. The focus moves here after navigation.
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  h1 {
+    margin: 0;
+
+    &:focus {
+      outline: none;
+    }
   }
 
-  &--mint {
-    top: 33%;
-    right: -96px;
-    width: 480px;
-    height: 480px;
-    background: rgb(111 211 173 / 25%);
-    animation: orb-drift-b 26s ease-in-out infinite;
-  }
-
-  &--coral {
-    bottom: 0;
-    left: 25%;
-    width: 420px;
-    height: 420px;
-    background: rgb(232 115 90 / 20%);
-    animation: orb-drift-a 22s ease-in-out infinite;
-  }
-
-  // Static on small phones (performance).
-  @media (max-width: 640px) {
-    animation: none;
+  p {
+    margin: 0;
+    color: var(--on-surface-muted);
   }
 }
 
-@keyframes orb-drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(28px, -22px, 0) scale(1.06);
-  }
-}
-
-@keyframes orb-drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-24px, 26px, 0) scale(1.05);
-  }
-}
-
-// ---------- Liquid glass (decorative surfaces only, never behind lesson text) ----------
-// No `overflow: hidden`: it would clip focus rings of children.
-.glass-surface,
-.glass-nav {
-  position: relative;
-  background: rgb(246 241 228 / 78%);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border: 1px solid rgb(255 255 255 / 72%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 85%),
-    0 18px 42px rgb(27 36 32 / 16%);
-}
-
-.glass-nav {
-  background: rgb(246 241 228 / 72%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 90%),
-    0 12px 32px rgb(27 36 32 / 14%);
-}
-
-[data-theme='dark'] {
-  .glass-surface {
-    background: rgb(27 36 32 / 68%);
-    border-color: rgb(246 241 228 / 18%);
-    box-shadow:
-      inset 0 1px 0 rgb(246 241 228 / 16%),
-      0 18px 42px rgb(0 0 0 / 36%);
-  }
-
-  .glass-nav {
-    background: rgb(27 36 32 / 78%);
-    border-color: rgb(246 241 228 / 18%);
-    box-shadow:
-      inset 0 1px 0 rgb(246 241 228 / 15%),
-      0 12px 32px rgb(0 0 0 / 40%);
-  }
-}
-
-// Hover sheen: drawn inside a pseudo-element (inset 0, inherited radius) and moved with
-// background-position, so nothing overflows and no `overflow: hidden` is needed.
-.glass-sheen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: linear-gradient(
-    115deg,
-    transparent 40%,
-    rgb(255 255 255 / 36%) 50%,
-    transparent 60%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  background-repeat: no-repeat;
-  transition: background-position var(--dur-sheen) ease-out;
-  pointer-events: none;
-}
-
-.glass-sheen:hover::after {
-  background-position: 0 0;
-}
-
-// ---------- Reading surface (opaque >= 96 %, for all lesson and question text) ----------
+// ---------- Card (all text to read sits on a card) ----------
+.card,
 .reading-surface {
-  background: rgb(255 252 246 / 96%);
-  border: 1px solid var(--outline-variant);
+  padding: var(--space-3) 20px;
+  background: var(--surface-reading);
+  border: var(--card-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 22px 48px rgb(27 36 32 / 14%);
+  box-shadow: var(--shadow-card);
+  color: var(--on-surface);
+
+  @media (min-width: 768px) {
+    padding: var(--space-5);
+  }
+}
+
+// "Continue where you left off": forest in light; surface + amber edge in dark (no new colour).
+.card--forest {
+  background: var(--deep-forest);
+  border-color: var(--deep-forest);
+  color: var(--warm-cream);
+}
+
+[data-theme='dark'] .card--forest {
+  background: var(--surface-container);
+  border: 2px solid var(--amber);
   color: var(--on-surface);
 }
 
-[data-theme='dark'] .reading-surface {
-  background: rgb(35 45 40 / 96%);
-  box-shadow: 0 22px 48px rgb(0 0 0 / 42%);
+[data-theme='high-contrast'] .card--forest {
+  background: #000000;
+  border: 2px solid #000000;
+  color: #ffffff;
+}
+
+.card--success {
+  background: var(--success-container);
+  border: 2px solid var(--success);
+  color: var(--on-surface);
 }
 
 // ---------- Buttons ----------
@@ -150,7 +80,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--touch-min);
+  min-height: 48px;
   min-width: var(--touch-min);
   padding: 12px var(--space-4);
   border: 0;
@@ -172,21 +102,20 @@
   }
 }
 
-// One primary button per screen. Text stays deep forest; focus ring from --focus-ring.
-.skeuo-amber {
+// PRIMARY: the only element with relief. One per screen. Text stays deep forest.
+.skeuo-amber,
+.btn--primary {
   background: linear-gradient(180deg, #f8c967 0%, var(--amber) 55%, #e3a22c 100%);
   color: var(--deep-forest);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 58%),
-    0 3px 0 var(--amber-edge),
-    0 8px 18px rgb(27 36 32 / 24%);
+    0 3px 0 var(--amber-edge);
 
   &:hover {
     transform: translateY(-1px);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 68%),
-      0 4px 0 var(--amber-edge),
-      0 10px 22px rgb(27 36 32 / 28%);
+      0 4px 0 var(--amber-edge);
   }
 
   &:active {
@@ -197,56 +126,153 @@
   }
 }
 
-.skeuo-mint {
-  background: linear-gradient(180deg, #88dfbe 0%, var(--mint) 60%, #52ba93 100%);
-  color: var(--deep-forest);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 60%),
-    0 3px 0 var(--mint-deep),
-    0 8px 16px rgb(0 81 59 / 20%);
+// SECONDARY: outline only, flat.
+.skeuo-surface,
+.btn--secondary {
+  background: transparent;
+  color: var(--on-surface);
+  border: 2px solid var(--outline);
+  box-shadow: none;
 
   &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(2px);
-    box-shadow:
-      inset 0 2px 4px rgb(0 33 22 / 28%),
-      0 1px 0 var(--mint-deep);
+    background: var(--surface-container);
   }
 }
 
-.skeuo-surface {
-  background: linear-gradient(180deg, #fffcf6 0%, #ebe6d8 100%);
-  color: var(--deep-forest);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 85%),
-    0 3px 0 var(--outline-variant),
-    0 6px 14px rgb(27 36 32 / 12%);
+// TEXT: rare actions.
+.btn--text {
+  min-height: var(--touch-min);
+  padding-inline: var(--space-2);
+  background: transparent;
+  color: var(--on-surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// ---------- Action bar: the primary button, stuck to the bottom within thumb reach ----------
+// `--action-bottom` is set by the app shell: above the navigation bar, or 0 in the lesson loop.
+.action-bar {
+  position: sticky;
+  bottom: var(--action-bottom, 0px);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--page-margin));
+  padding: 12px var(--page-margin);
+  background: var(--surface);
+  border-top: 1px solid var(--outline-variant);
+
+  .btn {
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 768px) {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    background: transparent;
+    border-top: 0;
+
+    .btn {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+[data-theme='high-contrast'] .action-bar {
+  border-top: 2px solid #000000;
+}
+
+// ---------- Chip (reasons, choices): selected = forest fill + check, never colour only ----------
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 22px;
+  cursor: pointer;
 
   &:hover {
-    transform: translateY(-1px);
+    background: var(--surface-container);
   }
 
-  &:active {
-    transform: translateY(2px);
-    box-shadow:
-      inset 0 2px 4px rgb(27 36 32 / 20%),
-      0 1px 0 var(--outline-variant);
+  &[aria-pressed='true'],
+  &:has(input:checked) {
+    background: var(--on-surface);
+    border-color: var(--on-surface);
+    color: var(--surface);
+  }
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--surface);
   }
 }
 
-[data-theme='dark'] .skeuo-surface {
-  background: linear-gradient(180deg, #33403a 0%, #232d28 100%);
-  color: var(--warm-cream);
-  box-shadow:
-    inset 0 1px 0 rgb(246 241 228 / 14%),
-    0 3px 0 #151d1a,
-    0 6px 14px rgb(0 0 0 / 35%);
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-// Segmented toggle (theme switch, reason chips): pressed = deep forest / amber in dark.
+// ---------- List row (demo lessons, map, words) ----------
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3);
+  border: var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-reading);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+button.list-row,
+a.list-row {
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--outline);
+  }
+}
+
+// ---------- Empty state: a light illustration, one sentence, one action ----------
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+// ---------- Segmented toggle (theme switch): pressed = forest ----------
 .segmented {
   display: inline-flex;
   align-items: center;
@@ -271,25 +297,19 @@
   cursor: pointer;
 
   &[aria-pressed='true'] {
-    background: var(--deep-forest);
-    color: var(--warm-cream);
+    background: var(--on-surface);
+    color: var(--surface);
   }
 }
 
-[data-theme='dark'] .segmented__btn[aria-pressed='true'] {
-  background: var(--amber);
-  color: var(--deep-forest);
-}
-
-// ---------- Range slider (reading settings) ----------
+// ---------- Range slider (reading settings): simple track, amber thumb ----------
 input[type='range'].skeuo-slider {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  height: 12px;
+  height: 8px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, #cbc6ba 0%, #ebe6d8 100%);
-  box-shadow: inset 0 2px 3px rgb(27 36 32 / 25%);
+  background: var(--outline-variant);
   cursor: pointer;
 
   &::-webkit-slider-thumb {
@@ -298,27 +318,22 @@ input[type='range'].skeuo-slider {
     width: 28px;
     height: 28px;
     border-radius: var(--radius-pill);
-    background: linear-gradient(180deg, #f8c967 0%, var(--amber) 100%);
+    background: var(--amber);
     border: 2px solid var(--deep-forest);
-    box-shadow:
-      0 3px 6px rgb(27 36 32 / 30%),
-      inset 0 1px 0 rgb(255 255 255 / 70%);
   }
 
   &::-moz-range-thumb {
     width: 28px;
     height: 28px;
     border-radius: var(--radius-pill);
-    background: linear-gradient(180deg, #f8c967 0%, var(--amber) 100%);
+    background: var(--amber);
     border: 2px solid var(--deep-forest);
-    box-shadow:
-      0 3px 6px rgb(27 36 32 / 30%),
-      inset 0 1px 0 rgb(255 255 255 / 70%);
   }
 }
 
-[data-theme='dark'] input[type='range'].skeuo-slider {
-  background: linear-gradient(180deg, #151d1a 0%, #29322e 100%);
+[data-theme='high-contrast'] input[type='range'].skeuo-slider {
+  background: #ffffff;
+  border: 2px solid #000000;
 }
 
 // ---------- Error card (AI service unavailable): icon + title + text + way out ----------
@@ -347,74 +362,29 @@ input[type='range'].skeuo-slider {
   gap: var(--space-3);
 }
 
-// ---------- High contrast: solid surfaces, no blur, no gradients, no orbs ----------
+// ---------- High contrast: solid, no gradients ----------
 [data-theme='high-contrast'] {
-  .ambient-orbs {
-    display: none;
-  }
-
-  .glass-surface,
-  .glass-nav,
-  .reading-surface {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 2px solid #000000;
-    box-shadow: none;
-    color: #000000;
-  }
-
-  .glass-sheen::after {
-    display: none;
-  }
-
   .skeuo-amber,
-  .skeuo-mint,
-  .skeuo-surface {
+  .btn--primary {
+    background: var(--amber);
     color: #000000;
     border: 2px solid #000000;
     box-shadow: none;
     transform: none;
   }
 
-  .skeuo-amber {
-    background: var(--amber);
-  }
-
-  .skeuo-mint {
-    background: var(--mint);
-  }
-
-  .skeuo-surface {
+  .skeuo-surface,
+  .btn--secondary {
     background: #ffffff;
+    color: #000000;
+    border-color: #000000;
   }
 
-  .segmented__btn[aria-pressed='true'] {
+  .segmented__btn[aria-pressed='true'],
+  .chip[aria-pressed='true'],
+  .chip:has(input:checked) {
     background: #000000;
     color: #ffffff;
-  }
-
-  input[type='range'].skeuo-slider {
-    background: #ffffff;
-    border: 2px solid #000000;
-    box-shadow: none;
-  }
-}
-
-// ---------- Fallbacks ----------
-@media (prefers-reduced-transparency: reduce) {
-  .glass-surface,
-  .glass-nav {
-    background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-surface,
-  .glass-nav {
-    background: var(--surface);
   }
 }
 
@@ -424,9 +394,5 @@ input[type='range'].skeuo-slider {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .glass-sheen::after {
-    display: none;
   }
 }

@@ -1,47 +1,16 @@
 .lesson {
-  display: flex;
-  flex-direction: column;
+  // The sections stack in one column; their action bars stick to the bottom of the screen.
   gap: var(--space-4);
-  max-width: 820px;
-  margin-inline: auto;
 }
 
 .lesson__header {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-
-  h1:focus {
-    outline: none;
-  }
-}
-
-.progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.progress__track {
-  height: 12px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-pill);
-  background: var(--surface-container);
-  overflow: hidden;
-}
-
-.progress__fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--on-surface);
-  transition: width var(--dur-surface) var(--ease-standard);
-}
-
-.lesson__part {
-  margin: 0;
-  color: var(--on-surface-muted);
 }
 
 .lesson__close {
   align-self: flex-start;
+  // Lined up with the text edge, not with the button padding.
+  margin-inline-start: calc(-1 * var(--space-2));
 }

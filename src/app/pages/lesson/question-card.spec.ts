@@ -48,21 +48,21 @@ describe('Question screen', () => {
     expect(flow.phase()).toBe('check');
   });
 
-  it('correct answer: success banner with icon + text, "Next section", inputs locked', async () => {
+  it('correct answer: success banner with icon + text, "Next bite", inputs locked', async () => {
     const { fixture, el } = await render();
     pick(el, flow.question()!.correctOptionId);
     el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     await fixture.whenStable();
 
     expect(flow.phase()).toBe('passed');
-    expect(el.querySelector('.success')?.textContent).toContain('Correct! You understood this section.');
+    expect(el.querySelector('.success')?.textContent).toContain('Correct! You understood this bite.');
     expect(el.querySelector('.success app-icon')).not.toBeNull();
     expect(el.querySelector('.option--correct')?.textContent).toContain('Correct');
     expect(el.querySelector('fieldset')?.disabled).toBe(true);
     expect(el.querySelector('button[type="submit"]')).toBeNull();
-    expect(announce).toHaveBeenCalledWith('Correct! You understood this section.');
+    expect(announce).toHaveBeenCalledWith('Correct! You understood this bite.');
 
-    const next = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Next section'))!;
+    const next = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Next bite'))!;
     next.click();
     await fixture.whenStable();
     expect(flow.phase()).toBe('read');
@@ -91,7 +91,7 @@ describe('Question screen', () => {
     pick(el, flow.question()!.correctOptionId);
     el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     await fixture.whenStable();
-    expect(el.querySelector('.success button')?.textContent).toContain('See your barrier map');
+    expect(el.querySelector('.action-bar button')?.textContent).toContain('See your barrier map');
   });
 
   it('re-check uses the same screen with its own title', async () => {

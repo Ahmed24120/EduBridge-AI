@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { Home } from './home';
 
-describe('Home screen', () => {
+describe('Learn screen', () => {
   async function render(): Promise<HTMLElement> {
     await TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(Home);
@@ -10,34 +11,38 @@ describe('Home screen', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('h1 has the full sentence for screen readers; animated words are hidden', async () => {
+  it('has one h1 "Learn" and one primary button that links to /start', async () => {
     const el = await render();
-    const h1 = el.querySelector('h1')!;
-    expect(h1.getAttribute('aria-label')).toBe('Find where the lesson stops making sense.');
-    const words = h1.querySelectorAll('span');
-    expect(words.length).toBe(7);
-    words.forEach((w) => expect(w.getAttribute('aria-hidden')).toBe('true'));
+    expect(el.querySelectorAll('h1')).toHaveLength(1);
+    expect(el.querySelector('h1')?.textContent).toContain('Learn');
+    const primary = el.querySelectorAll<HTMLAnchorElement>('.skeuo-amber');
+    expect(primary).toHaveLength(1);
+    expect(primary[0].textContent?.trim()).toBe('Start a lesson');
+    expect(primary[0].getAttribute('href')).toBe('/start');
   });
 
-  it('has one primary button and links to /start', async () => {
+  it('lists the demo lessons as rows (title, bites, language) and starts one', async () => {
     const el = await render();
-    expect(el.querySelectorAll('.skeuo-amber').length).toBe(1);
-    const links = Array.from(el.querySelectorAll('a')).map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
-    expect(links).toEqual([
-      ['Start a lesson', '/start'],
-      ['Try a demo lesson', '/start#demo-lessons'],
-    ]);
+    const rows = el.querySelectorAll<HTMLButtonElement>('#demo-lessons .demo-card');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain('The water cycle');
+    expect(rows[0].textContent).toContain('4 bites · English');
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    rows[0].click();
+    expect(TestBed.inject(LessonFlowService).lesson()?.id).toBe('water-cycle');
+    expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
 
-  it('explains the loop in 4 ordered steps', async () => {
+  it('explains the loop in 4 ordered steps, in a collapsible block', async () => {
     const el = await render();
+    expect(el.querySelector('details.how summary')?.textContent).toContain('How it works');
     const titles = Array.from(el.querySelectorAll('ol li h3')).map((h) => h.textContent?.trim());
     expect(titles).toEqual(['Read', 'Check', 'Adapt', 'Track']);
   });
 
-  it('the hero illustration has a text alternative', async () => {
+  it('the illustration is decorative (hidden from screen readers)', async () => {
     const el = await render();
-    const svg = el.querySelector('svg[role="img"]');
-    expect(svg?.getAttribute('aria-label')).toContain('bridge');
+    expect(el.querySelector('svg.learn__art')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

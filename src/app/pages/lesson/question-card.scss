@@ -1,11 +1,14 @@
+:host {
+  display: contents;
+}
+
 .question {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4);
 
-  @media (min-width: 768px) {
-    padding: var(--space-5);
+  h2 {
+    margin: 0;
   }
 
   h2:focus {
@@ -47,7 +50,7 @@
   padding: 12px var(--space-3);
   border: 2px solid var(--outline);
   border-radius: var(--radius);
-  background: var(--surface-container);
+  background: var(--surface-reading);
   cursor: pointer;
 
   &:hover {
@@ -107,16 +110,12 @@
   color: var(--error);
 }
 
-.question__submit {
-  align-self: flex-start;
-}
-
 .success {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-3);
   border: 2px solid var(--success);
   border-radius: var(--radius-md);
   background: var(--success-container);

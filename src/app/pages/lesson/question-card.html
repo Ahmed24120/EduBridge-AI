@@ -1,10 +1,10 @@
 @if (question(); as q) {
-  <section class="reading-surface question" aria-labelledby="question-title">
+  <section class="card question" aria-labelledby="question-title">
     <h2 #heading id="question-title" class="text-headline-md" tabindex="-1">
       {{ isRecheck() ? 'One more question' : 'Check your understanding' }}
     </h2>
 
-    <form class="question__form" novalidate (submit)="submit($event)">
+    <form id="question-form" class="question__form" novalidate (submit)="submit($event)">
       <fieldset
         class="question__fieldset"
         [attr.lang]="language()"
@@ -45,22 +45,26 @@
         </p>
       }
 
-      @if (!passed()) {
-        <button type="submit" class="btn skeuo-amber question__submit">Submit</button>
-      }
     </form>
 
     @if (passed()) {
       <div class="success">
         <p class="text-title-lg success__title">
           <app-icon name="check-circle" size="1.5em" />
-          Correct! You understood this section.
+          Correct! You understood this bite.
         </p>
-        <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
-          {{ isLastSection() ? 'See your barrier map' : 'Next section' }}
-          <app-icon name="arrow-forward" />
-        </button>
       </div>
     }
   </section>
+
+  <div class="action-bar">
+    @if (!passed()) {
+      <button type="submit" form="question-form" class="btn skeuo-amber">Submit</button>
+    } @else {
+      <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
+        {{ isLastSection() ? 'See your barrier map' : 'Next bite' }}
+        <app-icon name="arrow-forward" />
+      </button>
+    }
+  </div>
 }

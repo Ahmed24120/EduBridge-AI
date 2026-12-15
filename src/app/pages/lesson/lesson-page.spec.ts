@@ -21,10 +21,10 @@ describe('Lesson page: reading a section', () => {
     const { el } = await render();
     expect(el.querySelector('h1')?.textContent).toContain('The water cycle');
     const bar = el.querySelector('[role="progressbar"]')!;
-    expect(el.querySelector('#progress-label')?.textContent).toContain('Section 1 of 4');
+    expect(el.querySelector('#bites-label')?.textContent).toContain('Bite 1 of 4 · about 1 min');
     expect(bar.getAttribute('aria-valuenow')).toBe('1');
     expect(bar.getAttribute('aria-valuemax')).toBe('4');
-    expect(bar.getAttribute('aria-valuetext')).toBe('Section 1 of 4');
+    expect(bar.getAttribute('aria-valuetext')).toBe('Bite 1 of 4 · about 1 min');
   });
 
   it('renders the section text unchanged, with lang and dir', async () => {

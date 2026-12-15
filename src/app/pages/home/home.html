@@ -1,33 +1,17 @@
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__text">
-    <h1 id="hero-title" class="text-display hero__title" aria-label="Find where the lesson stops making sense." tabindex="-1">
-      @for (word of titleWords; track $index) {
-        <span class="hero__word" aria-hidden="true" [class.hero__word--accent]="$last" [style.animation-delay.ms]="$index * 80">{{ word }}</span>
-        {{ ' ' }}
-      }
-    </h1>
-    <p class="text-body-lg hero__subtitle">
-      EduBridge AI finds the exact point where a student stops understanding a lesson, figures out why, and re-teaches
-      that part in the way that removes the barrier.
-    </p>
-    <div class="hero__actions">
-      <a routerLink="/start" class="btn skeuo-amber">Start a lesson</a>
-      <a routerLink="/start" fragment="demo-lessons" class="btn skeuo-surface">Try a demo lesson</a>
-    </div>
-  </div>
+<div class="page page--wide learn">
+  <header class="page-header">
+    <h1 id="learn-title" class="text-headline-lg" tabindex="-1">Learn</h1>
+    <p class="text-body-lg">Find where the lesson stops making sense.</p>
+  </header>
 
-  <div class="glass-surface hero__art">
-    <svg
-      viewBox="0 0 420 260"
-      role="img"
-      aria-label="A dense page of text, a coral point where understanding stops, and a bridge to a clear lesson card."
-    >
+  <section class="card learn__start" aria-labelledby="own-title">
+    <svg class="learn__art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
       <rect x="16" y="44" width="128" height="176" rx="14" fill="#EBE6D8" stroke="#737875" stroke-width="1.5" />
       <rect x="28" y="60" width="84" height="7" rx="3.5" fill="#434845" />
       @for (line of [76, 85, 94, 103, 112, 121, 130, 139, 148, 157, 166, 175]; track line) {
         <rect x="28" [attr.y]="line" [attr.width]="line % 2 === 0 ? 104 : 92" height="4" rx="2" fill="#737875" />
       }
-      <path class="hero__bridge" d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
+      <path d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
       <path d="M140 132 L 280 132" fill="none" stroke="#6FD3AD" stroke-width="2" stroke-dasharray="5 5" />
       <circle cx="210" cy="79" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
       <rect x="276" y="44" width="128" height="176" rx="18" fill="#FFFCF6" stroke="#1B2420" stroke-width="2" />
@@ -39,18 +23,43 @@
       <rect x="292" y="138" width="90" height="9" rx="4.5" fill="#434845" />
       <rect x="292" y="172" width="96" height="28" rx="14" fill="#F2B544" />
     </svg>
-  </div>
-</section>
+    <div class="learn__start-text">
+      <h2 id="own-title" class="text-title-lg">Bring your own lesson</h2>
+      <p class="text-body-md">
+        Paste a text, or import a PDF or a photo. EduBridge finds the exact point where it stops making sense and shows
+        that part another way.
+      </p>
+      <a routerLink="/start" class="btn skeuo-amber learn__cta">Start a lesson</a>
+    </div>
+  </section>
 
-<section class="how" aria-labelledby="how-title">
-  <h2 id="how-title" class="text-headline-lg">How it works</h2>
-  <ol class="how__list">
-    @for (step of steps; track step.number) {
-      <li class="glass-surface glass-sheen how__card">
-        <span class="text-headline-lg how__number" aria-hidden="true">{{ step.number }}</span>
-        <h3 class="text-title-lg">{{ step.title }}</h3>
-        <p class="text-body-md">{{ step.text }}</p>
-      </li>
-    }
-  </ol>
-</section>
+  <section id="demo-lessons" class="learn__demos" aria-labelledby="demo-title" tabindex="-1">
+    <h2 id="demo-title" class="text-title-lg">Try a demo lesson</h2>
+    <p class="text-body-md text-muted">Ready-made lessons that work without the AI service.</p>
+    <ul class="list">
+      @for (lesson of demoLessons; track lesson.id) {
+        <li>
+          <button type="button" class="list-row demo-card" (click)="startDemo(lesson.id)">
+            <span class="learn__demo-text">
+              <span class="text-title-md">{{ lesson.title }}</span>
+              <span class="text-label-sm text-muted">{{ lesson.sections.length }} bites · {{ languageName(lesson.language) }}</span>
+            </span>
+            <app-icon name="arrow-forward" size="24px" />
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <details class="card how">
+    <summary class="text-title-md">How it works</summary>
+    <ol class="how__list">
+      @for (step of steps; track step.title) {
+        <li>
+          <h3 class="text-title-md">{{ step.title }}</h3>
+          <p class="text-body-md">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </details>
+</div>

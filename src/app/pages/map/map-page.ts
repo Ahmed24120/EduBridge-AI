@@ -8,37 +8,35 @@ import { BarrierMapView } from '../../shared/barrier-map-view';
   selector: 'app-map-page',
   imports: [BarrierMapView, RouterLink],
   template: `
-    <section class="reading-surface map-page" aria-labelledby="map-page-title">
-      <h1 id="map-page-title" class="text-headline-lg" tabindex="-1">Your barrier map</h1>
-      @if (map; as m) {
-        <p class="text-title-md">{{ m.lessonTitle }}</p>
-        <app-barrier-map-view [map]="m" />
-      } @else {
-        <p class="text-body-lg">There is no barrier map on this device yet. Finish a lesson to see one.</p>
+    <div class="page">
+      <header class="page-header">
+        <h1 id="map-page-title" class="text-headline-lg" tabindex="-1">Your barrier map</h1>
+        @if (map; as m) {
+          <p class="text-title-md map-page__lesson">{{ m.lessonTitle }}</p>
+        }
+      </header>
+
+      <section class="card map-page__card" aria-labelledby="map-page-title">
+        @if (map; as m) {
+          <app-barrier-map-view [map]="m" />
+        } @else {
+          <div class="empty-state">
+            <p class="text-body-lg">There is no barrier map on this device yet. Finish a lesson to see one.</p>
+            <a routerLink="/" class="btn skeuo-amber">Start a lesson</a>
+          </div>
+        }
+      </section>
+
+      @if (map) {
+        <div class="action-bar">
+          <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
+        </div>
       }
-      <a routerLink="/start" class="btn skeuo-amber map-page__action">Start a lesson</a>
-    </section>
+    </div>
   `,
   styles: `
-    .map-page {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      max-width: 820px;
-      margin-inline: auto;
-      padding: var(--space-4);
-
-      @media (min-width: 768px) {
-        padding: var(--space-5);
-      }
-
-      h1:focus {
-        outline: none;
-      }
-    }
-
-    .map-page__action {
-      align-self: flex-start;
+    .map-page__lesson {
+      color: var(--on-surface);
     }
   `,
 })

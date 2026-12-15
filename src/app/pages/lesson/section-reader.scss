@@ -1,11 +1,15 @@
+:host {
+  // The card and its action bar are two children of the lesson column (so the bar can stick to the bottom).
+  display: contents;
+}
+
 .reader {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4);
 
-  @media (min-width: 768px) {
-    padding: var(--space-5);
+  h2 {
+    margin: 0;
   }
 
   h2:focus {
@@ -18,11 +22,16 @@
   flex-direction: column;
   gap: var(--space-3);
   max-width: 68ch;
+
+  p {
+    margin: 0;
+  }
 }
 
-.reader__actions {
+.reader__help {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 
@@ -30,35 +39,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  width: 100%;
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-md);
   min-width: 0;
-}
-
-.reasons__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-pill);
-  background: var(--surface-container);
-  color: var(--on-surface);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 22px;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--on-surface);
-  }
 }

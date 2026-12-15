@@ -1,26 +1,18 @@
 @if (flow.lesson(); as lesson) {
-  <div class="lesson">
+  <div class="page lesson">
     <header class="lesson__header">
-      <a routerLink="/" class="btn skeuo-surface lesson__close">Close lesson</a>
-      <h1 #lessonTitle class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
-      @if (part(); as p) {
-        <p class="text-label-lg lesson__part">Part {{ p.index + 1 }} of {{ p.count }}</p>
-      }
-      @if (flow.phase() !== 'map') {
-        <div class="progress">
-          <p id="progress-label" class="text-label-lg">{{ progressText() }}</p>
-          <div
-            class="progress__track"
-            role="progressbar"
-            aria-labelledby="progress-label"
-            aria-valuemin="1"
-            [attr.aria-valuemax]="flow.progress()?.total"
-            [attr.aria-valuenow]="flow.progress()?.current"
-            [attr.aria-valuetext]="progressText()"
-          >
-            <div class="progress__fill" [style.width.%]="progressPercent()"></div>
-          </div>
-        </div>
+      <a routerLink="/" class="btn btn--text lesson__close">
+        <app-icon name="close" />
+        Close lesson
+      </a>
+      <div class="page-header">
+        <h1 #lessonTitle class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
+        @if (part(); as p) {
+          <p class="text-label-lg lesson__part">Part {{ p.index + 1 }} of {{ p.count }}</p>
+        }
+      </div>
+      @if (flow.phase() !== 'map' && flow.progress(); as progress) {
+        <app-bites-progress [current]="progress.current" [total]="progress.total" [minutes]="minutes()" />
       }
     </header>
 

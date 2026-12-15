@@ -2,6 +2,9 @@ import { WordBubbleHost } from '../../shared/words/word-bubble-host';
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LessonParts } from '../../core/lesson-parts';
+import { BitesProgress } from '../../shared/bites-progress';
+import { Icon } from '../../shared/icon/icon';
+import { estimateMinutes } from '../../shared/reading-time';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { AdaptationView } from './adaptation-view';
 import { LessonMap } from './lesson-map';
@@ -12,7 +15,17 @@ import { SectionReader } from './section-reader';
 /** /lesson: lesson title, progress, and the screen of the current loop phase. */
 @Component({
   selector: 'app-lesson-page',
-  imports: [SectionReader, QuestionCard, AdaptationView, SectionResult, LessonMap, WordBubbleHost, RouterLink],
+  imports: [
+    SectionReader,
+    QuestionCard,
+    AdaptationView,
+    SectionResult,
+    LessonMap,
+    WordBubbleHost,
+    RouterLink,
+    BitesProgress,
+    Icon,
+  ],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
 })
@@ -21,18 +34,15 @@ export class LessonPage {
   /** "Part 2 of 5" when the lesson is one part of a long text. */
   protected readonly part = inject(LessonParts).current;
   private readonly title = viewChild<ElementRef<HTMLElement>>('lessonTitle');
-  protected readonly progressText = computed(() => {
-    const p = this.flow.progress();
-    return p ? `Section ${p.current} of ${p.total}` : '';
+  /** Honest reading time of the current bite, from its text length. */
+  protected readonly minutes = computed(() => {
+    const section = this.flow.section();
+    return section ? estimateMinutes(section.paragraphs) : null;
   });
   /** One question component for check, re-check and the success feedback (keeps the chosen answer). */
   protected readonly showsQuestion = computed(() => {
     const phase = this.flow.phase();
     return phase === 'check' || phase === 'recheck' || phase === 'passed';
-  });
-  protected readonly progressPercent = computed(() => {
-    const p = this.flow.progress();
-    return p ? (p.current / p.total) * 100 : 0;
   });
 
   constructor() {
