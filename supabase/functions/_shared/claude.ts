@@ -36,7 +36,7 @@ export class ClaudeLlm implements LlmClient {
           format: betaZodOutputFormat(request.schema as z.ZodType),
         },
         system: request.system,
-        messages: [{ role: 'user', content: request.user }],
+        messages: [{ role: 'user', content: userContent(request) }],
       });
       if (response.stop_reason === 'refusal') {
         return { ok: false, reason: 'refused', detail: response.stop_details?.category ?? 'refusal' };
@@ -56,6 +56,17 @@ export class ClaudeLlm implements LlmClient {
       return { ok: false, reason: 'invalid', detail: error instanceof Error ? error.message : String(error) };
     }
   }
+}
+
+/** The user turn: plain text, or the file (base64 image or PDF block) followed by the text. */
+function userContent<T>(request: LlmRequest<T>) {
+  const file = request.attachment;
+  if (!file) return request.user;
+  const block =
+    file.mimeType === 'application/pdf'
+      ? { type: 'document' as const, source: { type: 'base64' as const, media_type: file.mimeType, data: file.data } }
+      : { type: 'image' as const, source: { type: 'base64' as const, media_type: file.mimeType, data: file.data } };
+  return [block, { type: 'text' as const, text: request.user }];
 }
 
 /** Used when ANTHROPIC_API_KEY is not set: every call fails cleanly. */

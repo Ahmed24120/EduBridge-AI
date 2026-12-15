@@ -155,6 +155,17 @@ describe('GeminiLlm', () => {
     expect(text).not.toContain('additionalProperties');
   });
 
+  it('sends a file in the same turn: [text, { type, data, mime_type }]', async () => {
+    const { llm, fetchFn } = make([ok(JSON.stringify(draft))]);
+    const attachment = { kind: 'document' as const, mimeType: 'application/pdf' as const, data: 'JVBERi0x' };
+    await llm.generate({ ...request, attachment });
+    const body = JSON.parse((fetchFn.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.input).toEqual([
+      { type: 'text', text: 'usr' },
+      { type: 'document', data: 'JVBERi0x', mime_type: 'application/pdf' },
+    ]);
+  });
+
   it('tries the next model when one is busy (503) or unreachable', async () => {
     const { llm, fetchFn } = make([new Response('busy', { status: 503 }), ok(JSON.stringify(draft))]);
     expect(await llm.generate(request)).toEqual({ ok: true, value: draft });

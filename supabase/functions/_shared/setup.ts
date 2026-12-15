@@ -18,20 +18,26 @@ import { SupabaseUsageStore } from './usage.ts';
 
 const env = (name: string): string => Deno.env.get(name) ?? '';
 
-function chooseLlm(): LlmClient {
+/** Time limits of one AI call; a long file needs more than a short word. */
+export interface LlmTiming {
+  callTimeoutMs?: number;
+  totalBudgetMs?: number;
+}
+
+function chooseLlm(timing: LlmTiming): LlmClient {
   const geminiKey = env('GEMINI_API_KEY');
   if (geminiKey) {
     const models = env('GEMINI_MODELS').split(',').map((m) => m.trim()).filter(Boolean);
-    return new GeminiLlm({ apiKey: geminiKey, models });
+    return new GeminiLlm({ apiKey: geminiKey, models, ...timing });
   }
   const claudeKey = env('ANTHROPIC_API_KEY');
   // Without a key the function still answers (with a clear error) instead of crashing.
   return claudeKey ? ClaudeLlm.fromApiKey(claudeKey) : MISSING_KEY_LLM;
 }
 
-export function depsFromEnv(functionName: string) {
+export function depsFromEnv(functionName: string, timing: LlmTiming = {}) {
   return {
-    llm: chooseLlm(),
+    llm: chooseLlm(timing),
     store: new SupabaseUsageStore(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')),
     limits: {
       perClientPerHour: intSetting(Deno.env.get('LLM_PER_HOUR'), 40),

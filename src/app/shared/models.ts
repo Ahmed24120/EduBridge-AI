@@ -20,6 +20,12 @@ export type LessonLanguage = z.infer<typeof lessonLanguageSchema>;
 
 /** Maximum length of a pasted lesson (DESIGN.md §5, screen 2). */
 export const MAX_LESSON_CHARS = 8000;
+/** Longest text a student can paste or import from a file (PROJECT.md §4, points 10-11). */
+export const MAX_SOURCE_CHARS = 60_000;
+/** Largest PDF or photo accepted by extract-text. */
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const IMPORT_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
+export type ImportMimeType = (typeof IMPORT_MIME_TYPES)[number];
 /** Below this, there is not enough text to make sections and questions (checked in the front and the function). */
 export const MIN_LESSON_CHARS = 120;
 
@@ -275,3 +281,15 @@ export interface BarrierSignals {
   /** Barriers already tried on this section, in order. */
   tried: readonly BarrierType[];
 }
+
+// ---------- INPUT: text read from a PDF or a photo (extract-text) ----------
+
+export const extractionSchema = z.object({
+  /** The text as written in the file; empty when nothing could be read. */
+  text: z.string().max(MAX_SOURCE_CHARS),
+  /** Language of the text (null when empty). */
+  language: lessonLanguageSchema.nullable(),
+  /** True when the file had more than MAX_SOURCE_CHARS characters and the end was left out. */
+  truncated: z.boolean(),
+});
+export type Extraction = z.infer<typeof extractionSchema>;
