@@ -1,0 +1,13 @@
+# Netlify deployment of the Angular front (Demo mode works without any backend).
+[build]
+  command = "npm run build"
+  publish = "dist/edubridge-ai/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Angular routes (/start, /lesson, /map) are handled in the browser: always serve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
