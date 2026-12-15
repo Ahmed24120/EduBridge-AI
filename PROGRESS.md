@@ -22,8 +22,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
 | 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ✅ a859293 |
-| 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | 🔄 ahmed · 2026-12-15 00:25 |
-| 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | ⬜ |
+| 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | ✅ df8c9d8 |
+| 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | 🔄 ahmed · 2026-12-15 00:27 |
 | 3 | Modèles partagés `src/app/shared/models.ts` (Lesson, Section, Question, Option→BarrierType, BarrierType, Adaptation, BarrierMapEntry) + validation des données (schéma) | test unitaire du schéma passe | | ⬜ |
 | 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ⬜ |
 | 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ⬜ |
@@ -46,12 +46,15 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-15 00:27 | ahmed | 1 | Projet Angular 22 (standalone, zoneless, SCSS, routing, TS strict + strictTemplates), Vitest, ESLint (angular-eslint + règles a11y des templates), `.env` ignoré | df8c9d8 |
+| 2026-12-15 00:25 | ahmed | 0 | Kit vérifié à la racine de `main` | a859293 |
 
 ## Décisions
 
 - Frontend : Angular. Style : DESIGN.md. Données élève : localStorage.
 - Ordre : produit complet en Demo mode d'abord (étapes 1 à 12), backend ensuite.
+- Angular 22.3 (dernière version stable), zoneless (défaut du CLI), tests Vitest (défaut du CLI) : `npm test -- --watch=false`.
+- Lint : `angular-eslint` (outil officiel conseillé par Angular), avec `templateAccessibility` activé pour attraper les erreurs a11y dès l'écriture.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
