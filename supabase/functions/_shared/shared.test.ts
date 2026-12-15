@@ -1,0 +1,112 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { ClaudeLlm, type ClaudeMessages } from './claude.ts';
+import { clientHash, corsHeaders, intSetting } from './http.ts';
+import { lessonDraftSchema } from '../analyze-lesson/prompt.ts';
+import { SupabaseUsageStore } from './usage.ts';
+
+describe('shared models copy', () => {
+  it('is identical to src/app/shared/models.ts (run: npm run functions:sync)', () => {
+    const front = readFileSync(new URL('../../../src/app/shared/models.ts', import.meta.url), 'utf8');
+    const copy = readFileSync(new URL('./models.ts', import.meta.url), 'utf8');
+    expect(copy).toBe(front);
+  });
+});
+
+describe('http helpers', () => {
+  const request = (headers: Record<string, string>) => new Request('https://x.test', { headers });
+
+  it('allows any origin with "*", or only the listed ones', () => {
+    expect(corsHeaders(request({ origin: 'https://a.test' }), ['*'])['Access-Control-Allow-Origin']).toBe('*');
+    expect(corsHeaders(request({ origin: 'https://a.test' }), ['https://a.test'])['Access-Control-Allow-Origin']).toBe(
+      'https://a.test',
+    );
+    expect(corsHeaders(request({ origin: 'https://evil.test' }), ['https://a.test'])['Access-Control-Allow-Origin']).toBeUndefined();
+  });
+
+  it('hashes the caller without keeping the IP, and changes every day', async () => {
+    const r = request({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' });
+    const day1 = await clientHash(r, 'salt', new Date('2026-12-15T10:00:00Z'));
+    const sameDay = await clientHash(r, 'salt', new Date('2026-12-15T23:00:00Z'));
+    const day2 = await clientHash(r, 'salt', new Date('2026-12-16T10:00:00Z'));
+    expect(day1).toMatch(/^[0-9a-f]{64}$/);
+    expect(day1).not.toContain('203.0.113.7');
+    expect(sameDay).toBe(day1);
+    expect(day2).not.toBe(day1);
+  });
+
+  it('reads positive integer settings only', () => {
+    expect(intSetting('25', 10)).toBe(25);
+    expect(intSetting(undefined, 10)).toBe(10);
+    expect(intSetting('-3', 10)).toBe(10);
+    expect(intSetting('abc', 10)).toBe(10);
+  });
+});
+
+describe('SupabaseUsageStore', () => {
+  it('calls the rate-limit SQL function and returns its answer', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify('client-limit'), { status: 200 }));
+    const store = new SupabaseUsageStore('https://p.supabase.co', 'sb_secret_x', fetchFn as typeof fetch);
+    const result = await store.consume('hash', 'analyze-lesson', { perClientPerHour: 10, dailyCap: 200 });
+    expect(result).toBe('client-limit');
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://p.supabase.co/rest/v1/rpc/try_consume_llm_call');
+    const headers = init.headers as Record<string, string>;
+    expect(headers['apikey']).toBe('sb_secret_x');
+    expect(headers['Authorization']).toBeUndefined(); // new secret keys are not JWTs
+    expect(JSON.parse(init.body as string)).toEqual({
+      p_client_hash: 'hash',
+      p_function: 'analyze-lesson',
+      p_per_hour: 10,
+      p_per_day: 200,
+    });
+  });
+
+  it('sends a legacy JWT key as Bearer too, and throws on HTTP errors', async () => {
+    const fetchFn = vi.fn(async () => new Response('nope', { status: 500 }));
+    const store = new SupabaseUsageStore('https://p.supabase.co', 'eyJabc', fetchFn as typeof fetch);
+    await expect(store.getCached('k')).rejects.toThrow('Cache read failed (500).');
+    const headers = (fetchFn.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
+    expect(headers['Authorization']).toBe('Bearer eyJabc');
+  });
+
+  it('reads a cached payload, or null when there is none', async () => {
+    const hit = vi.fn(async () => new Response(JSON.stringify([{ payload: { a: 1 } }])));
+    const miss = vi.fn(async () => new Response('[]'));
+    expect(await new SupabaseUsageStore('u', 'k', hit as typeof fetch).getCached('x')).toEqual({ a: 1 });
+    expect(await new SupabaseUsageStore('u', 'k', miss as typeof fetch).getCached('x')).toBeNull();
+  });
+});
+
+describe('ClaudeLlm', () => {
+  const request = { system: 's', user: 'u', schema: lessonDraftSchema, maxTokens: 100 };
+  const stub = (result: unknown): ClaudeMessages =>
+    ({ parse: vi.fn(async () => result) }) as unknown as ClaudeMessages;
+
+  it('returns the parsed output', async () => {
+    const value = { title: 'T', sections: [] };
+    const outcome = await new ClaudeLlm(stub({ stop_reason: 'end_turn', parsed_output: value })).generate(request);
+    expect(outcome).toEqual({ ok: true, value });
+  });
+
+  it('reports a refusal, a cut-off answer and a missing output', async () => {
+    const refused = await new ClaudeLlm(
+      stub({ stop_reason: 'refusal', stop_details: { category: 'cyber' }, parsed_output: null }),
+    ).generate(request);
+    const truncated = await new ClaudeLlm(stub({ stop_reason: 'max_tokens', parsed_output: null })).generate(request);
+    const invalid = await new ClaudeLlm(stub({ stop_reason: 'end_turn', parsed_output: null })).generate(request);
+    expect(refused).toMatchObject({ ok: false, reason: 'refused' });
+    expect(truncated).toMatchObject({ ok: false, reason: 'truncated' });
+    expect(invalid).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
+  it('sends the model, the fallback and the structured output format', async () => {
+    const messages = stub({ stop_reason: 'end_turn', parsed_output: { title: 'T', sections: [] } });
+    await new ClaudeLlm(messages).generate(request);
+    const params = (messages.parse as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock.calls[0][0];
+    expect(params['model']).toBe('claude-opus-5-5');
+    expect(params['fallbacks']).toBe('default');
+    expect(params['betas']).toEqual(['server-side-fallback-2026-07-01']);
+    expect((params['output_config'] as { format: { type: string } }).format.type).toBe('json_schema');
+  });
+});
