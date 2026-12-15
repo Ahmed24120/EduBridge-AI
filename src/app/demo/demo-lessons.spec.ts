@@ -46,6 +46,16 @@ describe('demo lessons', () => {
         expect([...used].sort()).toEqual([...BARRIER_TYPES].sort());
       });
 
+      it('every glossary word appears in the reworded VOCABULARY text (defined inline)', () => {
+        for (const section of lesson.sections) {
+          const vocab = section.adaptations.VOCABULARY!;
+          const text = vocab.paragraphs.join(' ').toLowerCase();
+          for (const entry of vocab.glossary) {
+            expect(text, `${section.id}: ${entry.term}`).toContain(entry.term.toLowerCase());
+          }
+        }
+      });
+
       it('has clickable key terms and a glossary that explains them', () => {
         for (const section of lesson.sections) {
           expect(section.keyTerms.length, section.id).toBeGreaterThan(0);
