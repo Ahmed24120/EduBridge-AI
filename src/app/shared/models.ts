@@ -1,0 +1,227 @@
+import { z } from 'zod';
+
+/**
+ * Shared data models for the whole loop (PROJECT.md §3).
+ * Each TypeScript type is inferred from its Zod schema, so the type and the runtime
+ * validation can never disagree. Every lesson (demo file or LLM output) and everything
+ * read back from localStorage goes through these schemas before the UI uses it.
+ */
+
+// ---------- Basic enums ----------
+
+/** The 4 barrier types. A classification is a hypothesis checked by the next question, never a diagnosis. */
+export const BARRIER_TYPES = ['VOCABULARY', 'LANGUAGE', 'MISSING_PREREQUISITE', 'DENSITY'] as const;
+export const barrierTypeSchema = z.enum(BARRIER_TYPES);
+export type BarrierType = z.infer<typeof barrierTypeSchema>;
+
+export const LESSON_LANGUAGES = ['en', 'fr', 'ar'] as const;
+export const lessonLanguageSchema = z.enum(LESSON_LANGUAGES);
+export type LessonLanguage = z.infer<typeof lessonLanguageSchema>;
+
+/** Maximum length of a pasted lesson (DESIGN.md §5, screen 2). */
+export const MAX_LESSON_CHARS = 8000;
+
+const id = z.string().trim().min(1).max(64);
+const text = z.string().trim().min(1);
+const paragraphs = z.array(text).min(1);
+
+// ---------- CHECK: questions ----------
+
+/** An answer option. A wrong option points to the barrier it most likely reveals. */
+export const optionSchema = z.object({
+  id,
+  text,
+  barrier: barrierTypeSchema.optional(),
+});
+export type Option = z.infer<typeof optionSchema>;
+
+export const questionSchema = z
+  .object({
+    id,
+    prompt: text,
+    options: z.array(optionSchema).min(2).max(5),
+    correctOptionId: id,
+  })
+  .superRefine((q, ctx) => {
+    const ids = q.options.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: 'custom', message: 'Option ids must be unique.', path: ['options'] });
+    }
+    q.options.forEach((option, i) => {
+      const isCorrect = option.id === q.correctOptionId;
+      if (isCorrect && option.barrier) {
+        ctx.addIssue({ code: 'custom', message: 'The correct option has no barrier.', path: ['options', i, 'barrier'] });
+      }
+      if (!isCorrect && !option.barrier) {
+        ctx.addIssue({ code: 'custom', message: 'Each wrong option must name a barrier.', path: ['options', i, 'barrier'] });
+      }
+    });
+    if (!ids.includes(q.correctOptionId)) {
+      ctx.addIssue({ code: 'custom', message: 'correctOptionId must match an option.', path: ['correctOptionId'] });
+    }
+  });
+export type Question = z.infer<typeof questionSchema>;
+
+// ---------- ADAPT: one presentation per barrier type ----------
+
+/** VOCABULARY → hard words explained inline + a rewording. */
+export const vocabularyAdaptationSchema = z.object({
+  type: z.literal('VOCABULARY'),
+  paragraphs,
+  glossary: z.array(z.object({ term: text, definition: text })).min(1),
+});
+
+/** LANGUAGE → original text next to a translation (one entry per target language). */
+export const translationSchema = z.object({
+  lang: lessonLanguageSchema,
+  paragraphs,
+});
+export const languageAdaptationSchema = z.object({
+  type: z.literal('LANGUAGE'),
+  translations: z.array(translationSchema).min(1),
+});
+
+/** MISSING_PREREQUISITE → a short explanation of the missing concept + one example. */
+export const prerequisiteAdaptationSchema = z.object({
+  type: z.literal('MISSING_PREREQUISITE'),
+  concept: text,
+  explanation: text,
+  example: text,
+});
+
+/** DENSITY → small numbered steps (shown one at a time, read aloud). */
+export const densityAdaptationSchema = z.object({
+  type: z.literal('DENSITY'),
+  steps: z.array(text).min(2),
+});
+
+export const adaptationSchema = z.discriminatedUnion('type', [
+  vocabularyAdaptationSchema,
+  languageAdaptationSchema,
+  prerequisiteAdaptationSchema,
+  densityAdaptationSchema,
+]);
+export type Adaptation = z.infer<typeof adaptationSchema>;
+export type VocabularyAdaptation = z.infer<typeof vocabularyAdaptationSchema>;
+export type LanguageAdaptation = z.infer<typeof languageAdaptationSchema>;
+export type PrerequisiteAdaptation = z.infer<typeof prerequisiteAdaptationSchema>;
+export type DensityAdaptation = z.infer<typeof densityAdaptationSchema>;
+
+/** Adaptations of a section, keyed by barrier type (the key always matches the `type` inside). */
+export const sectionAdaptationsSchema = z.object({
+  VOCABULARY: vocabularyAdaptationSchema.optional(),
+  LANGUAGE: languageAdaptationSchema.optional(),
+  MISSING_PREREQUISITE: prerequisiteAdaptationSchema.optional(),
+  DENSITY: densityAdaptationSchema.optional(),
+});
+export type SectionAdaptations = z.infer<typeof sectionAdaptationsSchema>;
+
+// ---------- SPLIT: sections and lesson ----------
+
+export const sectionSchema = z
+  .object({
+    id,
+    title: text,
+    paragraphs,
+    /** Words the student can mark as "hard" (each one must appear in the text). */
+    keyTerms: z.array(text).max(12),
+    /** First comprehension question (CHECK). */
+    check: questionSchema,
+    /** New questions on the same section after an adaptation (RE-CHECK), used in order. */
+    recheck: z.array(questionSchema).min(1),
+    adaptations: sectionAdaptationsSchema,
+  })
+  .superRefine((s, ctx) => {
+    const fullText = s.paragraphs.join(' ').toLowerCase();
+    s.keyTerms.forEach((term, i) => {
+      if (!fullText.includes(term.toLowerCase())) {
+        ctx.addIssue({ code: 'custom', message: `Key term "${term}" is not in the section text.`, path: ['keyTerms', i] });
+      }
+    });
+    const questionIds = [s.check.id, ...s.recheck.map((q) => q.id)];
+    if (new Set(questionIds).size !== questionIds.length) {
+      ctx.addIssue({ code: 'custom', message: 'Question ids must be unique in a section.', path: ['recheck'] });
+    }
+    // Side by side: each translation has one paragraph per original paragraph.
+    s.adaptations.LANGUAGE?.translations.forEach((t, i) => {
+      if (t.paragraphs.length !== s.paragraphs.length) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'A translation needs one paragraph per original paragraph.',
+          path: ['adaptations', 'LANGUAGE', 'translations', i, 'paragraphs'],
+        });
+      }
+    });
+  });
+export type Section = z.infer<typeof sectionSchema>;
+
+export const lessonSchema = z
+  .object({
+    id,
+    title: text,
+    language: lessonLanguageSchema,
+    source: z.enum(['demo', 'pasted']),
+    sections: z.array(sectionSchema).min(1).max(12),
+  })
+  .superRefine((lesson, ctx) => {
+    const ids = lesson.sections.map((s) => s.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: 'custom', message: 'Section ids must be unique.', path: ['sections'] });
+    }
+    lesson.sections.forEach((s, i) => {
+      s.adaptations.LANGUAGE?.translations.forEach((t, j) => {
+        if (t.lang === lesson.language) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'A translation must be in another language than the lesson.',
+            path: ['sections', i, 'adaptations', 'LANGUAGE', 'translations', j, 'lang'],
+          });
+        }
+      });
+    });
+  });
+export type Lesson = z.infer<typeof lessonSchema>;
+
+// ---------- MAP: barrier map (stored in localStorage) ----------
+
+export const barrierStatusSchema = z.enum(['no-barrier', 'cleared', 'still-hard']);
+export type BarrierStatus = z.infer<typeof barrierStatusSchema>;
+
+export const barrierMapEntrySchema = z
+  .object({
+    sectionId: id,
+    sectionTitle: text,
+    /** Barrier types tried for this section, in order (empty when the first check passed). */
+    barriers: z.array(barrierTypeSchema),
+    status: barrierStatusSchema,
+  })
+  .refine((e) => (e.status === 'no-barrier') === (e.barriers.length === 0), {
+    message: '"no-barrier" means no barrier was tried, and the other statuses need at least one.',
+    path: ['status'],
+  });
+export type BarrierMapEntry = z.infer<typeof barrierMapEntrySchema>;
+
+export const barrierMapSchema = z.object({
+  lessonId: id,
+  lessonTitle: text,
+  entries: z.array(barrierMapEntrySchema),
+});
+export type BarrierMap = z.infer<typeof barrierMapSchema>;
+
+// ---------- Validation helpers ----------
+
+export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function toResult<T>(result: z.ZodSafeParseResult<T>): ParseResult<T> {
+  return result.success ? { ok: true, value: result.data } : { ok: false, error: z.prettifyError(result.error) };
+}
+
+/** Validates unknown data (demo JSON, LLM output) as a Lesson. Never throws. */
+export function parseLesson(data: unknown): ParseResult<Lesson> {
+  return toResult(lessonSchema.safeParse(data));
+}
+
+/** Validates unknown data (localStorage) as a BarrierMap. Never throws. */
+export function parseBarrierMap(data: unknown): ParseResult<BarrierMap> {
+  return toResult(barrierMapSchema.safeParse(data));
+}
