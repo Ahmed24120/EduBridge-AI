@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
 | 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
 | 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
 | 2026-12-15 00:39 | ahmed | 5 | Machine d'états pure `transition(state, event)` + `LessonFlowService` (signals) ; échec au re-check → nouvelle stratégie non essayée, sinon « still hard » ; 19 tests | 5286bd4 |
@@ -34,8 +35,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ✅ 5286bd4 |
 | 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ✅ 7ad8160 |
 | 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ✅ ed3ffcb |
-| 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | 🔄 ahmed · 2026-12-15 00:49 |
-| 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ⬜ |
+| 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ✅ c43298c |
+| 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | 🔄 ahmed · 2026-12-15 00:52 |
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ⬜ |
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ⬜ |
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ⬜ |
@@ -78,6 +79,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Mots difficiles : seuls les `keyTerms` sont cliquables, et seulement leur 1ʳᵉ apparition dans la section (`segmentParagraphs`), pour limiter les arrêts clavier. Cible 44px par un pseudo-élément (la hauteur de ligne ne change pas).
 - Icônes : SVG inline générés depuis `@material-symbols/svg-400` (Apache-2.0) dans `src/app/shared/icon/icons.ts` ; le paquet n'est pas une dépendance. `<app-icon>` est toujours `aria-hidden` (texte visible à côté).
 - Une raison « I didn't get this » lance directement l'adaptation (signal c), sans passer par la question.
+- Mauvaise réponse : annoncée par LiveAnnouncer puis passage direct à ADAPT ; le message visuel « Not quite » est en tête de l'écran d'adaptation (étape 10).
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
