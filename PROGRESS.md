@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
 | 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
 | 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
 | 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
@@ -36,8 +37,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ✅ 7ad8160 |
 | 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ✅ ed3ffcb |
 | 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ✅ c43298c |
-| 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | 🔄 ahmed · 2026-12-15 00:52 |
-| 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ⬜ |
+| 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ✅ 0d4e12c |
+| 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | 🔄 ahmed · 2026-12-15 00:54 |
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ⬜ |
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ⬜ |
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | ⬜ |
@@ -80,6 +81,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Icônes : SVG inline générés depuis `@material-symbols/svg-400` (Apache-2.0) dans `src/app/shared/icon/icons.ts` ; le paquet n'est pas une dépendance. `<app-icon>` est toujours `aria-hidden` (texte visible à côté).
 - Une raison « I didn't get this » lance directement l'adaptation (signal c), sans passer par la question.
 - Mauvaise réponse : annoncée par LiveAnnouncer puis passage direct à ADAPT ; le message visuel « Not quite » est en tête de l'écran d'adaptation (étape 10).
+- Classifieur : vote pondéré dans `src/app/flow/classify-barrier.ts` (tableau des points en commentaire, facile à expliquer au jury). Égalité → source la plus forte. Résultat = hypothèse vérifiée par la question suivante.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
