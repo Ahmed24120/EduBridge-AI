@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 01:00 | ahmed | 10 | Écrans d'adaptation des 4 obstacles (badge + phrase honnête) + lecture audio speechSynthesis avec repli « No <langue> voice on this device » | 22326bc |
 | 2026-12-15 00:54 | ahmed | 9 | Classifieur par règles (vote pondéré : raison 3, mauvaise réponse 2, mots marqués 1-2) branché par défaut dans la boucle ; 10 tests | 0d4e12c |
 | 2026-12-15 00:52 | ahmed | 8 | Écran Question (fieldset, radios en cartes 56px, erreur inline) + bandeau succès ; même composant pour CHECK et RE-CHECK | c43298c |
 | 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
@@ -38,8 +39,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ✅ ed3ffcb |
 | 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ✅ c43298c |
 | 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ✅ 0d4e12c |
-| 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | 🔄 ahmed · 2026-12-15 00:54 |
-| 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ⬜ |
+| 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ✅ 22326bc |
+| 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | 🔄 ahmed · 2026-12-15 01:00 |
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ⬜ |
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | ⬜ |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ⬜ |
@@ -82,6 +83,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Une raison « I didn't get this » lance directement l'adaptation (signal c), sans passer par la question.
 - Mauvaise réponse : annoncée par LiveAnnouncer puis passage direct à ADAPT ; le message visuel « Not quite » est en tête de l'écran d'adaptation (étape 10).
 - Classifieur : vote pondéré dans `src/app/flow/classify-barrier.ts` (tableau des points en commentaire, facile à expliquer au jury). Égalité → source la plus forte. Résultat = hypothèse vérifiée par la question suivante.
+- Une vue par type d'obstacle (`src/app/pages/lesson/adaptations/`) : fichiers courts, budget CSS par composant respecté.
+- Audio : `SpeechService` lit une liste de textes et publie la position lue (surlignage). LANGUAGE peut aussi lire la traduction (même service, utile pour vérifier les voix AR/FR).
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
