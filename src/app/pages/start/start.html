@@ -46,7 +46,7 @@
           <p class="text-body-md import__status">Reading your file… This can take up to a minute.</p>
         }
         @if (importError(); as message) {
-          <p id="import-error" class="field__error text-label-lg">
+          <p id="import-error" class="inline-error field__error text-label-lg">
             <app-icon name="error" size="24px" />
             {{ message }}
           </p>
@@ -84,7 +84,7 @@
           </p>
         }
         @if (fieldError(); as message) {
-          <p id="lesson-error" class="field__error text-label-lg">
+          <p id="lesson-error" class="inline-error field__error text-label-lg">
             <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path fill="currentColor" d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
             </svg>

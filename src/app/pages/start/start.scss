@@ -80,13 +80,6 @@
   color: var(--on-surface);
 }
 
-.field__error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--error);
-}
-
 .field__error-icon {
   flex: none;
   width: 24px;

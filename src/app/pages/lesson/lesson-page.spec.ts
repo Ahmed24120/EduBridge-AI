@@ -28,6 +28,16 @@ describe('Lesson page: reading a section', () => {
     expect(bar.getAttribute('aria-valuetext')).toBe('Bite 1 of 4 · about 1 min');
   });
 
+  it('"Words to watch": the bite\'s key terms as plain text (not buttons), in the text language, at most 6', async () => {
+    const { el } = await render();
+    const list = el.querySelector('.watch__list')!;
+    const terms = Array.from(list.querySelectorAll('li')).map((li) => li.textContent?.trim());
+    expect(terms).toEqual(flow.section()!.keyTerms.slice(0, 6));
+    expect(list.getAttribute('lang')).toBe('en');
+    expect(list.getAttribute('aria-labelledby')).toBe('watch-title');
+    expect(list.querySelector('button')).toBeNull();
+  });
+
   it('renders the section text unchanged, with lang and dir', async () => {
     const { el } = await render();
     const text = el.querySelector('.reader__text')!;

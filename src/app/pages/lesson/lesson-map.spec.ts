@@ -105,10 +105,13 @@ describe('End of lesson: "This lesson in 3 lines"', () => {
     const lines = Array.from(el.querySelectorAll('.summary__lines li')).map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
     expect(el.querySelector('#summary-title')?.textContent).toContain('This lesson in 3 lines');
     expect(lines).toHaveLength(3);
-    expect(lines[0]).toContain('You went through 3 bites:');
+    expect(lines[0]).toContain('You understood:');
     expect(lines[0]).toContain(flow.lesson()!.sections[0].title);
-    expect(lines[1]).toContain('You got past:');
-    expect(lines[1]).toContain('1 bite is still hard');
+    expect(lines[0]).toContain(flow.lesson()!.sections[1].title);
+    expect(lines[0]).not.toContain(flow.lesson()!.sections[2].title);
+    expect(lines[1]).toContain('Another explanation helped:');
+    expect(lines[1]).toContain(`Still hard: ${flow.lesson()!.sections[2].title}.`);
+    expect(lines[1]).toContain('It is in Insights');
     expect(lines[2]).toContain('You did not look up any word');
     expect(el.querySelector('.summary')?.textContent).not.toMatch(/learned|mastered|score|%/i);
     expect(el.querySelector('.summary__review')).toBeNull();
