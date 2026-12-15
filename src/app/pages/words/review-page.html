@@ -1,0 +1,74 @@
+<div class="page review">
+  <header class="review__bar">
+    <a routerLink="/words" class="btn btn--text">
+      <app-icon name="close" />
+      Close review
+    </a>
+    @if (!finished()) {
+      <p class="text-label-lg review__position">{{ position() }}</p>
+    }
+  </header>
+
+  @if (current(); as word) {
+    <section class="card review__card" aria-labelledby="review-title">
+      <p class="text-label-lg review__question">
+        {{ practice ? 'Practice: do you remember?' : 'Do you remember?' }}
+      </p>
+      <h1
+        #title
+        id="review-title"
+        class="text-headline-lg review__word"
+        tabindex="-1"
+        [attr.lang]="word.textLanguage"
+        [attr.dir]="dirOf(word.textLanguage)"
+      >
+        {{ word.text }}
+      </h1>
+
+      @if (revealed()) {
+        <div #answerBox class="review__answer" tabindex="-1" aria-label="Answer">
+          @if (word.translation) {
+            <p class="text-headline-md" [attr.lang]="word.helpLanguage" [attr.dir]="dirOf(word.helpLanguage)">{{ word.translation }}</p>
+          }
+          @if (word.meaning) {
+            <p class="text-body-lg" [attr.lang]="word.helpLanguage" [attr.dir]="dirOf(word.helpLanguage)">{{ word.meaning }}</p>
+          }
+          @if (word.lessonTitle) {
+            <p class="text-label-sm text-muted">
+              From:
+              <span [attr.lang]="titleLang(word.lessonTitle)" [attr.dir]="dirOf(titleLang(word.lessonTitle))">{{ word.lessonTitle }}</span>
+            </p>
+          }
+        </div>
+      } @else {
+        <p class="text-body-md text-muted">Try to remember what it means, then show the answer.</p>
+      }
+    </section>
+
+    <div class="action-bar">
+      @if (!revealed()) {
+        <button type="button" class="btn skeuo-amber" (click)="reveal()">Show answer</button>
+      } @else {
+        <button type="button" class="btn btn--secondary" (click)="answer(false)">Not yet</button>
+        <button type="button" class="btn skeuo-amber" (click)="answer(true)">Yes, I remember</button>
+      }
+    </div>
+  } @else {
+    <section class="card card--success review__card" aria-labelledby="review-title">
+      <h1 #title id="review-title" class="text-headline-lg" tabindex="-1">Review done</h1>
+      <p class="text-body-lg">
+        You remembered {{ remembered() }} of {{ total() }} {{ total() === 1 ? 'word' : 'words' }}.
+        @if (again() > 0) {
+          {{ again() }} will come back tomorrow.
+        }
+      </p>
+      <p class="text-body-md text-muted">
+        A word you remember comes back after 1 day, then 3 days, then 7 days.
+      </p>
+    </section>
+
+    <div class="action-bar">
+      <a routerLink="/words" class="btn skeuo-amber">Back to Words</a>
+    </div>
+  }
+</div>

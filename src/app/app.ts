@@ -15,8 +15,8 @@ import { currentPath } from './layout/route-path';
 export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly path = currentPath(inject(Router));
-  /** The lesson loop hides the navigation bar: one thing to do at a time. */
-  protected readonly focusMode = computed(() => this.path().startsWith('/lesson'));
+  /** The lesson loop and the word review hide the navigation bar: one thing to do at a time. */
+  protected readonly focusMode = computed(() => this.path().startsWith('/lesson') || this.path() === '/words/review');
 
   constructor() {
     // Apply the saved / system theme and the reading settings as soon as the app starts.

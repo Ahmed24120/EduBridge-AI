@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { WordNotebook } from '../../core/word-notebook';
 import { WordBubbleService } from '../../shared/words/word-bubble.service';
 import { lessonGuard } from './lesson-guard';
 import { LessonPage } from './lesson-page';
@@ -42,7 +43,10 @@ describe('Lesson page: reading a section', () => {
     const key = (target: HTMLElement, k: string) =>
       target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
-    beforeEach(() => localStorage.removeItem('edubridge.help-language'));
+    beforeEach(() => {
+      localStorage.removeItem('edubridge.help-language');
+      localStorage.removeItem('edubridge.words');
+    });
     afterEach(() => TestBed.inject(WordBubbleService).close(false));
 
     it('one Tab stop per paragraph, then arrows move from word to word (not a button per word)', async () => {
@@ -71,6 +75,18 @@ describe('Lesson page: reading a section', () => {
       expect(bubble()?.textContent).toContain('التبخر');
       expect(flow.state()?.lookups).toEqual([{ term: 'evaporation', kind: 'translation' }]);
       expect(word.classList).toContain('w--looked');
+
+      // The word goes to "Words" with its translation and meaning, on this device.
+      const saved = TestBed.inject(WordNotebook).words();
+      expect(saved).toHaveLength(1);
+      expect(saved[0]).toMatchObject({
+        text: 'evaporation',
+        textLanguage: 'en',
+        helpLanguage: 'ar',
+        translation: 'التبخر',
+        lessonTitle: 'The water cycle',
+      });
+      expect(saved[0].meaning).toContain('تحوّل الماء من سائل إلى غاز');
 
       // The meaning is shown on demand: a separate signal (VOCABULARY).
       [...bubble()!.querySelectorAll('button')].find((b) => b.textContent?.includes('What it means here'))!.click();

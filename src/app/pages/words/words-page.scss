@@ -1,0 +1,34 @@
+.words__summary {
+  margin: 0;
+}
+
+.words__list {
+  margin: 0;
+}
+
+.words__row {
+  align-items: flex-start;
+}
+
+.words__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.words__remove {
+  flex: none;
+  padding-inline: var(--space-2);
+}
+
+.words__art {
+  width: 160px;
+  max-width: 100%;
+}
+
+.words__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}

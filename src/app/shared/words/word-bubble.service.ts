@@ -5,6 +5,7 @@ import { Injectable, TemplateRef, ViewContainerRef, computed, inject, signal } f
 import { AiError } from '../../core/ai-api';
 import { ExplainService } from '../../core/explain.service';
 import { HelpLanguageService } from '../../core/help-language.service';
+import { WordNotebook } from '../../core/word-notebook';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { ExplainKind, Explanation, LessonLanguage } from '../models';
 
@@ -40,6 +41,7 @@ export class WordBubbleService {
   private readonly help = inject(HelpLanguageService);
   private readonly flow = inject(LessonFlowService);
   private readonly announcer = inject(LiveAnnouncer);
+  private readonly notebook = inject(WordNotebook);
 
   private template: { ref: TemplateRef<unknown>; container: ViewContainerRef } | null = null;
   private ref: OverlayRef | null = null;
@@ -162,6 +164,17 @@ export class WordBubbleService {
     const { kind, text, context, textLanguage } = page.request;
     this.explainer.explain({ kind, text, context, textLanguage, helpLanguage: page.helpLanguage }).then(
       (explanation) => {
+        // A word the student asked about goes to "Words" (this device only), even if the bubble was closed meanwhile.
+        if (kind === 'word') {
+          this.notebook.add({
+            text,
+            textLanguage,
+            helpLanguage: page.helpLanguage,
+            translation: explanation.translation,
+            meaning: explanation.meaning,
+            lessonTitle: this.flow.lesson()?.title ?? '',
+          });
+        }
         if (!this.update(page, { status: 'ready', explanation })) return;
         const first = explanation.translation ?? explanation.meaning;
         void this.announcer.announce(`${text}: ${first}`);

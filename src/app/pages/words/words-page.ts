@@ -1,26 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { WordNotebook, reviewStatus } from '../../core/word-notebook';
+import { Icon } from '../../shared/icon/icon';
+import { detectLanguage, dirOf } from '../../shared/language';
 
-/** /words: the words the student looked up while reading (filled in step 28). */
+/** /words: the words the student looked up while reading, with a way to review them. */
 @Component({
   selector: 'app-words-page',
-  imports: [RouterLink],
-  template: `
-    <div class="page">
-      <header class="page-header">
-        <h1 id="words-title" class="text-headline-lg" tabindex="-1">Words</h1>
-        <p class="text-body-lg">The words you look up while you read.</p>
-      </header>
-
-      <section class="card" aria-labelledby="words-title">
-        <div class="empty-state">
-          <p class="text-body-lg">
-            The words you look up while you read will be kept here, so you can come back to them.
-          </p>
-          <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
-        </div>
-      </section>
-    </div>
-  `,
+  imports: [RouterLink, Icon],
+  templateUrl: './words-page.html',
+  styleUrl: './words-page.scss',
 })
-export class WordsPage {}
+export class WordsPage {
+  protected readonly notebook = inject(WordNotebook);
+  private readonly announcer = inject(LiveAnnouncer);
+  private readonly now = Date.now();
+
+  protected readonly dirOf = dirOf;
+  /** A lesson title keeps its own language and direction (it can be Arabic next to English words). */
+  protected titleLang(title: string) {
+    return detectLanguage(title) ?? 'en';
+  }
+  protected readonly words = this.notebook.words;
+  protected readonly due = computed(() => this.notebook.dueCount(this.now));
+  protected readonly summary = computed(() => {
+    const total = this.notebook.count();
+    const due = this.due();
+    const words = `${total} ${total === 1 ? 'word' : 'words'}`;
+    if (due === 0) return `${words}. Nothing is due, you can still practise.`;
+    return `${words}. ${due} ${due === 1 ? 'is' : 'are'} ready to review.`;
+  });
+
+  protected status(word: Parameters<typeof reviewStatus>[0]): string {
+    return reviewStatus(word, this.now);
+  }
+
+  protected remove(id: string, text: string): void {
+    this.notebook.remove(id);
+    void this.announcer.announce(`${text} removed from your words.`);
+  }
+}
