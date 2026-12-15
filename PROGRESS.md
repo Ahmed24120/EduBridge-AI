@@ -37,7 +37,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déployée, testée en vrai) |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ✅ 3d5166b (déployée, testée en vrai) |
-| 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | ⬜ |
+| 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | 🔄 ahmed · 2026-12-15 16:56 |
 | 17 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM | Déployer la fonction | ⬜ |
 | 18 | Écran d'import (DESIGN.md §5 écran 2) : bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
 | 19 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ⬜ |
