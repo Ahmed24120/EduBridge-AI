@@ -1,11 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { ResumeStore } from '../../core/resume-store';
+import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { Home } from './home';
 
 describe('Learn screen', () => {
-  async function render(): Promise<HTMLElement> {
+  beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] }).compileComponents();
+  });
+
+  async function render(): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
@@ -44,5 +50,53 @@ describe('Learn screen', () => {
   it('the illustration is decorative (hidden from screen readers)', async () => {
     const el = await render();
     expect(el.querySelector('svg.learn__art')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  describe('Continue where you left off', () => {
+    it('nothing to continue: no resume card, and "Start a lesson" is the primary button', async () => {
+      const el = await render();
+      expect(el.querySelector('.learn__resume')).toBeNull();
+      expect(el.querySelectorAll('.skeuo-amber')).toHaveLength(1);
+    });
+
+    it('a saved lesson: a calm card with the title, the bite and ONE primary button "Continue"; "Start a lesson" becomes secondary', async () => {
+      TestBed.inject(ResumeStore).save(getDemoLesson('water-cycle')!, 0, []);
+      const el = await render();
+      const card = el.querySelector('.learn__resume')!;
+      expect(card.querySelector('h2')?.textContent).toContain('Continue where you left off');
+      expect(card.textContent).toContain('The water cycle');
+      expect(card.textContent).toContain('Bite 1 of 4');
+      // No guilt, no count of days or missed time.
+      expect(card.textContent).not.toMatch(/ago|missed|streak|days/i);
+      expect(card.querySelector('.learn__resume-title')?.getAttribute('lang')).toBe('en');
+
+      const primary = el.querySelectorAll('.skeuo-amber');
+      expect(primary).toHaveLength(1);
+      expect(primary[0].textContent?.trim()).toBe('Continue');
+      const start = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Start a lesson')!;
+      expect(start.classList).toContain('btn--secondary');
+    });
+
+    it('"Continue" after a reload starts the saved bite and opens the lesson', async () => {
+      const lesson = getDemoLesson('adding-fractions')!;
+      TestBed.inject(ResumeStore).save(lesson, 0, []);
+      const el = await render();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      el.querySelector<HTMLButtonElement>('.learn__resume button')!.click();
+      const flow = TestBed.inject(LessonFlowService);
+      expect(flow.lesson()?.id).toBe('adding-fractions');
+      expect(flow.phase()).toBe('read');
+      expect(navigate).toHaveBeenCalledWith(['/lesson']);
+    });
+
+    it('in the same visit, "Continue" keeps the lesson exactly where it is', async () => {
+      const flow = TestBed.inject(LessonFlowService);
+      flow.startDemo('water-cycle');
+      flow.startCheck();
+      const el = await render();
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      el.querySelector<HTMLButtonElement>('.learn__resume button')!.click();
+      expect(flow.phase()).toBe('check');
+    });
   });
 });

@@ -2,6 +2,26 @@
   gap: var(--space-5);
 }
 
+.learn__resume {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  .learn__cta {
+    margin-top: var(--space-2);
+  }
+}
+
+.learn__resume-title {
+  overflow-wrap: anywhere;
+}
+
 .learn__start {
   display: grid;
   gap: var(--space-4);

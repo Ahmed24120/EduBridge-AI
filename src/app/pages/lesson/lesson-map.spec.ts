@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { AI_FETCH } from '../../core/ai-api';
 import { BarrierMapStore } from '../../core/barrier-map.store';
 import { LessonParts } from '../../core/lesson-parts';
+import { WordNotebook } from '../../core/word-notebook';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { MapPage } from '../map/map-page';
@@ -80,6 +81,71 @@ describe('Barrier map', () => {
     const fixture = TestBed.createComponent(MapPage);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('There is no barrier map on this device yet.');
+  });
+});
+
+describe('End of lesson: "This lesson in 3 lines"', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] }).compileComponents();
+  });
+
+  async function finish() {
+    const flow = TestBed.inject(LessonFlowService);
+    playFractions(flow);
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    return { el: fixture.nativeElement as HTMLElement, flow };
+  }
+
+  it('says what the lesson covered, which barriers were passed and what is still hard (no claim about learning)', async () => {
+    const { el, flow } = await finish();
+    const lines = Array.from(el.querySelectorAll('.summary__lines li')).map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(el.querySelector('#summary-title')?.textContent).toContain('This lesson in 3 lines');
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toContain('You went through 3 bites:');
+    expect(lines[0]).toContain(flow.lesson()!.sections[0].title);
+    expect(lines[1]).toContain('You got past:');
+    expect(lines[1]).toContain('1 bite is still hard');
+    expect(lines[2]).toContain('You did not look up any word');
+    expect(el.querySelector('.summary')?.textContent).not.toMatch(/learned|mastered|score|%/i);
+    expect(el.querySelector('.summary__review')).toBeNull();
+  });
+
+  it('with words kept from this lesson: counts them and offers "Review my words" (secondary)', async () => {
+    const flow = TestBed.inject(LessonFlowService);
+    playFractions(flow);
+    TestBed.inject(WordNotebook).add({
+      text: 'denominator',
+      textLanguage: 'en',
+      helpLanguage: 'ar',
+      translation: 'المقام',
+      meaning: 'الرقم الذي تحت الخط.',
+      lessonTitle: flow.lesson()!.title,
+    });
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.summary__lines li')[2].textContent).toContain('1 word from this lesson is in Words.');
+    const review = el.querySelector<HTMLAnchorElement>('.summary__review')!;
+    expect(review.getAttribute('href')).toBe('/words/review');
+    expect(review.classList).toContain('btn--secondary');
+    expect(el.querySelectorAll('.skeuo-amber')).toHaveLength(1); // still one primary button
+  });
+
+  it('a lesson without any barrier says so, calmly', async () => {
+    const flow = TestBed.inject(LessonFlowService);
+    flow.startDemo('adding-fractions');
+    for (let i = 0; i < 3; i++) {
+      flow.startCheck();
+      flow.answer(flow.question()!.correctOptionId);
+      flow.next();
+    }
+    const fixture = TestBed.createComponent(LessonPage);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.summary__lines li')[1].textContent).toContain(
+      'No barrier this time: you understood every bite first time.',
+    );
   });
 });
 

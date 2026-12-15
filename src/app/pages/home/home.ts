@@ -1,7 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ResumePoint, ResumeStore } from '../../core/resume-store';
 import { DEMO_LESSONS } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
+import { dirOf } from '../../shared/language';
 import { LessonLanguage } from '../../shared/models';
 import { Icon } from '../../shared/icon/icon';
 
@@ -17,6 +19,11 @@ const LANGUAGE_NAMES: Record<LessonLanguage, string> = { en: 'English', fr: 'Fra
 export class Home {
   private readonly flow = inject(LessonFlowService);
   private readonly router = inject(Router);
+  private readonly resumeStore = inject(ResumeStore);
+
+  /** The lesson the student can continue (saved on this device), if any. */
+  protected readonly resume: ResumePoint | null = this.resumeStore.load();
+  protected readonly dirOf = dirOf;
 
   protected readonly demoLessons = DEMO_LESSONS;
 
@@ -32,6 +39,14 @@ export class Home {
 
   protected languageName(code: LessonLanguage): string {
     return LANGUAGE_NAMES[code];
+  }
+
+  /** Goes back into the lesson: in the same visit exactly where it was, after a reload at the start of the bite. */
+  protected continueLesson(point: ResumePoint): void {
+    if (this.flow.lesson()?.id !== point.lesson.id) {
+      this.flow.resume(point);
+    }
+    void this.router.navigate(['/lesson']);
   }
 
   protected startDemo(id: string): void {

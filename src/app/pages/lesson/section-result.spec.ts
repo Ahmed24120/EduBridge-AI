@@ -52,8 +52,12 @@ describe('Re-check, "Barrier cleared" and another strategy (UI)', () => {
     await new Promise((r) => setTimeout(r));
     expect(flow.phase()).toBe('cleared');
     expect(el.querySelector('#result-title')?.textContent).toContain('Barrier cleared');
-    expect(el.querySelector('.result')?.textContent).toContain('helped you past this part');
-    expect(announce.mock.calls.some((c) => String(c[0]).startsWith('Barrier cleared'))).toBe(true);
+    expect(el.querySelector('.result')?.textContent).toContain('You got past it.');
+    expect(el.querySelector('.result')?.textContent).toContain('helped with this part');
+    // A small drawn arch, decorative; no points, no badge to collect.
+    expect(el.querySelector('.result svg.result__art')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.result')?.textContent).not.toMatch(/points?|badge|level up|streak/i);
+    expect(announce.mock.calls.some((c) => String(c[0]).startsWith('Barrier cleared. You got past it.'))).toBe(true);
 
     await click('Next bite');
     expect(flow.phase()).toBe('read');

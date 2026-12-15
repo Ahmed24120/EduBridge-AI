@@ -4,6 +4,15 @@
     <p class="text-body-lg">Find where the lesson stops making sense.</p>
   </header>
 
+  @if (resume; as point) {
+    <section class="card card--forest learn__resume" aria-labelledby="resume-title">
+      <h2 id="resume-title" class="text-label-lg">Continue where you left off</h2>
+      <p class="text-headline-md learn__resume-title" [attr.lang]="point.lesson.language" [attr.dir]="dirOf(point.lesson.language)">{{ point.lesson.title }}</p>
+      <p class="text-body-lg">Bite {{ point.sectionIndex + 1 }} of {{ point.lesson.sections.length }}</p>
+      <button type="button" class="btn skeuo-amber learn__cta" (click)="continueLesson(point)">Continue</button>
+    </section>
+  }
+
   <section class="card learn__start" aria-labelledby="own-title">
     <svg class="learn__art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
       <rect x="16" y="44" width="128" height="176" rx="14" fill="#EBE6D8" stroke="#737875" stroke-width="1.5" />
@@ -29,7 +38,7 @@
         Paste a text, or import a PDF or a photo. EduBridge finds the exact point where it stops making sense and shows
         that part another way.
       </p>
-      <a routerLink="/start" class="btn skeuo-amber learn__cta">Start a lesson</a>
+      <a routerLink="/start" class="btn learn__cta" [class.skeuo-amber]="!resume" [class.btn--secondary]="resume">Start a lesson</a>
     </div>
   </section>
 

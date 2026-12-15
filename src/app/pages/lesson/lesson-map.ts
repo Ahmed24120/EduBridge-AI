@@ -2,6 +2,9 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { AiError } from '../../core/ai-api';
 import { LessonParts } from '../../core/lesson-parts';
+import { WordNotebook } from '../../core/word-notebook';
+import { BARRIERS } from '../../shared/barriers';
+import { detectLanguage, dirOf } from '../../shared/language';
 import { Icon } from '../../shared/icon/icon';
 import { RouterLink } from '@angular/router';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -16,6 +19,24 @@ import { BarrierMap } from '../../shared/models';
     @if (map(); as m) {
       <section class="card lesson-map" aria-labelledby="map-title">
         <h2 #heading id="map-title" class="text-headline-md" tabindex="-1">Your barrier map</h2>
+
+        <div class="summary" aria-labelledby="summary-title" role="group">
+          <h3 id="summary-title" class="text-title-md">This lesson in 3 lines</h3>
+          <ol class="summary__lines text-body-lg">
+            <li>
+              You went through {{ bites() }} {{ bites() === 1 ? 'bite' : 'bites' }}:
+              @for (title of shownTitles(); track $index; let last = $last) {
+                <span [attr.lang]="langOf(title)" [attr.dir]="dirOf(langOf(title))">{{ title }}</span>{{ last ? (moreTitles() ? ' and ' + moreTitles() + ' more.' : '.') : ', ' }}
+              }
+            </li>
+            <li>{{ barrierLine() }}</li>
+            <li>{{ wordsLine() }}</li>
+          </ol>
+          @if (wordCount() > 0) {
+            <a routerLink="/words/review" class="btn btn--secondary summary__review">Review my words</a>
+          }
+        </div>
+
         <app-barrier-map-view [map]="m" />
         @if (parts.current(); as part) {
           <p class="text-body-md">
@@ -71,6 +92,26 @@ import { BarrierMap } from '../../shared/models';
       }
     }
 
+    .summary {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--outline-variant);
+
+      h3 {
+        margin: 0;
+      }
+    }
+
+    .summary__lines {
+      display: grid;
+      gap: var(--space-2);
+      margin: 0;
+      padding-inline-start: var(--space-4);
+    }
+
     .lesson-map__error {
       display: flex;
       align-items: center;
@@ -86,6 +127,37 @@ export class LessonMap {
   protected readonly parts = inject(LessonParts);
   protected readonly loading = signal(false);
   protected readonly nextError = signal<string | null>(null);
+  private readonly notebook = inject(WordNotebook);
+  protected readonly dirOf = dirOf;
+  protected langOf(text: string) {
+    return detectLanguage(text) ?? 'en';
+  }
+
+  // "This lesson in 3 lines": what the lesson covered, which barriers were passed, which words were kept.
+  // It says what happened, never how much was learned (we cannot know that).
+  protected readonly bites = computed(() => this.flow.lesson()?.sections.length ?? 0);
+  protected readonly shownTitles = computed(() => (this.flow.lesson()?.sections ?? []).slice(0, 3).map((s) => s.title));
+  protected readonly moreTitles = computed(() => Math.max(0, this.bites() - 3));
+  protected readonly barrierLine = computed(() => {
+    const entries = this.flow.entries();
+    const cleared = [...new Set(entries.filter((e) => e.status === 'cleared').flatMap((e) => e.barriers))];
+    const stillHard = entries.filter((e) => e.status === 'still-hard').length;
+    const parts: string[] = [];
+    if (cleared.length) parts.push(`You got past: ${cleared.map((b) => BARRIERS[b].label).join(', ')}.`);
+    if (stillHard) parts.push(`${stillHard} ${stillHard === 1 ? 'bite is' : 'bites are'} still hard: it is marked on your map.`);
+    return parts.length ? parts.join(' ') : 'No barrier this time: you understood every bite first time.';
+  });
+  protected readonly wordCount = computed(() => {
+    const title = this.flow.lesson()?.title;
+    return this.notebook.words().filter((w) => w.lessonTitle === title).length;
+  });
+  protected readonly wordsLine = computed(() => {
+    const n = this.wordCount();
+    return n === 0
+      ? 'You did not look up any word. Choose a word while you read to keep it in Words.'
+      : `${n} ${n === 1 ? 'word' : 'words'} from this lesson ${n === 1 ? 'is' : 'are'} in Words.`;
+  });
+
   protected readonly nextLabel = computed(() => {
     const part = this.parts.current();
     return part ? `Continue with part ${part.index + 2} of ${part.count}` : '';
