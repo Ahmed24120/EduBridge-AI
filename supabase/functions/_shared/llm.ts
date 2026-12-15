@@ -5,9 +5,19 @@ import type * as z from 'zod';
  * The handlers only know this interface: the provider lives in claude.ts,
  * and tests use a fake. Every answer is checked against a Zod schema.
  */
+/** A file sent with the message (extract-text): base64 bytes, never stored. */
+export interface LlmAttachment {
+  kind: 'image' | 'document';
+  mimeType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  /** Base64, no line breaks. */
+  data: string;
+}
+
 export interface LlmRequest<T> {
   system: string;
   user: string;
+  /** Optional file the model must read (PDF or photo). */
+  attachment?: LlmAttachment;
   /** Shape the model must return. The answer is validated against it. */
   schema: z.ZodType<T>;
   maxTokens: number;

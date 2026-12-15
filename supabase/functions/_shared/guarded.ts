@@ -1,6 +1,6 @@
 import type * as z from 'zod';
 import { clientHash, errorResponse, json } from './http.ts';
-import type { LlmClient, LlmOutcome } from './llm.ts';
+import type { LlmAttachment, LlmClient, LlmOutcome } from './llm.ts';
 import type { ParseResult } from './models.ts';
 import type { UsageLimits, UsageStore } from './usage.ts';
 
@@ -23,7 +23,8 @@ export type GenerateResult<T> = { ok: true; value: T } | { ok: false; refused: b
 
 export interface GuardOptions<T> {
   functionName: string;
-  cacheKey: string;
+  /** null = never cached (extract-text: nothing from the student's file is kept). */
+  cacheKey: string | null;
   /** Reads a cached payload; null when it is missing or no longer valid. */
   readCache: (payload: unknown) => T | null;
   generate: () => Promise<GenerateResult<T>>;
@@ -46,11 +47,14 @@ export async function guardedGenerate<T>(
   cors: Record<string, string>,
   options: GuardOptions<T>,
 ): Promise<Response> {
-  try {
-    const cached = options.readCache(await deps.store.getCached(options.cacheKey));
-    if (cached !== null) return json(options.toBody(cached, true), 200, cors);
-  } catch (error) {
-    deps.log?.(`Cache read skipped: ${String(error)}`);
+  const cacheKey = options.cacheKey;
+  if (cacheKey !== null) {
+    try {
+      const cached = options.readCache(await deps.store.getCached(cacheKey));
+      if (cached !== null) return json(options.toBody(cached, true), 200, cors);
+    } catch (error) {
+      deps.log?.(`Cache read skipped: ${String(error)}`);
+    }
   }
 
   let usage;
@@ -73,10 +77,12 @@ export async function guardedGenerate<T>(
       ? errorResponse(422, { code: 'refused', message: options.messages.refused }, cors)
       : errorResponse(502, { code: 'ai_failed', message: options.messages.failed }, cors);
   }
-  try {
-    await deps.store.putCached(options.cacheKey, result.value);
-  } catch (error) {
-    deps.log?.(`Cache write skipped: ${String(error)}`);
+  if (cacheKey !== null) {
+    try {
+      await deps.store.putCached(cacheKey, result.value);
+    } catch (error) {
+      deps.log?.(`Cache write skipped: ${String(error)}`);
+    }
   }
   return json(options.toBody(result.value, false), 200, cors);
 }
@@ -86,6 +92,8 @@ export interface RetryOptions<D, T> {
   system: string;
   schema: z.ZodType<D>;
   maxTokens: number;
+  /** Optional file sent with every attempt. */
+  attachment?: LlmAttachment;
   /** The user message; `problem` is the reason the previous answer was rejected (null the first time). */
   user: (problem: string | null) => string;
   /** Turns the model's draft into the final value and validates it. */
@@ -102,6 +110,7 @@ export async function generateWithRetry<D, T>(options: RetryOptions<D, T>): Prom
       user: options.user(problem),
       schema: options.schema,
       maxTokens: options.maxTokens,
+      ...(options.attachment ? { attachment: options.attachment } : {}),
     });
     if (!outcome.ok) {
       options.log?.(`LLM attempt ${attempt} failed: ${outcome.reason} (${outcome.detail})`);

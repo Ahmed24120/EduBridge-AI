@@ -109,7 +109,13 @@ export class GeminiLlm implements LlmClient {
         },
         body: JSON.stringify({
           model,
-          input: request.user,
+          // A file goes in the same turn: [text, { type: image|document, data, mime_type }] (checked in the docs, Dec 2026).
+          input: request.attachment
+            ? [
+                { type: 'text', text: request.user },
+                { type: request.attachment.kind, data: request.attachment.data, mime_type: request.attachment.mimeType },
+              ]
+            : request.user,
           system_instruction: request.system,
           generation_config: { max_output_tokens: request.maxTokens },
           response_format: { type: 'text', mime_type: 'application/json', schema: toGeminiSchema(request.schema as z.ZodType) },
