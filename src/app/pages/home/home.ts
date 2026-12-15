@@ -1,6 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ResumePoint, ResumeStore } from '../../core/resume-store';
+import { WordNotebook } from '../../core/word-notebook';
+import { estimateMinutes } from '../../shared/reading-time';
+import { textLangDir } from '../../shared/language-ui';
 import { DEMO_LESSONS } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { dirOf } from '../../shared/language';
@@ -24,6 +27,20 @@ export class Home {
   /** The lesson the student can continue (saved on this device), if any. */
   protected readonly resume: ResumePoint | null = this.resumeStore.load();
   protected readonly dirOf = dirOf;
+  protected readonly langDir = textLangDir;
+  /** Words due for review now (Words, this device). */
+  protected readonly dueWords = inject(WordNotebook).dueCount();
+  /**
+   * ONE next action (DESIGN.md §5, screen 1): continue the lesson in progress, else review the words
+   * that are due, else start a lesson. Only that action is the primary button.
+   */
+  protected readonly next: 'continue' | 'review' | 'start' = this.resume ? 'continue' : this.dueWords > 0 ? 'review' : 'start';
+  /** The last bite the student finished in the lesson in progress (null at the first bite). */
+  protected readonly lastFinished = this.resume?.entries.at(-1)?.sectionTitle ?? null;
+  /** Reading time of all the words left (not 1 minute per bite, which would add up too much). */
+  protected readonly minutesLeft = this.resume
+    ? estimateMinutes(this.resume.lesson.sections.slice(this.resume.sectionIndex).flatMap((s) => s.paragraphs))
+    : 0;
 
   protected readonly demoLessons = DEMO_LESSONS;
 

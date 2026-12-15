@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ResumeStore } from '../../core/resume-store';
+import { WordNotebook } from '../../core/word-notebook';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { Home } from './home';
@@ -65,7 +66,8 @@ describe('Learn screen', () => {
       const card = el.querySelector('.learn__resume')!;
       expect(card.querySelector('h2')?.textContent).toContain('Continue where you left off');
       expect(card.textContent).toContain('The water cycle');
-      expect(card.textContent).toContain('Bite 1 of 4');
+      expect(card.textContent).toContain('Bite 1 of 4 · about 2 min left');
+      expect(card.textContent).not.toContain('Last finished'); // nothing finished yet
       // No guilt, no count of days or missed time.
       expect(card.textContent).not.toMatch(/ago|missed|streak|days/i);
       expect(card.querySelector('.learn__resume-title')?.getAttribute('lang')).toBe('en');
@@ -97,6 +99,52 @@ describe('Learn screen', () => {
       vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
       el.querySelector<HTMLButtonElement>('.learn__resume button')!.click();
       expect(flow.phase()).toBe('check');
+    });
+  
+    it('after a finished bite: "Last finished" (own language) and the time left of the remaining bites only', async () => {
+      const lesson = getDemoLesson('water-cycle')!;
+      TestBed.inject(ResumeStore).save(lesson, 1, [
+        { sectionId: lesson.sections[0].id, sectionTitle: lesson.sections[0].title, barriers: [], status: 'no-barrier' },
+      ]);
+      const el = await render();
+      const card = el.querySelector('.learn__resume')!;
+      expect(card.textContent).toContain('Bite 2 of 4 · about 1 min left');
+      expect(card.textContent).toContain(`Last finished: ${lesson.sections[0].title}`);
+      expect(card.querySelector('span[lang]')?.getAttribute('lang')).toBe('en');
+    });
+  });
+
+  describe('one next action', () => {
+    const word = { text: 'evaporation', textLanguage: 'en' as const, helpLanguage: 'ar' as const, translation: 'التبخر', meaning: null, lessonTitle: 'The water cycle' };
+
+    it('no lesson in progress, words due: "Review my words" is THE primary action', async () => {
+      TestBed.inject(WordNotebook).add(word, Date.now() - 1000);
+      const el = await render();
+      const card = el.querySelector('.learn__review')!;
+      expect(card.textContent).toContain('1 word is ready to review.');
+      const primary = el.querySelectorAll<HTMLAnchorElement>('.skeuo-amber');
+      expect(primary).toHaveLength(1);
+      expect(primary[0].textContent?.trim()).toBe('Review my words');
+      expect(primary[0].getAttribute('href')).toBe('/words/review');
+      const start = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Start a lesson')!;
+      expect(start.classList).toContain('btn--secondary');
+    });
+
+    it('a lesson in progress comes first, even with words due', async () => {
+      TestBed.inject(WordNotebook).add(word, Date.now() - 1000);
+      TestBed.inject(ResumeStore).save(getDemoLesson('water-cycle')!, 0, []);
+      const el = await render();
+      expect(el.querySelector('.learn__review')).toBeNull();
+      expect(Array.from(el.querySelectorAll('.skeuo-amber')).map((b) => b.textContent?.trim())).toEqual(['Continue']);
+    });
+
+    it('words saved but none due: no review card, "Start a lesson" is the primary action', async () => {
+      const notebook = TestBed.inject(WordNotebook);
+      notebook.add(word, Date.now());
+      notebook.answer(notebook.words()[0].id, true);
+      const el = await render();
+      expect(el.querySelector('.learn__review')).toBeNull();
+      expect(Array.from(el.querySelectorAll('.skeuo-amber')).map((b) => b.textContent?.trim())).toEqual(['Start a lesson']);
     });
   });
 });
