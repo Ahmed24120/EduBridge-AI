@@ -1,6 +1,6 @@
 # DESIGN.md — Système visuel d'EduBridge AI
 
-> Source : la maquette `code.html` de l'équipe (style « warm cream + deep forest, verre liquide, boutons en relief »).
+> Source : la maquette `code.html` de l'équipe, **refondue le 2026-12-15 (v2, décision de la propriétaire, étapes 25-30 de PROGRESS.md)** : même identité (crème, forêt, ambre, Playfair), mais plus simple, plus organisée et plus proche d'une app d'étude mobile. Principes tirés de `docs/research-ux.md` (P1 à P10). Captures de l'ancienne version : `docs/design-review/before/`.
 > Ce fichier garde l'ambiance de la maquette, **corrige ses erreurs** (accessibilité, cohérence avec le produit, robustesse), et l'adapte à la boucle détecter → adapter de `PROJECT.md`.
 > Toute IA qui touche au frontend DOIT suivre ce fichier. Ne pas inventer de nouvelles couleurs, polices, ombres ou animations.
 
@@ -8,11 +8,14 @@
 
 ## 1. Principes
 
-1. **Le texte à lire est sacré.** Tout texte de cours ou de question est posé sur une surface opaque (`reading-surface`), jamais sur du verre transparent.
-2. **Le verre et le relief sont décoratifs** : navigation, cartes d'introduction, boutons. Jamais derrière un paragraphe à lire.
-3. **Calme** : peu d'animations, courtes, toutes désactivées avec `prefers-reduced-motion`.
-4. **La couleur n'est jamais le seul signal** : chaque état (obstacle, réussite, erreur) a une icône + un texte.
-5. **Trois thèmes de premier rang** : Light, Dark, High contrast. Chaque composant doit être vérifié dans les trois.
+1. **Le texte à lire est sacré.** Tout texte de cours ou de question est posé sur une surface opaque (`card`), jamais sur un fond décoratif.
+2. **Une seule famille de composants** (P6). Carte, bouton, puce, bulle, barre de progression, barre de navigation : chacun existe **une seule fois**, avec des variantes, et sert dans tous les écrans. Pas de composant « unique » à un écran. Les en-têtes de page, les espacements et les rayons viennent des tokens.
+3. **Un seul but par écran, un seul bouton principal**, placé en bas à portée du pouce (P9). Le reste est secondaire.
+4. **Moins d'effets.** Plus de verre, plus d'orbes, plus de relief partout. Le **relief n'existe que sur le bouton principal** (ambre). Les cartes ont un bord fin et une ombre douce unique. Plus d'espace, des contrastes plus forts.
+5. **Calme** : peu d'animations, courtes, toutes désactivées avec `prefers-reduced-motion`. Pas de message qui culpabilise.
+6. **La couleur n'est jamais le seul signal** : chaque état (obstacle, réussite, erreur, onglet actif) a une icône ou une forme + un texte.
+7. **Trois thèmes de premier rang** : Light, Dark, High contrast. Chaque composant est vérifié dans les trois, à 360 px, en LTR et en RTL.
+8. **Honnêteté** : les temps affichés sont calculés (jamais inventés) et écrits « about » ; aucune statistique, aucun pourcentage de « maîtrise ».
 
 ## 2. Tokens (à mettre en variables CSS dans `src/styles/_tokens.scss`)
 
@@ -75,19 +78,44 @@ En dark : mêmes icônes, fond `--surface-container`, bord 2px de la couleur de 
 - **Cible tactile minimale 44×44px** pour tout élément cliquable, y compris les « mots difficiles ».
 - Durées : appui 150ms, reflet 450ms, entrée de surface 500ms, montée de mot 550ms. Courbe standard `cubic-bezier(0.2, 0, 0, 1)`.
 
-## 3. Composants repris de la maquette (avec corrections)
+### Ajouts de la refonte (v2)
 
-| Composant | Garder | Corriger |
+Ces tokens s'ajoutent aux précédents. Ils sont les seuls nouveaux.
+
+| Token | Valeur | Usage |
 |---|---|---|
-| `glass-nav`, `glass-surface` | Flou + bord clair + ombre | Pas de texte de lecture dessus. Repli opaque si `prefers-reduced-transparency` ou sans `backdrop-filter` (déjà dans la maquette, à garder). Retirer `overflow: hidden` sur les surfaces qui contiennent des éléments focusables (il coupe l'anneau de focus) ; mettre le reflet dans un pseudo-élément avec `inset: 0; border-radius: inherit` à la place. |
-| `reading-surface` | Opaque ≥ 96 % | — |
-| `skeuo-amber` (bouton principal) | Dégradé + bord inférieur + enfoncement au clic | Un seul bouton principal par écran. Texte `--deep-forest`. Anneau de focus `--focus-ring` (l'anneau ambre sur crème de la maquette est invisible : 1,7:1). |
-| `skeuo-mint`, `skeuo-surface` | Idem | Idem pour le focus. |
-| Slider en relief | Piste creusée + pouce ambre | Ajouter le style `::-moz-range-thumb` (Firefox manquant), `aria-valuetext` (« 20 pixels », « 1.8 line spacing »). |
-| Orbes ambiants | 3 maximum | Statiques par défaut sur mobile (`@media (max-width: 640px)` → pas d'animation), coupés en reduced-motion et en high contrast. |
-| Barres d'onde (lecture audio) | Oui, sur le paragraphe lu | Animation plus lente (900ms), coupée en reduced-motion ; le texte « Reading aloud » reste visible. |
-| Montée des mots du titre | Oui, page d'accueil uniquement | Mettre `aria-label` sur le `h1` avec la phrase complète et `aria-hidden` sur les spans animés. |
-| Pont SVG du hero | Oui | Adapter le dessin : page dense → point d'obstacle (corail) → carte claire. Garder `role="img"` + `aria-label`. |
+| `--shadow-card` | light : `0 1px 2px rgb(27 36 32 / 8%), 0 6px 16px rgb(27 36 32 / 8%)` · dark : `0 1px 0 rgb(0 0 0 / 40%)` · high contrast : `none` | **Seule** ombre des cartes. Le bouton principal garde son relief (§3). |
+| `--card-border` | `1px solid var(--outline-variant)` (high contrast : `2px solid var(--outline)`) | Bord des cartes |
+| `--nav-h` | `64px` | Hauteur de la barre de navigation basse (mobile) |
+| `--bar-h` | `80px` | Hauteur de la barre d'action collée en bas |
+| `--page-max` | `720px` (boucle, formulaires) · `960px` (Learn, Words, Map sur bureau) | Largeur de lecture |
+| `--space-6` | `40px` | Écart entre grands blocs d'un écran (remplace `--space-section` 56px sur mobile) |
+
+Règles :
+- **Une seule couleur d'accent : l'ambre**, uniquement pour le bouton principal et les remplissages de progression. L'onglet actif et la sélection utilisent la forêt (`--on-surface` en fond, `--surface` en texte), pas l'ambre (contraste).
+- **Bords des contrôles** (cases, radios, puces, champs) : `--outline` (≥ 3:1). Les bords de carte peuvent rester `--outline-variant` (décoratifs, le contenu reste lisible sans eux).
+- **`--on-surface-muted`** ne descend pas sous 7:1 sur sa surface en Light et Dark (`#434845` sur `#FFFCF6` ≈ 9:1 : conservé).
+- **Titres** : Playfair seulement pour le titre de page (`h1`) ; les titres de carte et de section sont en Atkinson 700 (`title-lg`). Moins de variations de taille.
+- **Illustrations** : SVG simples faits par nous, 2 couleurs de marque + trait `--on-surface`, `aria-hidden`, décoratives. 3 au maximum : (1) pont « page dense → obstacle → carte claire » (Learn, déjà dessiné), (2) pile de cartes (Words vide), (3) arche qui franchit une bosse (Barrier cleared). Aucune mascotte, aucun personnage.
+- **Mouvement** : appui 150 ms, entrée de carte 300 ms (translation de 8 px + fondu), remplissage de progression 300 ms ; rien d'autre. Tout est coupé avec `prefers-reduced-motion`.
+
+## 3. Composants (famille unique)
+
+| Composant | Description | Règles |
+|---|---|---|
+| **`app-bar`** (barre de navigation) | **Mobile (< 768 px)** : barre **basse** fixe, `--nav-h`, 4 entrées icône + libellé : **Learn · Words · Map · Settings**. **Bureau** : la même liste dans une barre **haute** (marque à gauche, entrées à droite). | Fond `--surface-container` opaque + bord haut (bas sur bureau) `--outline-variant`. `<nav aria-label="Primary">` + liens `aria-current="page"`. Entrée active = pastille pleine forêt + libellé en gras (forme + texte, pas la couleur seule). Cible ≥ 48 px de haut, libellé toujours visible. Ordre inversé automatiquement en RTL. **Masquée dans la boucle** (§5, écran 3). Pas de verre. |
+| **`page-header`** | Un `h1` (Playfair, `headline-md` mobile / `headline-lg` bureau), une ligne d'aide optionnelle `--on-surface-muted`. Même position et mêmes espacements partout. | Un seul `h1` par page ; le focus y va après navigation. |
+| **`card`** | Surface `--surface-reading`, rayon 24, `--card-border`, `--shadow-card`, padding 20 (mobile) / 32 (bureau). Variantes : `card--forest` (fond `--deep-forest`, texte crème, pour « Continue »), `card--success` (`--success-container` + icône), `card--barrier-*` (couleur de l'obstacle + icône + libellé). | Contient tout texte à lire. Pas de carte dans une carte (utiliser un séparateur). |
+| **`button`** | **Primaire** : ambre en relief (dégradé + bord inférieur + enfoncement), texte `--deep-forest`, 48 px de haut, **un seul par écran**. **Secondaire** : fond transparent, bord 2 px `--outline`, sans ombre. **Texte** : lien souligné, pour les actions rares. | Anneau de focus `--focus-ring` (+ halo en high contrast). État désactivé par `aria-disabled`, jamais `disabled` pour un bouton qui doit rester focalisable. |
+| **`action-bar`** | Barre collée en bas de l'écran (`position: sticky; bottom: 0`, `--bar-h`) qui contient **le** bouton primaire (plein largeur sur mobile) et au plus un bouton secondaire. | Fond `--surface` opaque + bord haut ; respecte `env(safe-area-inset-bottom)`. Dans les pages avec la barre de navigation basse, elle se place **au-dessus** d'elle. |
+| **`chip`** | Pilule 48 px, bord 2 px `--outline`. Sert aux raisons « I didn't get this », aux choix de langue, aux filtres. Sélectionnée = fond forêt + coche + texte crème. | Groupe en `fieldset`/`radiogroup`, `aria-pressed` ou radios natifs. |
+| **`bites-progress`** | Barre de progression en **segments** (un par bite, jusqu'à 12 ; au-delà une barre continue) + texte « Bite 2 of 6 · about 1 min ». Segment fait = plein forêt, courant = ambre, à faire = vide. | `role="progressbar"` avec `aria-valuenow/max/text`. Le texte porte l'information : la couleur seule ne suffit pas. Le temps = `max(1, round(mots / 150))` minutes, écrit « about » (§8 des principes). |
+| **`bubble`** | Bulle de mot (CDK Overlay, non modale) : `--surface-reading`, bord `--outline`, rayon 14. | Voir écran 3. |
+| **`badge`** | Obstacle : fond + icône + libellé (§2), rayon pilule. | Toujours icône + texte. |
+| **`list-row`** | Ligne de liste (Map, Words, cours de démo) : titre, ligne secondaire, élément à droite (badge, chevron). Cible 56 px. | `<ul>`/`<li>` ; `lang`/`dir` de son texte. |
+| **`empty-state`** | Illustration légère + une phrase + un bouton. | Jamais un écran vide sans action. |
+
+Supprimés : `glass-nav`, `glass-surface`, `skeuo-mint`, `skeuo-surface` (remplacé par le bouton secondaire), les orbes ambiants, le relief des cartes, le pont SVG en grand sur fond forêt (gardé en petit sur Learn). Le slider en relief des réglages devient un slider simple (piste 8 px, pouce ambre 28 px, `::-moz-range-thumb`, `aria-valuetext`). Les barres d'onde de la lecture audio et la montée des mots du titre sont gardées uniquement si elles respectent `prefers-reduced-motion`.
 
 ## 4. Erreurs de la maquette à ne PAS reproduire
 
@@ -98,58 +126,78 @@ En dark : mêmes icônes, fond `--surface-container`, bord 2px de la couleur de 
 - Le sélecteur « Preview workspace state » (Empty/Loading/Result/Error) est un outil de maquette : **ne jamais le livrer**.
 
 **Accessibilité**
-- Ajouter un lien « Skip to lesson » en premier élément focusable.
+- Ajouter un lien « Skip to content » en premier élément focusable (v2 ; c'était « Skip to lesson »).
 - Contenu arabe : mettre `lang="ar"` **et** `dir="rtl"` sur le conteneur (la maquette ne met que `dir`, donc le lecteur d'écran lit l'arabe avec une voix anglaise). Idem `lang="fr"`. Les boutons « Français » et « العربية » ont leur propre `lang`.
 - Icônes directionnelles (flèches) : retournées en RTL (`[dir=rtl] .icon-directional { transform: scaleX(-1) }`).
 - Remplacer `display=block` des Material Symbols par des SVG inline ou un sous-ensemble auto-hébergé : avec `block`, les icônes restent invisibles (et laissent leur nom en texte) si la police ne charge pas.
 - Région `aria-live` **permanente** (via Angular CDK `LiveAnnouncer`), pas un `aria-live` sur un article caché puis affiché (non annoncé de façon fiable).
 - Erreurs : séparer « champ vide » (message inline sous la zone de texte, lié par `aria-describedby`, focus sur le champ) et « réseau / IA indisponible » (carte d'erreur + bouton « Use a demo lesson »).
 - Le compteur de caractères n'est pas annoncé à chaque frappe ; annoncer seulement à 90 % et à 100 %.
-- Les deux groupes de thème (nav + réglages) partagent le même état ; sur mobile (< 768px), le sélecteur de thème de la nav est caché et reste dans les réglages (sinon débordement à 360px).
+- (v2) Le thème se règle **uniquement dans la page Settings** (un seul groupe, donc un seul état) : plus de sélecteur de thème dans la barre, donc plus de risque de débordement à 360 px.
 - Thème : mémorisé dans `localStorage`, valeur initiale = `prefers-color-scheme` (et `prefers-contrast: more` → high contrast).
 - `body` : `min-height: 100dvh` (le `min-h-[1024px]` vient de l'outil de maquette).
-- Le dégradé de fond sombre → crème fait passer le texte crème du hero sur un fond clair en mobile : le hero a son propre fond `--deep-forest` (ou le texte passe en `--on-surface` sous 768px). Vérifier ≥ 4,5:1 partout.
+- (v2) Plus de dégradé de fond ni d'orbes : fond `--surface` uni. Le seul bloc sombre en thème clair est la carte `card--forest` (« Continue ») : texte crème sur `--deep-forest` (≥ 4,5:1, à vérifier dans les 3 thèmes).
 
 **Robustesse / sécurité**
 - Pas de `innerHTML` avec des chaînes (la maquette injecte les points clés et le glossaire avec `innerHTML`) : la sortie du LLM doit passer par le binding Angular, qui échappe le HTML.
 - Pas de `onclick=""` ni de réécriture complète de `className` : états via bindings Angular (`[attr.aria-pressed]`, `[class.is-active]`).
 - Synthèse vocale : vérifier `speechSynthesis.getVoices()` pour la langue ; si aucune voix arabe/française, afficher « No Arabic voice on this device » au lieu d'échouer en silence. Lire la section entière (pas seulement le 1er paragraphe), surligner le paragraphe en cours, bouton Stop toujours accessible, arrêt automatique en changeant de section.
 
-## 5. Écrans du MVP (structure et style)
+## 5. Structure de l'app et écrans
 
-1. **Accueil** (court) : nav verre, hero `display` « Find where the lesson stops making sense. » + sous-titre ; bouton ambre « Start a lesson » ; bouton secondaire « Try a demo lesson ». Bloc « How it works » en 4 cartes verre numérotées 01–04 : *Read · Check · Adapt · Track*.
-2. **Entrée du cours** (`reading-surface`) :
+### Navigation (architecture)
+
+```
+Learn   /          Continue where you left off · Start a lesson · demo lessons · How it works
+        /start     Nouvelle leçon (collage, import, langues)     [sous-écran de Learn]
+        /lesson    La boucle (bites)                             [mode concentration, sans barre de navigation]
+Words   /words     Mes mots : carnet + révision
+Map     /map       Dernière carte des obstacles
+Settings /settings Taille du texte, interligne, thème, langue d'aide, à propos
+```
+
+- **4 entrées maximum** dans la barre. `/start` garde « Learn » actif ; `/lesson` n'a pas de barre de navigation (une seule chose à faire : la boucle) mais une **barre de boucle** en haut (bouton « Close lesson » ← vers Learn, `bites-progress`). Le progrès est enregistré à chaque bite pour « Continue » (étape 29).
+- Les écrans sont des pages, pas des fenêtres : les réglages deviennent la page `/settings` (plus de dialogue). Les seules fenêtres restantes sont la bulle de mot (non modale) et les confirmations.
+- Le pied de page « Built by students… » disparaît des écrans : il passe en bas de Settings (« About »).
+- Lien d'évitement « Skip to content » (premier élément focalisable) → `<main>`.
+
+### Écrans
+
+1. **Learn** (`/`) : `page-header` « Learn ». S'il y a une leçon en cours : carte `card--forest` « Continue where you left off » (titre du cours, « Bite 3 of 6 », bouton primaire « Continue »). Sinon : une phrase « Find where the lesson stops making sense. » + illustration (pont) + bouton primaire « Start a lesson ». Puis « Try a demo lesson » (`list-row` des cours) et « How it works » en une carte repliable : *Read · Check · Adapt · Track*. Un seul bouton primaire.
+2. **Nouvelle leçon** (`/start`, `card`) :
    - Zone de texte jusqu'à **60 000 caractères**.
    - Bouton secondaire « Import a PDF or photo » : choix de fichier, caméra sur mobile, glisser-déposer sur la zone. Le texte extrait s'affiche **dans la même zone** et reste modifiable, avec la phrase « Check the text before you continue: blurry photos or handwriting can be misread. »
-   - Deux choix séparés (groupes de radios) : « Text language » (détectée automatiquement d'après l'écriture, modifiable) et « My language » (langue d'aide : traductions, explications, bulles de mots ; **AR par défaut**). Chaque option porte son propre `lang`/`dir`.
+   - Deux choix séparés (groupes de `chip`) : « Text language » (détectée automatiquement d'après l'écriture, modifiable) et « My language » (langue d'aide : traductions, explications, bulles de mots ; **AR par défaut**). Chaque option porte son propre `lang`/`dir`.
    - Note sous la zone : « Free AI service: Google may read what you send. Do not send faces, names or personal information. »
-   - Liste des cours de démo.
-3. **Lecture d'une section** (`reading-surface`) :
-   - Barre de progression « Section 2 of 6 » (texte + barre, `role="progressbar"` avec valeurs).
-   - Texte de la section avec mots cliquables (`<button>` stylé comme du texte souligné en pointillés, cible 44px, état « marqué » = fond ambre clair + icône) pour les `keyTerms`.
+   - `action-bar` : « Start this lesson ».
+3. **Bite (lecture)** (`/lesson`, mode concentration) :
+   - Barre de boucle : « Close lesson » + `bites-progress` « Bite 2 of 6 · about 1 min ».
+   - Une `card` : titre de la bite, texte (mots cliquables), rien d'autre.
    - `lang`/`dir` de chaque texte = langue **réelle** du texte, jamais celle d'un bouton.
    - **Bulle de mot** : chaque mot du texte, des adaptations et des explications peut être choisi. Clavier : **un seul arrêt Tab par paragraphe**, puis flèches gauche/droite de mot en mot (sens inversé en RTL, roving tabindex), Entrée ou clic pour ouvrir. Pas un `<button>` par mot dans l'ordre de Tab. Le mot actif a l'anneau `--focus-ring`. Les mots ordinaires sont dans une phrase : exception « inline » de WCAG 2.5.8 (pas de cible 44px).
-   - La bulle (CDK Overlay, **non modale**, surface `--surface-reading`, bord `--outline`, rayon 14) montre : le mot, sa traduction dans la langue d'aide (avec `lang`/`dir`), son sens simple dans ce contexte (derrière le bouton « What it means here » quand il y a une traduction : demander le sens est un signal distinct, VOCABULARY), et le bouton « Explain this sentence ». Les mots de la bulle sont cliquables aussi : une seule bulle ouverte à la fois, avec « Back ». Échap ou « Close » la ferme et le focus revient au mot. Le contenu est annoncé par LiveAnnouncer.
+   - La bulle (CDK Overlay, **non modale**, surface `--surface-reading`, bord `--outline`, rayon 14) montre : le mot, sa traduction dans la langue d'aide (avec `lang`/`dir`), son sens simple dans ce contexte (derrière le bouton « What it means here » quand il y a une traduction : demander le sens est un signal distinct, VOCABULARY), et le bouton « Explain this sentence ». Les mots de la bulle sont cliquables aussi : une seule bulle ouverte à la fois, avec « Back ». Échap ou « Close » la ferme et le focus revient au mot. Le contenu est annoncé par LiveAnnouncer. Chaque mot consulté est aussi enregistré dans « Words » (étape 28).
    - Sélection de plusieurs mots (souris ou doigt) → bouton « Explain this » près de la sélection.
    - Sans réseau, pour un mot hors glossaire des cours de démo : « Explanations need the AI service right now. »
-   - Bouton secondaire « I didn't get this » → choix de raison en puces : *Hard words · Language · I'm missing something · Too much at once*.
-   - Bouton principal « Check my understanding ».
-4. **Question** (`reading-surface`) : `fieldset` + `legend` ; options en `radio` grandes (cartes 56px min) ; bouton « Submit ». Bonne réponse → bandeau succès mint-deep + icône `check_circle` + « Next section ».
-5. **Adaptation** : en-tête avec **badge d'obstacle** (couleur + icône + libellé, §2) et une phrase honnête : « It looks like the hard part might be the vocabulary. Let's try it another way. » Puis le contenu adapté :
+   - `action-bar` : primaire « Check my understanding » ; secondaire « I didn't get this » → ouvre une feuille de `chip` de raison : *Hard words · Language · I'm missing something · Too much at once*.
+4. **Question** (`card`) : `fieldset` + `legend` ; options en `radio` grandes (cartes 56 px min) ; `action-bar` « Submit ». Bonne réponse → `card--success` + icône `check_circle` + « Next bite » (primaire).
+5. **Adaptation** : `card` avec **badge d'obstacle** (§2) et une phrase honnête : « It looks like the hard part might be the vocabulary. Let's try it another way. » Puis le contenu adapté :
    - VOCABULARY : texte reformulé, mots difficiles surlignés avec définition en ligne (`<dfn>` + texte, pas d'infobulle au survol seul).
    - LANGUAGE : deux colonnes (texte original | traduction) ; empilées sur mobile ; chaque colonne avec son `lang`/`dir`.
    - MISSING_PREREQUISITE : encart « First, a quick step back » + exemple concret, puis la section.
    - DENSITY : étapes numérotées (une à la fois, bouton « Next step »), lecture audio par étape.
-   Puis « Try again » → nouvelle question.
-6. **Barrier cleared** : carte succès, montée douce de l'icône (coupée en reduced-motion), annonce LiveAnnouncer.
-7. **Carte des obstacles** : liste (pas un graphique) des sections ; pour chacune : titre, badge d'obstacle ou « No barrier », statut « Cleared / Still hard ». Lisible au lecteur d'écran comme une liste.
-8. **Réglages de lecture** (panneau accessible depuis la nav, dialog avec FocusTrap) : taille du texte, interligne, thème. Appliqués immédiatement à toutes les `reading-surface`.
+   - `action-bar` : « Try again » → nouvelle question.
+6. **Barrier cleared** : `card--success`, petite arche SVG, message sobre « You got past it », montée douce (coupée en reduced-motion), annonce LiveAnnouncer. Aucun point ni badge de collection.
+7. **Map** (`/map`, ou fin de leçon) : `list-row` des bites ; pour chacune : titre, badge d'obstacle ou « No barrier », statut « Cleared / Still hard ». Lisible au lecteur d'écran comme une liste. Fin de leçon : résumé « What you learned » (étape 29) puis boutons.
+8. **Words** (`/words`) : liste des mots consultés (mot, traduction, sens, `lang`/`dir`), bouton primaire « Review my words » (cartes « Do you remember? » → « Yes » / « Not yet », révision à 1, 3 et 7 jours, tout en `localStorage`). État vide : `empty-state`.
+9. **Settings** (`/settings`) : taille du texte, interligne, thème, langue d'aide, lecture audio (vitesse), « About ». Appliqués immédiatement à toutes les `card` de lecture.
 
 ## 6. Vérification avant chaque commit frontend
 
-- [ ] Les 3 thèmes testés ; contraste ≥ 4,5:1 (texte) et ≥ 3:1 (icônes, bords, focus).
-- [ ] Parcours complet au clavier, focus visible, aucun piège.
+- [ ] Les 3 thèmes testés ; contraste ≥ 4,5:1 (texte) et ≥ 3:1 (icônes, bords de contrôles, focus).
+- [ ] Parcours complet au clavier, focus visible, aucun piège ; la barre de navigation est un `<nav>` avec `aria-current`.
 - [ ] `prefers-reduced-motion` : aucune animation.
-- [ ] Section en arabe : `lang`, `dir`, police Cairo, icônes retournées.
-- [ ] 360px de large : rien ne déborde.
+- [ ] Section en arabe : `lang`, `dir`, police Cairo, icônes directionnelles retournées, barre de navigation dans le bon sens.
+- [ ] 360 px de large : rien ne déborde ; la barre d'action et la barre de navigation ne cachent aucun contenu (contenu avec `padding-bottom` suffisant).
+- [ ] Un seul bouton primaire par écran ; un seul `h1`.
 - [ ] Aucune couleur, police ou ombre hors de ce fichier.
+- [ ] Captures avant/après (360 px et bureau, 3 thèmes) dans `docs/design-review/`.
