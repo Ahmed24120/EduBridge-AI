@@ -1,0 +1,255 @@
+import { TestBed } from '@angular/core/testing';
+import { Lesson, Question, parseLesson } from '../shared/models';
+import {
+  FlowEvent,
+  FlowState,
+  currentAdaptation,
+  currentBarrier,
+  currentQuestion,
+  initialState,
+  simpleClassifier,
+  transition,
+} from './lesson-flow';
+import { BARRIER_CLASSIFIER, LessonFlowService } from './lesson-flow.service';
+
+function question(id: string): Question {
+  return {
+    id,
+    prompt: `Question ${id}?`,
+    options: [
+      { id: 'ok', text: 'Right' },
+      { id: 'voc', text: 'Wrong (words)', barrier: 'VOCABULARY' },
+      { id: 'den', text: 'Wrong (dense)', barrier: 'DENSITY' },
+    ],
+    correctOptionId: 'ok',
+  };
+}
+
+/** Section 1 has all 4 adaptations; section 2 only VOCABULARY. */
+function fixture(): Lesson {
+  const lesson: Lesson = {
+    id: 'test',
+    title: 'Test lesson',
+    language: 'en',
+    source: 'demo',
+    sections: [
+      {
+        id: 's1',
+        title: 'One',
+        paragraphs: ['Alpha beta gamma.'],
+        keyTerms: ['beta'],
+        check: question('s1-c'),
+        recheck: [question('s1-r1'), question('s1-r2')],
+        adaptations: {
+          VOCABULARY: { type: 'VOCABULARY', paragraphs: ['Simple.'], glossary: [{ term: 'beta', definition: 'b' }] },
+          LANGUAGE: { type: 'LANGUAGE', translations: [{ lang: 'fr', paragraphs: ['Alpha bêta gamma.'] }] },
+          MISSING_PREREQUISITE: { type: 'MISSING_PREREQUISITE', concept: 'c', explanation: 'e', example: 'x' },
+          DENSITY: { type: 'DENSITY', steps: ['a', 'b'] },
+        },
+      },
+      {
+        id: 's2',
+        title: 'Two',
+        paragraphs: ['Delta.'],
+        keyTerms: [],
+        check: question('s2-c'),
+        recheck: [question('s2-r1'), question('s2-r2')],
+        adaptations: {
+          VOCABULARY: { type: 'VOCABULARY', paragraphs: ['Easy delta.'], glossary: [{ term: 'delta', definition: 'd' }] },
+        },
+      },
+    ],
+  };
+  // The fixture itself must be a valid lesson.
+  const parsed = parseLesson(lesson);
+  if (!parsed.ok) throw new Error(parsed.error);
+  return parsed.value;
+}
+
+function run(events: FlowEvent[], state: FlowState = initialState(fixture())): FlowState {
+  return events.reduce((s, e) => transition(s, e), state);
+}
+
+const START: FlowEvent = { type: 'START_CHECK' };
+const answer = (optionId: string): FlowEvent => ({ type: 'ANSWER', optionId });
+const TRY: FlowEvent = { type: 'TRY_AGAIN' };
+const NEXT: FlowEvent = { type: 'NEXT' };
+
+describe('lesson flow state machine', () => {
+  it('starts on READ of the first section with empty signals', () => {
+    const s = initialState(fixture());
+    expect(s.phase).toBe('read');
+    expect(s.sectionIndex).toBe(0);
+    expect(s.markedWords).toEqual([]);
+    expect(s.entries).toEqual([]);
+  });
+
+  it('READ: toggles hard words on and off', () => {
+    const s1 = run([{ type: 'TOGGLE_WORD', term: 'beta' }]);
+    expect(s1.markedWords).toEqual(['beta']);
+    expect(run([{ type: 'TOGGLE_WORD', term: 'beta' }], s1).markedWords).toEqual([]);
+  });
+
+  it('READ → CHECK shows the check question', () => {
+    const s = run([START]);
+    expect(s.phase).toBe('check');
+    expect(currentQuestion(s)?.id).toBe('s1-c');
+  });
+
+  it('CHECK correct → passed with a "no-barrier" entry, then NEXT section', () => {
+    const passed = run([START, answer('ok')]);
+    expect(passed.phase).toBe('passed');
+    expect(passed.entries).toEqual([{ sectionId: 's1', sectionTitle: 'One', barriers: [], status: 'no-barrier' }]);
+
+    const next = run([NEXT], passed);
+    expect(next.phase).toBe('read');
+    expect(next.sectionIndex).toBe(1);
+    expect(next.entries.length).toBe(1);
+    expect(next.tried).toEqual([]);
+  });
+
+  it('CHECK wrong → ADAPT for the barrier linked to the wrong option', () => {
+    const s = run([START, answer('voc')]);
+    expect(s.phase).toBe('adapt');
+    expect(currentBarrier(s)).toBe('VOCABULARY');
+    expect(currentAdaptation(s)?.type).toBe('VOCABULARY');
+    expect(s.lastOptionId).toBe('voc');
+  });
+
+  it('READ "I didn\'t get this" + reason → ADAPT for that reason', () => {
+    const s = run([{ type: 'NOT_UNDERSTOOD', reason: 'LANGUAGE' }]);
+    expect(s.phase).toBe('adapt');
+    expect(currentAdaptation(s)?.type).toBe('LANGUAGE');
+  });
+
+  it('simple classifier: reason first, then wrong option, then marked words, skipping tried ones', () => {
+    const base = { wrongOptionBarrier: null, markedWords: [], reportedReason: null, tried: [] };
+    expect(simpleClassifier({ ...base, reportedReason: 'LANGUAGE', wrongOptionBarrier: 'DENSITY' })).toBe('LANGUAGE');
+    expect(simpleClassifier({ ...base, wrongOptionBarrier: 'DENSITY', markedWords: ['beta'] })).toBe('DENSITY');
+    expect(simpleClassifier({ ...base, markedWords: ['beta'] })).toBe('VOCABULARY');
+    expect(simpleClassifier({ ...base, wrongOptionBarrier: 'DENSITY', tried: ['DENSITY'] })).toBeNull();
+    expect(simpleClassifier(base)).toBeNull();
+  });
+
+  it('ADAPT → RECHECK uses the first re-check question; correct → cleared', () => {
+    const recheck = run([START, answer('voc'), TRY]);
+    expect(recheck.phase).toBe('recheck');
+    expect(currentQuestion(recheck)?.id).toBe('s1-r1');
+
+    const cleared = run([answer('ok')], recheck);
+    expect(cleared.phase).toBe('cleared');
+    expect(cleared.entries.at(-1)).toEqual({
+      sectionId: 's1',
+      sectionTitle: 'One',
+      barriers: ['VOCABULARY'],
+      status: 'cleared',
+    });
+  });
+
+  it('RECHECK wrong → another strategy, never the same one twice', () => {
+    const s = run([START, answer('voc'), TRY, answer('voc')]);
+    expect(s.phase).toBe('adapt');
+    expect(s.tried.length).toBe(2);
+    expect(s.tried[0]).toBe('VOCABULARY');
+    expect(s.tried[1]).not.toBe('VOCABULARY');
+
+    const r2 = run([TRY], s);
+    expect(currentQuestion(r2)?.id).toBe('s1-r2');
+  });
+
+  it('RECHECK wrong uses the new wrong option barrier when it is untried', () => {
+    const s = run([START, answer('voc'), TRY, answer('den')]);
+    expect(s.tried).toEqual(['VOCABULARY', 'DENSITY']);
+  });
+
+  it('fail → fail → fail: when re-check questions run out the section is "still hard"', () => {
+    const s = run([START, answer('voc'), TRY, answer('den'), TRY, answer('voc')]);
+    expect(s.phase).toBe('still-hard');
+    expect(s.entries.at(-1)).toEqual({
+      sectionId: 's1',
+      sectionTitle: 'One',
+      barriers: ['VOCABULARY', 'DENSITY'],
+      status: 'still-hard',
+    });
+  });
+
+  it('falls back to an available adaptation when the classifier suggests a missing one', () => {
+    const s2 = run([START, answer('ok'), NEXT, START, answer('den')]);
+    expect(s2.sectionIndex).toBe(1);
+    expect(s2.phase).toBe('adapt');
+    expect(currentBarrier(s2)).toBe('VOCABULARY');
+  });
+
+  it('is "still hard" when no untried adaptation is left', () => {
+    const s2 = run([START, answer('ok'), NEXT, START, answer('voc'), TRY, answer('den')]);
+    expect(s2.phase).toBe('still-hard');
+    expect(s2.entries.at(-1)?.barriers).toEqual(['VOCABULARY']);
+  });
+
+  it('NEXT after the last section → MAP with one entry per section', () => {
+    const s = run([START, answer('ok'), NEXT, START, answer('voc'), TRY, answer('ok'), NEXT]);
+    expect(s.phase).toBe('map');
+    expect(s.entries.map((e) => [e.sectionId, e.status])).toEqual([
+      ['s1', 'no-barrier'],
+      ['s2', 'cleared'],
+    ]);
+  });
+
+  it('ignores events that do not fit the current phase', () => {
+    const read = initialState(fixture());
+    expect(transition(read, answer('ok'))).toBe(read);
+    expect(transition(read, NEXT)).toBe(read);
+    expect(transition(read, TRY)).toBe(read);
+
+    const check = run([START]);
+    expect(transition(check, { type: 'TOGGLE_WORD', term: 'beta' })).toBe(check);
+    expect(transition(check, answer('does-not-exist'))).toBe(check);
+    expect(transition(check, { type: 'NOT_UNDERSTOOD', reason: 'DENSITY' })).toBe(check);
+  });
+
+  it('never mutates the previous state', () => {
+    const before = run([START]);
+    const snapshot = JSON.stringify(before);
+    transition(before, answer('voc'));
+    expect(JSON.stringify(before)).toBe(snapshot);
+  });
+});
+
+describe('LessonFlowService', () => {
+  it('starts a demo lesson and exposes the current section and progress', () => {
+    const flow = TestBed.inject(LessonFlowService);
+    expect(flow.startDemo('unknown')).toBe(false);
+    expect(flow.phase()).toBeNull();
+
+    expect(flow.startDemo('water-cycle')).toBe(true);
+    expect(flow.phase()).toBe('read');
+    expect(flow.section()?.id).toBe('evaporation');
+    expect(flow.progress()).toEqual({ current: 1, total: 4 });
+  });
+
+  it('runs the loop on a demo lesson: wrong answer → adaptation → re-check → cleared', () => {
+    const flow = TestBed.inject(LessonFlowService);
+    flow.startDemo('water-cycle');
+    flow.startCheck();
+    const wrong = flow.question()!.options.find((o) => o.barrier === 'MISSING_PREREQUISITE')!;
+    flow.answer(wrong.id);
+    expect(flow.phase()).toBe('adapt');
+    expect(flow.adaptation()?.type).toBe('MISSING_PREREQUISITE');
+
+    flow.tryAgain();
+    flow.answer(flow.question()!.correctOptionId);
+    expect(flow.phase()).toBe('cleared');
+    expect(flow.entries()[0].status).toBe('cleared');
+  });
+
+  it('uses the classifier provided through BARRIER_CLASSIFIER', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: BARRIER_CLASSIFIER, useValue: () => 'DENSITY' }],
+    });
+    const flow = TestBed.inject(LessonFlowService);
+    flow.start(fixture());
+    flow.startCheck();
+    flow.answer('voc');
+    expect(flow.barrier()).toBe('DENSITY');
+  });
+});

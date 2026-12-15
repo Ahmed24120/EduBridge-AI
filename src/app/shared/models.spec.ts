@@ -190,6 +190,12 @@ describe('barrier map schema', () => {
     expect(parseBarrierMap(map).ok).toBe(false);
   });
 
+  it('accepts "still-hard" when no strategy could be tried', () => {
+    const map = validMap();
+    map.entries[2].barriers = [];
+    expect(parseBarrierMap(map).ok).toBe(true);
+  });
+
   it('rejects corrupted storage data', () => {
     expect(parseBarrierMap({ lessonId: 'x' }).ok).toBe(false);
     expect(parseBarrierMap(undefined).ok).toBe(false);
