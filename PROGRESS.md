@@ -92,7 +92,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Réglages : CDK Dialog (focus trap, Échap, aria-modal, retour du focus) ; variables `--reading-size` / `--reading-leading` sur `<html>`.
 - Routes Start / Lesson / Map en lazy + `PreloadAllModules` : bundle initial 354 kB (sous le budget de 500 kB, sans toucher au budget) et chunks déjà téléchargés avant le clic.
 - Backend : `supabase/functions/` en TypeScript (Deno). Le schéma Zod du front est **copié** dans `_shared/models.ts` (un test vérifie la copie ; `npm run functions:sync`), car le déploiement Supabase n'embarque que le dossier des fonctions.
-- LLM : une seule interface `LlmClient` (`_shared/llm.ts`) ; fournisseur par défaut Claude (`claude-opus-5-5`, SDK officiel `@anthropic-ai/sdk`, sorties structurées + `fallbacks: 'default'` si un filtre de sécurité refuse). Changer de fournisseur = remplacer `claude.ts` seulement.
+- LLM : une seule interface `LlmClient` (`_shared/llm.ts`). Fournisseur par défaut **Gemini gratuit** (`_shared/gemini.ts`, REST simple, API Interactions ; format vérifié avec un vrai appel le 2026-12-15 ; plusieurs modèles essayés dans l'ordre car le gratuit répond souvent 503). `claude.ts` (Claude, payant) reste en option : choisi automatiquement si `GEMINI_API_KEY` est absent et `ANTHROPIC_API_KEY` présent. Raison : l'équipe n'a pas de budget.
 - SPLIT d'un texte collé : le serveur découpe en paragraphes numérotés et le LLM ne donne que le numéro de début de chaque section : le texte de l'élève n'est jamais réécrit, la sortie est courte (plus rapide, moins chère).
 - Mauvaise sortie du LLM : 1 nouvel essai avec l'erreur de validation, puis erreur claire (le front propose les cours de démo). Pas de nouvel essai si le LLM est indisponible.
 - Limites sans comptes : hash SHA-256 (sel secret + jour + IP), jamais l'IP ; 10 appels/heure/visiteur, 200 appels IA/jour pour toute l'app (réglables par secrets). Si la base ne répond pas, on n'appelle pas l'IA. Cache par texte identique (pas de quota consommé).
@@ -102,7 +102,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 ## Problèmes connus
 
 - Étape 14 (👤) : la fonction n'est pas encore déployée. Il faut créer le projet Supabase, `supabase db push`, mettre les secrets et déployer (pas à pas dans `supabase/README.md`). La migration SQL n'a pas pu être testée en local (pas de Postgres/CLI Supabase sur la machine).
-- Fournisseur LLM : Claude choisi par défaut (aucun choix dans PROJECT.md). Si l'équipe a la clé d'un autre fournisseur, seul `supabase/functions/_shared/claude.ts` change.
+- Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). À l'étape 16, afficher sous la zone de texte « Free AI service: Google may read what you paste. Paste lesson text only. » (à confirmer par l'équipe). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 
