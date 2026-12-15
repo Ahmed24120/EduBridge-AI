@@ -1,0 +1,90 @@
+<div class="start">
+  <section class="reading-surface start__card" aria-labelledby="start-title">
+    <h1 id="start-title" class="text-headline-lg" tabindex="-1">Start a lesson</h1>
+
+    <form class="start__form" novalidate (submit)="submit($event)" [attr.aria-busy]="busy()">
+      <div class="field">
+        <label for="lesson-text" class="text-title-md">Lesson text</label>
+        <p id="lesson-hint" class="text-body-md text-muted">
+          Paste the text of one lesson (up to {{ maxChars }} characters). Do not include personal information.
+        </p>
+        <textarea
+          #lessonText
+          id="lesson-text"
+          class="field__textarea text-reading"
+          rows="10"
+          [attr.maxlength]="maxChars"
+          [attr.lang]="language()"
+          [attr.dir]="textDir()"
+          [attr.aria-describedby]="describedBy()"
+          [attr.aria-invalid]="emptyError()"
+          [value]="text()"
+          (input)="onInput($event)"
+        ></textarea>
+        <p id="lesson-count" class="text-label-sm text-muted">{{ count() }} / {{ maxChars }} characters</p>
+        @if (emptyError()) {
+          <p id="lesson-error" class="field__error text-label-lg">
+            <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
+            </svg>
+            Paste some lesson text first.
+          </p>
+        }
+      </div>
+
+      <fieldset class="field">
+        <legend class="text-title-md">Lesson language</legend>
+        <p class="text-body-md text-muted">Used to read the lesson aloud and to choose the translation.</p>
+        <div class="choices">
+          @for (choice of languages; track choice.value) {
+            <label class="choice" [attr.lang]="choice.value" [attr.dir]="choice.dir">
+              <input
+                type="radio"
+                name="lesson-language"
+                [value]="choice.value"
+                [checked]="language() === choice.value"
+                (change)="language.set(choice.value)"
+              />
+              <span class="text-label-lg">{{ choice.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn skeuo-amber start__submit" [disabled]="busy()">
+        {{ busy() ? 'Preparing your lesson…' : 'Start this lesson' }}
+      </button>
+    </form>
+
+    @if (serviceError()) {
+      <div class="error-card">
+        <h2 class="text-title-lg">
+          <svg class="field__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
+          </svg>
+          We couldn't prepare this lesson right now
+        </h2>
+        <p class="text-body-md">
+          Pasted lessons need the AI service, and it is not available at the moment. You can still try the whole loop
+          with a demo lesson.
+        </p>
+        <button type="button" class="btn skeuo-surface" (click)="focusDemos()">Use a demo lesson</button>
+      </div>
+    }
+  </section>
+
+  <section id="demo-lessons" class="reading-surface start__card" aria-labelledby="demo-title" tabindex="-1">
+    <h2 id="demo-title" class="text-headline-md">Or try a demo lesson</h2>
+    <p class="text-body-md text-muted">Ready-made lessons that work without the AI service.</p>
+    <ul #demoList class="demo-list">
+      @for (lesson of demoLessons; track lesson.id) {
+        <li>
+          <button type="button" class="demo-card" (click)="startDemo(lesson.id)">
+            <span class="text-title-lg">{{ lesson.title }}</span>
+            <span class="text-label-sm text-muted">{{ lesson.sections.length }} sections · {{ languageName(lesson.language) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
