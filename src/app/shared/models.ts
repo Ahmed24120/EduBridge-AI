@@ -232,6 +232,25 @@ export function parseBarrierMap(data: unknown): ParseResult<BarrierMap> {
   return toResult(barrierMapSchema.safeParse(data));
 }
 
+// ---------- Word bubble and "Explain this" (help in the student's own language) ----------
+
+export const EXPLAIN_KINDS = ['word', 'passage'] as const;
+export type ExplainKind = (typeof EXPLAIN_KINDS)[number];
+export const MAX_EXPLAIN_CHARS = 400;
+
+export const explanationSchema = z.object({
+  kind: z.enum(EXPLAIN_KINDS),
+  /** The word or passage the student chose. */
+  text: text.max(MAX_EXPLAIN_CHARS),
+  /** Language of `translation` and `meaning`: the student's help language. */
+  language: lessonLanguageSchema,
+  /** Translation into the help language; null when the text is already in that language. */
+  translation: text.max(1_000).nullable(),
+  /** What it means HERE, in simple words, in the help language. */
+  meaning: text.max(1_000),
+});
+export type Explanation = z.infer<typeof explanationSchema>;
+
 // ---------- DETECT: signals collected for one section ----------
 
 /** The 3 signals of PROJECT.md §3 (DETECT), plus the barriers already tried on this section. */
