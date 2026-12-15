@@ -17,7 +17,7 @@ import { ANALYZE_SYSTEM_PROMPT, buildRetryMessage, buildUserMessage, lessonDraft
 
 export const FUNCTION_NAME = 'analyze-lesson';
 /** Bump when the prompt or the output changes, so old cached lessons are not reused. */
-const CACHE_VERSION = 'analyze-v2';
+const CACHE_VERSION = 'analyze-v3';
 const MAX_OUTPUT_TOKENS = 16_000;
 
 export interface AnalyzeDeps extends GuardDeps {

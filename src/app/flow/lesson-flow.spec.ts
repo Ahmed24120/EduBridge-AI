@@ -9,6 +9,7 @@ import {
   initialState,
   simpleClassifier,
   transition,
+  lastWrongAnswer,
 } from './lesson-flow';
 import { BARRIER_CLASSIFIER, LessonFlowService } from './lesson-flow.service';
 import { classifyBarrier } from './classify-barrier';
@@ -344,5 +345,30 @@ describe('LessonFlowService', () => {
     flow.answer('den');
     expect(flow.adaptation()?.type).toBe('DENSITY');
     expect(fetchAdaptation).not.toHaveBeenCalled();
+  });
+
+  describe('lastWrongAnswer (v2.1)', () => {
+    it('after a wrong check answer: the check question and the chosen option', () => {
+      let s = transition(initialState(fixture()), { type: 'START_CHECK' });
+      const wrong = s.lesson.sections[0].check.options.find((o) => o.barrier)!;
+      s = transition(s, { type: 'ANSWER', optionId: wrong.id });
+      expect(s.phase).toBe('adapt');
+      expect(lastWrongAnswer(s)).toEqual({ question: s.lesson.sections[0].check, option: wrong });
+    });
+
+    it('after a wrong re-check: that re-check question; after "I didn\'t get this": null; outside ADAPT: null', () => {
+      let s = transition(initialState(fixture()), { type: 'NOT_UNDERSTOOD', reason: 'VOCABULARY' });
+      expect(lastWrongAnswer(s)).toBeNull();
+      s = transition(s, { type: 'TRY_AGAIN' });
+      expect(lastWrongAnswer(s)).toBeNull();
+      const recheck = s.lesson.sections[0].recheck[0];
+      const wrong = recheck.options.find((o) => o.barrier && o.barrier !== 'VOCABULARY') ?? recheck.options.find((o) => o.barrier)!;
+      s = transition(s, { type: 'ANSWER', optionId: wrong.id });
+      if (s.phase === 'adapt') {
+        expect(lastWrongAnswer(s)).toEqual({ question: recheck, option: wrong });
+      } else {
+        expect(lastWrongAnswer(s)).toBeNull();
+      }
+    });
   });
 });

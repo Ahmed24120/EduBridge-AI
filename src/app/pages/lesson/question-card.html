@@ -18,15 +18,23 @@
             <label
               class="option"
               [class.option--correct]="passed() && option.id === q.correctOptionId"
+              [class.option--removed]="removedOptionId() === option.id"
             >
               <input
                 type="radio"
                 name="answer"
                 [value]="option.id"
                 [checked]="selected() === option.id"
+                [disabled]="removedOptionId() === option.id"
                 (change)="choose(option.id)"
               />
               <span class="text-body-lg option__text">{{ option.text }}</span>
+              @if (removedOptionId() === option.id) {
+                <span class="option__status option__status--removed text-label-lg" lang="en" dir="ltr">
+                  <app-icon name="close" />
+                  Removed by a hint
+                </span>
+              }
               @if (passed() && option.id === q.correctOptionId) {
                 <span class="option__status text-label-lg" lang="en" dir="ltr">
                   <app-icon name="check" />
@@ -37,6 +45,27 @@
           }
         </div>
       </fieldset>
+
+      @if (!passed()) {
+        <div class="hint">
+          @if (hintShown() && q.hint) {
+            <div class="hint__text">
+              <app-icon name="lightbulb" size="24px" />
+              <div class="hint__body">
+                <p class="text-label-lg hint__label">Hint</p>
+                <!-- Its own block, language and direction: an Arabic hint never mixes with the English label. -->
+                <p class="text-body-lg" [attr.lang]="language()" [attr.dir]="dir()">{{ q.hint }}</p>
+              </div>
+            </div>
+          }
+          @if (nextHint(); as kind) {
+            <button type="button" class="btn btn--secondary" (click)="showHint()">
+              <app-icon name="lightbulb" />
+              {{ kind === 'text' ? 'Show a hint' : 'Remove one wrong answer' }}
+            </button>
+          }
+        </div>
+      }
 
       @if (missingAnswer()) {
         <p id="answer-error" class="question__error text-label-lg">

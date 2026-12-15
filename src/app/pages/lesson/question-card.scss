@@ -131,3 +131,51 @@
     color: var(--success);
   }
 }
+
+// A removed answer: struck through, disabled, and labelled (never colour alone).
+.option--removed {
+  cursor: not-allowed;
+  border-style: dashed;
+
+  .option__text {
+    text-decoration: line-through;
+    color: var(--on-surface-muted);
+  }
+}
+
+.option__status--removed {
+  color: var(--on-surface-muted);
+}
+
+// Progressive hints, under the answers.
+.hint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.hint__text {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  border-inline-start: 4px solid var(--on-surface);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.hint__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1;
+
+  p {
+    margin: 0;
+  }
+}

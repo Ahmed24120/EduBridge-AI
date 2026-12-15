@@ -14,6 +14,7 @@ import {
   currentQuestion,
   currentSection,
   initialState,
+  lastWrongAnswer,
   lookedUpWords,
   transition,
 } from './lesson-flow';
@@ -50,6 +51,8 @@ export class LessonFlowService {
   readonly question = computed(() => this.select(currentQuestion));
   readonly adaptation = computed(() => this.select(currentAdaptation));
   readonly barrier = computed(() => this.select(currentBarrier));
+  /** After a wrong answer: the question and the chosen option (for "Why not this answer"). */
+  readonly lastWrongAnswer = computed(() => this.select(lastWrongAnswer));
   readonly entries = computed(() => this.stateSignal()?.entries ?? []);
   /** For a pasted lesson, the adaptation is fetched when the student needs it. */
   readonly adaptationStatus = this.loadStatus.asReadonly();

@@ -398,3 +398,61 @@ describe('long texts: parts of at most 8 000 characters', () => {
     expect(d.store.calls).toHaveLength(0);
   });
 });
+
+describe('v2.1: hints and "why" for wrong options (optional)', () => {
+  const withHelp = (prompt: string): DraftQuestion => ({
+    prompt,
+    hint: '  Look at what the leaf does with light.  ',
+    options: [
+      { text: 'The right answer', barrier: null, why: 'should be dropped' },
+      { text: 'A word mix-up', barrier: 'VOCABULARY', why: ' Chlorophyll is a pigment, not a sugar. ' },
+      { text: 'A missing idea', barrier: 'MISSING_PREREQUISITE' },
+    ],
+  });
+
+  it('keeps the hint and the "why" of each wrong option (trimmed); never a "why" on the right answer', () => {
+    const d = draft();
+    d.sections[0].check = withHelp('What does chlorophyll do?');
+    const result = draftToLesson(d, splitLesson(LESSON_TEXT), 'en', 'pasted-x');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const q = result.value.sections[0].check;
+    expect(q.hint).toBe('Look at what the leaf does with light.');
+    const correct = q.options.find((o) => o.id === q.correctOptionId)!;
+    expect(correct.why).toBeUndefined();
+    expect(q.options.find((o) => o.barrier === 'VOCABULARY')?.why).toBe('Chlorophyll is a pigment, not a sugar.');
+    expect(q.options.find((o) => o.barrier === 'MISSING_PREREQUISITE')?.why).toBeUndefined();
+  });
+
+  it('old answers without hints still make a valid lesson (fields are optional)', () => {
+    const result = draftToLesson(draft(), splitLesson(LESSON_TEXT), 'en', 'pasted-x');
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.sections[0].check.hint).toBeUndefined();
+  });
+
+  it('a hint or a "why" in another script than the text is dropped, and the lesson stays valid', () => {
+    const d = draft();
+    d.sections[0].check = {
+      ...withHelp('What does chlorophyll do?'),
+      hint: 'انظر إلى ما تفعله الورقة بالضوء',
+      options: [
+        { text: 'The right answer', barrier: null },
+        { text: 'A word mix-up', barrier: 'VOCABULARY', why: 'الكلوروفيل ليس سكرًا' },
+        { text: 'A missing idea', barrier: 'MISSING_PREREQUISITE', why: 'The plant needs light for this.' },
+      ],
+    };
+    const result = draftToLesson(d, splitLesson(LESSON_TEXT), 'en', 'pasted-x');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const q = result.value.sections[0].check;
+    expect(q.hint).toBeUndefined();
+    expect(q.options.find((o) => o.barrier === 'VOCABULARY')?.why).toBeUndefined();
+    expect(q.options.find((o) => o.barrier === 'MISSING_PREREQUISITE')?.why).toBe('The plant needs light for this.');
+  });
+
+  it('the prompt asks for a hint that does not give the answer, and a kind "why"', async () => {
+    const { ANALYZE_SYSTEM_PROMPT } = await import('./prompt.ts');
+    expect(ANALYZE_SYSTEM_PROMPT).toContain('WITHOUT giving the answer');
+    expect(ANALYZE_SYSTEM_PROMPT).toContain('"why"');
+  });
+});

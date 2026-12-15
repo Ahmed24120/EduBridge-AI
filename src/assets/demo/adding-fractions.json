@@ -28,20 +28,24 @@
           {
             "id": "b",
             "text": "We take 5 of the parts.",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "The parts we take are counted by the top number, the 2."
           },
           {
             "id": "c",
             "text": "We must subtract 2 from 5.",
-            "barrier": "MISSING_PREREQUISITE"
+            "barrier": "MISSING_PREREQUISITE",
+            "why": "A fraction is not a subtraction: 2/5 means 2 parts out of 5."
           },
           {
             "id": "d",
             "text": "There are 2 pizzas cut into 5 slices each.",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "2/5 is about one whole cut into 5 parts, not two pizzas."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "The bottom number counts the equal parts of the whole."
       },
       "recheck": [
         {
@@ -55,20 +59,24 @@
             {
               "id": "b",
               "text": "8/3",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "The numbers are upside down: the total goes at the bottom."
             },
             {
               "id": "c",
               "text": "5/8",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "5 is the number of pieces left, not the pieces you ate."
             },
             {
               "id": "d",
               "text": "3/11",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "The cake has 8 pieces in total, not 11."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Top: how many pieces you ate. Bottom: how many pieces in total."
         },
         {
           "id": "fraction-recheck-2",
@@ -81,15 +89,18 @@
             {
               "id": "b",
               "text": "10",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "10 is on the bottom: it is the denominator."
             },
             {
               "id": "c",
               "text": "17",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "We do not add the numbers of a fraction together."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "The numerator is on top."
         }
       ],
       "adaptations": {
@@ -177,20 +188,24 @@
           {
             "id": "b",
             "text": "2/3",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "2/3 is twice as much as 1/3: only the top was multiplied."
           },
           {
             "id": "c",
             "text": "1/6",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "1/6 is half of 1/3: only the bottom was multiplied."
           },
           {
             "id": "d",
             "text": "3/1",
-            "barrier": "MISSING_PREREQUISITE"
+            "barrier": "MISSING_PREREQUISITE",
+            "why": "3/1 is the fraction upside down: it means 3 wholes."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "Multiply the top and the bottom of 1/3 by the same number."
       },
       "recheck": [
         {
@@ -204,20 +219,24 @@
             {
               "id": "b",
               "text": "Multiply only the top number.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Changing only the top makes a different amount."
             },
             {
               "id": "c",
               "text": "Add 1 to the top and to the bottom.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Adding the same number to both does not keep the same amount: 2/5 is not 1/4."
             },
             {
               "id": "d",
               "text": "Make the amount bigger.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "An equivalent fraction is the SAME amount, not a bigger one."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Whatever you do to the top, do the same to the bottom."
         },
         {
           "id": "equivalent-recheck-2",
@@ -230,15 +249,18 @@
             {
               "id": "b",
               "text": "More, because 6 slices is more than 2",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "There are more slices, but each slice is smaller: the amount is the same."
             },
             {
               "id": "c",
               "text": "Less, because the slices are smaller",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "The slices are smaller, but you have more of them: it is the same amount."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Draw it: half a pizza, then 3 slices out of 6."
         }
       ],
       "adaptations": {
@@ -323,20 +345,24 @@
           {
             "id": "b",
             "text": "2/5",
-            "barrier": "MISSING_PREREQUISITE"
+            "barrier": "MISSING_PREREQUISITE",
+            "why": "Adding the tops and the bottoms does not work: halves and thirds are different sizes."
           },
           {
             "id": "c",
             "text": "2/6",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "2/6 only adds the tops; 1/2 is 3/6 and 1/3 is 2/6."
           },
           {
             "id": "d",
             "text": "1/6",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "1/6 is smaller than each of the two fractions; a sum must be bigger."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "Change both fractions to sixths first."
       },
       "recheck": [
         {
@@ -350,20 +376,24 @@
             {
               "id": "b",
               "text": "2/6",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Adding the tops and the bottoms does not work with different denominators."
             },
             {
               "id": "c",
               "text": "2/4",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "2/4 is just 1/2 again: 1/4 is still missing."
             },
             {
               "id": "d",
               "text": "1/8",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "1/8 is smaller than both fractions; adding must give more."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "1/2 is the same as 2/4."
         },
         {
           "id": "adding-recheck-2",
@@ -376,20 +406,24 @@
             {
               "id": "b",
               "text": "Add the tops and add the bottoms: 2/7.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Adding tops and bottoms gives 2/7, which is wrong: the pieces are not the same size."
             },
             {
               "id": "c",
               "text": "Keep the denominators as they are.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "You cannot keep different denominators: the pieces must be the same size first."
             },
             {
               "id": "d",
               "text": "Add the numerators: 1 + 1 = 2, and stop.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Adding only the tops is not enough: first make the denominators the same."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "The two fractions need the same denominator before you add."
         }
       ],
       "adaptations": {

@@ -11,11 +11,15 @@ const draftOptionSchema = z.object({
   text: z.string(),
   /** null = the correct option. Otherwise the barrier this wrong answer suggests. */
   barrier: z.enum(BARRIER_TYPES).nullable(),
+  /** v2.1, optional: for a wrong option, one short sentence saying why it is not right. */
+  why: z.string().nullable().optional(),
 });
 
 const draftQuestionSchema = z.object({
   prompt: z.string(),
   options: z.array(draftOptionSchema),
+  /** v2.1, optional: one short sentence that helps without giving the answer. */
+  hint: z.string().optional(),
 });
 
 const draftSectionSchema = z.object({
@@ -63,11 +67,13 @@ Each question:
   - MISSING_PREREQUISITE: they lack a basic idea that the section assumes but does not explain;
   - DENSITY: they mixed up details because a lot is packed together (order of steps, two similar quantities);
 - uses different barriers for its wrong options when that is natural;
-- has no trick, and no "all of the above" or "none of the above".
+- has no trick, and no "all of the above" or "none of the above";
+- has a "hint": one short sentence (at most 20 words) that points to the right part of the section or the right idea, WITHOUT giving the answer;
+- for each wrong option, a "why": one short, kind sentence (at most 25 words) saying why this answer is not right, based on the section (the correct option has "why": null).
 
 These barrier links are hypotheses that the next question will check, never a diagnosis of the student.
 
-Write every title, question and option in the language the lesson text is written in (sourceLanguage), never in another language. A student who needs help in another language gets translations elsewhere.`;
+Write every title, question, option, hint and "why" in the language the lesson text is written in (sourceLanguage), never in another language. A student who needs help in another language gets translations elsewhere.`;
 
 export function buildUserMessage(split: SplitLesson, language: LessonLanguage): string {
   const numbered = split.paragraphs
