@@ -46,12 +46,13 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 21 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM + appel réel | | ✅ dd0eb58 (déployée, testée en vrai) |
 | 22 | Écran d'import (DESIGN.md §5 écran 2) : 60 000 caractères, bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, « Text language » / « My language », clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ✅ ba0d7ad (testée en vrai) |
 | 23 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ✅ bb7bf3b (déployée, testée en vrai) |
-| 24 | Audit accessibilité (axe, clavier, 3 thèmes, arabe RTL, 360px, reduced-motion) + README (problème, pour qui, How it works, AI usage, outils, lancer en local) + gel : bugs seulement, script vidéo ≤ 3 min, checklist Devpost | rapport axe sans erreur grave + README avec ces sections | Tester avec un lecteur d'écran, enregistrer la vidéo, soumettre sur Devpost | 🔄 ahmed · 2026-12-15 18:31 |
+| 24 | Audit accessibilité (axe, clavier, 3 thèmes, arabe RTL, 360px, reduced-motion) + README (problème, pour qui, How it works, AI usage, outils, lancer en local) + gel : bugs seulement, script vidéo ≤ 3 min, checklist Devpost | rapport axe sans erreur grave + README avec ces sections | Tester avec un lecteur d'écran, enregistrer la vidéo, soumettre sur Devpost | ✅ 8a1e429 (axe : 0 violation, README) · 👤 lecteur d'écran, vidéo, Devpost |
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 18:36 | ahmed | 24 | Audit axe-core 4.14 (WCAG 2.0/2.1/2.2 A+AA) sur tous les états de la boucle de démo (accueil, entrée, réglages, lecture, bulle, 4 adaptations, question, carte) en clair 1280 px, sombre 360 px, contraste élevé 360 px : 0 violation ; 0 animation avec reduced-motion ; README (problème, pour qui, How it works, accessibilité, AI usage, outils, lancer en local) ; `docs/submission.md` (script vidéo ≤ 3 min + checklist Devpost) | 8a1e429 |
 | 2026-12-15 18:31 | ahmed | 23 | Textes longs (60 000 caractères) étudiés en parties de 8 000 caractères max (coupées aux titres de chapitre) ; seule la partie demandée est analysée (1 appel IA) ; « Part 2 of 5 » + « Continue with part N of M » sur la carte ; vrai essai : 24 334 caractères → 4 parties (6 s par partie), « Part 1 of 4 » dans l'app | bb7bf3b |
 | 2026-12-15 18:26 | ahmed | 22 | Écran d'import : « Import a PDF or photo », « Take a photo » (écran tactile), glisser-déposer ; type et 10 Mo vérifiés avant l'envoi ; texte extrait dans la même zone modifiable (60 000 caractères, lang/dir réels, focus) + « Check the text before you continue… » ; erreurs sous les boutons et annoncées ; vrais essais : PDF anglais + aide AR, photo arabe + aide FR (360 px, sombre), mauvais fichier (contraste élevé) | ba0d7ad |
 | 2026-12-15 18:21 | ahmed | 21 | Edge Function `extract-text` : PDF/JPG/PNG (10 Mo, type vérifié par les premiers octets) → texte recopié mot pour mot, titres `#`, 60 000 caractères max, langue ; rien n'est stocké (pas de cache) ; vrais appels : PDF 2 pages 6,6 s, photo arabe 3,8 s, fichier de 9,9 Mo ok, texte extrait → `analyze-lesson` ok | dd0eb58 |
@@ -140,6 +141,8 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
 - Supabase : un envoi de plus de ~11 Mo (fichier de 11,5 Mo) ne reçoit **aucune réponse** (503 après 163 s), au lieu du 413 de la fonction ; 9,9 Mo passe (11 s). L'écran d'import (étape 22) doit donc refuser un fichier de plus de 10 Mo **avant** l'envoi.
 - Glossaire de démo (`src/assets/demo/glossary.json`, 25 mots en AR/FR/EN) écrit par l'IA : à faire relire avec les traductions des cours (👤).
+- Étape 24 (👤) : tester avec un vrai lecteur d'écran (VoiceOver), enregistrer la vidéo (script dans `docs/submission.md`), soumettre sur Devpost (checklist dans le même fichier). L'audit axe est automatique : il ne remplace pas ce test.
+- Gel des fonctionnalités jeudi 17 décembre à midi : toutes les étapes du MVP sont faites ; après le gel, corrections de bugs seulement.
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 
 ## Idées (non approuvées, ne pas coder)
