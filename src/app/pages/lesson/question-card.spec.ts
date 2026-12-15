@@ -102,4 +102,63 @@ describe('Question screen', () => {
     expect(el.querySelector('h2')?.textContent).toContain('One more question');
     expect(el.querySelector('fieldset legend')?.textContent?.trim()).toBe(flow.question()!.prompt);
   });
+
+  describe('progressive hints (v2.1)', () => {
+    const hintButton = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.hint button')).find((b) => b.textContent?.trim()) ?? null;
+
+    it('1st: the written hint (in the lesson language), announced; 2nd: one wrong answer removed; then no more hints', async () => {
+      const { fixture, el } = await render();
+      const q = flow.question()!;
+      expect(hintButton(el)?.textContent?.trim()).toBe('Show a hint');
+      expect(el.querySelector('.hint__text')).toBeNull();
+
+      hintButton(el)!.click();
+      await fixture.whenStable();
+      const hint = el.querySelector('.hint__text')!;
+      expect(hint.textContent).toContain(q.hint!);
+      // The hint is its own block in the lesson language (never mixed with the English label).
+      const text = hint.querySelector<HTMLElement>('p[lang]')!;
+      expect(text.textContent?.trim()).toBe(q.hint);
+      expect(text.getAttribute('lang')).toBe('en');
+      expect(text.getAttribute('dir')).toBe('ltr');
+      expect(hint.querySelector('.hint__label')?.textContent?.trim()).toBe('Hint');
+      expect(announce).toHaveBeenCalledWith(`Hint: ${q.hint}`);
+      expect(hintButton(el)?.textContent?.trim()).toBe('Remove one wrong answer');
+
+      hintButton(el)!.click();
+      await fixture.whenStable();
+      const removed = el.querySelector('.option--removed')!;
+      const input = removed.querySelector<HTMLInputElement>('input')!;
+      expect(input.disabled).toBe(true);
+      expect(input.value).not.toBe(q.correctOptionId);
+      expect(removed.textContent).toContain('Removed by a hint'); // text, not only colour
+      expect(announce.mock.calls.some((c) => String(c[0]).startsWith('One wrong answer removed:'))).toBe(true);
+      expect(hintButton(el)).toBeNull();
+      // The right answer is never removed, and hints do not change the loop.
+      expect(flow.phase()).toBe('check');
+      expect(flow.state()?.lookups).toEqual([]);
+    });
+
+    it('the removed answer is one the student had not chosen', async () => {
+      const { fixture, el } = await render();
+      const q = flow.question()!;
+      const wrong = q.options.filter((o) => o.id !== q.correctOptionId);
+      pick(el, wrong[0].id);
+      await fixture.whenStable();
+      hintButton(el)!.click(); // text hint
+      hintButton(el)!.click(); // removal
+      await fixture.whenStable();
+      expect(el.querySelector<HTMLInputElement>('.option--removed input')!.value).not.toBe(wrong[0].id);
+      expect(el.querySelector<HTMLInputElement>(`input[value="${wrong[0].id}"]`)!.checked).toBe(true);
+    });
+
+    it('no hint UI once the answer is right', async () => {
+      const { fixture, el } = await render();
+      pick(el, flow.question()!.correctOptionId);
+      el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('.hint')).toBeNull();
+    });
+  });
 });

@@ -200,4 +200,20 @@ describe('barrier map schema', () => {
     expect(parseBarrierMap({ lessonId: 'x' }).ok).toBe(false);
     expect(parseBarrierMap(undefined).ok).toBe(false);
   });
+
+  it('v2.1: a hint and a "why" on wrong options are optional, and a lesson without them is still valid', () => {
+    const lesson = validLesson();
+    expect(parseLesson(lesson).ok).toBe(true);
+    const q = lesson.sections[0].check;
+    q.hint = 'Look at the first sentence.';
+    q.options.filter((o) => o.id !== q.correctOptionId).forEach((o) => (o.why = 'Not what the text says.'));
+    expect(parseLesson(lesson).ok).toBe(true);
+  });
+
+  it('v2.1: the correct option never has a "why"', () => {
+    const lesson = validLesson();
+    const q = lesson.sections[0].check;
+    q.options.find((o) => o.id === q.correctOptionId)!.why = 'This one is right.';
+    expect(parseLesson(lesson).ok).toBe(false);
+  });
 });

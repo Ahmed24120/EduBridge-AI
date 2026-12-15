@@ -163,5 +163,37 @@ describe('Adaptation screens', () => {
       expect(el.textContent).toContain('First small step.');
     });
   });
-});
 
+  describe('"Why not this answer" (v2.1)', () => {
+    async function wrongAnswer() {
+      await TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] }).compileComponents();
+      flow = TestBed.inject(LessonFlowService);
+      flow.startDemo('water-cycle');
+      flow.startCheck();
+      const q = flow.question()!;
+      const chosen = q.options.find((o) => o.barrier === 'VOCABULARY')!;
+      flow.answer(chosen.id);
+      const fixture = TestBed.createComponent(LessonPage);
+      await fixture.whenStable();
+      return { el: fixture.nativeElement as HTMLElement, chosen };
+    }
+
+    it('after a wrong answer: the chosen answer and why it is not right, in the lesson language, before the new explanation', async () => {
+      const { el, chosen } = await wrongAnswer();
+      const box = el.querySelector('.why-not')!;
+      expect(box.querySelector('h3')?.textContent).toContain('Why not this answer');
+      expect(box.textContent).toContain(chosen.text);
+      expect(box.textContent).toContain(chosen.why!);
+      expect(box.querySelector('p')?.getAttribute('lang')).toBe('en');
+      // It comes before the adapted content.
+      const order = Array.from(el.querySelectorAll('.why-not, app-vocabulary-view, app-language-view, app-prerequisite-view, app-density-view'));
+      expect(order[0]).toBe(box);
+      expect(box.textContent?.toLowerCase()).not.toMatch(/wrong|bad|mistake/);
+    });
+
+    it('after "I didn\'t get this" there is no "Why not" box (nothing was answered)', async () => {
+      const { el } = await renderFor('VOCABULARY');
+      expect(el.querySelector('.why-not')).toBeNull();
+    });
+  });
+});

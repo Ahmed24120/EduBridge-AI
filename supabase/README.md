@@ -4,7 +4,7 @@ Le front marche sans ce dossier (Demo mode). Ces fonctions servent seulement aux
 
 | Fichier | Rôle |
 |---|---|
-| `functions/analyze-lesson/` | Texte collé → sections + questions (JSON validé par le même schéma Zod que le front) |
+| `functions/analyze-lesson/` | Texte collé → sections + questions (JSON validé par le même schéma Zod que le front) ; depuis la v2.1, chaque question a si possible un indice (`hint`) et chaque mauvaise réponse une explication (`why`), champs **optionnels** : écrits dans un autre alphabet que le texte, ils sont simplement retirés |
 | `functions/adapt-section/` | Une section + un type d'obstacle → l'adaptation (mots expliqués, traduction FR/AR/EN, notion manquante, petites étapes), générée quand l'élève bloque |
 | `functions/explain/` | Un mot ou un passage + son paragraphe → traduction dans la langue d'aide + sens dans ce contexte (bulle de mot, « Explain this sentence ») ; même mot dans le même paragraphe = cache |
 | `functions/extract-text/` | Un PDF, JPG ou PNG (10 Mo max, envoyé en base64) → le texte du cours recopié mot pour mot (titres marqués `#`, 60 000 caractères max) + sa langue. Le type est vérifié par les premiers octets. **Rien n'est stocké** : ni le fichier, ni le texte (pas de cache) |

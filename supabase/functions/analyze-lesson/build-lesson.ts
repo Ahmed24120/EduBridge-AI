@@ -16,16 +16,29 @@ function rotate<T>(items: readonly T[], by: number): T[] {
   return [...items.slice(shift), ...items.slice(0, shift)];
 }
 
-function toQuestion(draft: DraftQuestion, id: string, shift: number): Question {
-  const options = rotate(draft.options, shift).map((o, i) => ({
-    id: OPTION_IDS[i] ?? `o${i}`,
-    text: o.text.trim(),
-    ...(o.barrier ? { barrier: o.barrier } : {}),
-  }));
+/** A hint or a "why" must be in the language of the text; otherwise it is dropped (the lesson stays valid). */
+function inTextScript(value: string | undefined | null, language: LessonLanguage | undefined): string {
+  const text = value?.trim() ?? '';
+  if (!text) return '';
+  return language && !isInScriptOf(text, language) ? '' : text.slice(0, 300);
+}
+
+function toQuestion(draft: DraftQuestion, id: string, shift: number, language?: LessonLanguage): Question {
+  const options = rotate(draft.options, shift).map((o, i) => {
+    const why = o.barrier ? inTextScript(o.why, language) : '';
+    return {
+      id: OPTION_IDS[i] ?? `o${i}`,
+      text: o.text.trim(),
+      ...(o.barrier ? { barrier: o.barrier } : {}),
+      // Optional (v2.1): kept only for a wrong option, and only when the model wrote one.
+      ...(why ? { why } : {}),
+    };
+  });
   const correct = options.filter((o) => !o.barrier);
   // Exactly one correct option is required; otherwise the schema check below rejects the lesson.
   const correctOptionId = correct.length === 1 ? correct[0].id : '';
-  return { id, prompt: draft.prompt.trim(), options, correctOptionId };
+  const hint = inTextScript(draft.hint, language);
+  return { id, prompt: draft.prompt.trim(), options, correctOptionId, ...(hint ? { hint } : {}) };
 }
 
 /** Keeps only key terms that really appear in the section (first spelling wins, no duplicates). */
@@ -88,10 +101,10 @@ export function draftToLesson(
       title: headings[start] ?? draftSection.title.trim(),
       paragraphs: sectionParagraphs,
       keyTerms: keepKeyTerms(draftSection.keyTerms, sectionParagraphs.join(' ')),
-      check: toQuestion(draftSection.check, `${sectionId}-check`, index),
+      check: toQuestion(draftSection.check, `${sectionId}-check`, index, language),
       recheck: draftSection.recheck
         .slice(0, RECHECKS_KEPT)
-        .map((q, i) => toQuestion(q, `${sectionId}-recheck-${i + 1}`, index + i + 1)),
+        .map((q, i) => toQuestion(q, `${sectionId}-recheck-${i + 1}`, index + i + 1, language)),
       // Adaptations of pasted lessons come from the adapt-section function (step 15).
       adaptations: {},
     };
@@ -99,7 +112,9 @@ export function draftToLesson(
 
   // Questions and titles must be in the language of the text (Arabic letters for ar, Latin for en/fr).
   const written = sections.flatMap((s) => [s.title, s.check, ...s.recheck]).map((q) =>
-    typeof q === 'string' ? q : [q.prompt, ...q.options.map((o) => o.text)].join(' '),
+    typeof q === 'string'
+      ? q
+      : [q.prompt, q.hint ?? '', ...q.options.flatMap((o) => [o.text, o.why ?? ''])].join(' '),
   );
   if (!isInScriptOf([draft.title, ...written].join(' '), language)) {
     return {

@@ -40,6 +40,8 @@ export const optionSchema = z.object({
   id,
   text,
   barrier: barrierTypeSchema.optional(),
+  /** Optional (v2.1): for a wrong option, one short sentence saying why it is not right. */
+  why: text.max(300).optional(),
 });
 export type Option = z.infer<typeof optionSchema>;
 
@@ -49,6 +51,8 @@ export const questionSchema = z
     prompt: text,
     options: z.array(optionSchema).min(2).max(5),
     correctOptionId: id,
+    /** Optional (v2.1): one short sentence that helps without giving the answer. */
+    hint: text.max(300).optional(),
   })
   .superRefine((q, ctx) => {
     const ids = q.options.map((o) => o.id);
@@ -59,6 +63,9 @@ export const questionSchema = z
       const isCorrect = option.id === q.correctOptionId;
       if (isCorrect && option.barrier) {
         ctx.addIssue({ code: 'custom', message: 'The correct option has no barrier.', path: ['options', i, 'barrier'] });
+      }
+      if (isCorrect && option.why) {
+        ctx.addIssue({ code: 'custom', message: 'The correct option has no "why".', path: ['options', i, 'why'] });
       }
       if (!isCorrect && !option.barrier) {
         ctx.addIssue({ code: 'custom', message: 'Each wrong option must name a barrier.', path: ['options', i, 'barrier'] });

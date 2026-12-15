@@ -6,6 +6,7 @@ import {
   BarrierType,
   Lesson,
   LookupKind,
+  Option,
   Question,
   Section,
   WordLookup,
@@ -104,6 +105,19 @@ export function currentBarrier(state: FlowState): BarrierType | null {
 export function currentAdaptation(state: FlowState): Adaptation | null {
   const barrier = currentBarrier(state);
   return barrier ? (currentSection(state).adaptations[barrier] ?? null) : null;
+}
+
+/**
+ * In the ADAPT phase after a wrong answer: the question that was answered and the option chosen,
+ * for "Why not this answer" (v2.1). Null when the student said "I didn't get this" instead.
+ * The answered question is the check for the first barrier, then the re-check before the last one.
+ */
+export function lastWrongAnswer(state: FlowState): { question: Question; option: Option } | null {
+  if (state.phase !== 'adapt' || state.lastOptionId === null || state.tried.length === 0) return null;
+  const section = currentSection(state);
+  const question = state.tried.length === 1 ? section.check : section.recheck[state.tried.length - 2];
+  const option = question?.options.find((o) => o.id === state.lastOptionId);
+  return question && option && option.id !== question.correctOptionId ? { question, option } : null;
 }
 
 /** The question for the current phase: the check question, or the re-check matching the attempt. */

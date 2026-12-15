@@ -23,6 +23,16 @@ import { VocabularyView } from './adaptations/vocabulary-view';
           <p class="text-body-lg">{{ intro() }} {{ hypothesis() }}</p>
         </header>
 
+        @if (flow.lastWrongAnswer(); as wrong) {
+          @if (wrong.option.why) {
+            <div class="why-not">
+              <h3 class="text-title-md">Why not this answer</h3>
+              <p class="text-body-lg why-not__answer" [attr.lang]="lang()" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">{{ wrong.option.text }}</p>
+              <p class="text-body-md" [attr.lang]="lang()" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">{{ wrong.option.why }}</p>
+            </div>
+          }
+        }
+
         @if (flow.adaptation(); as adaptation) {
           @switch (adaptation.type) {
             @case ('VOCABULARY') {
@@ -76,6 +86,26 @@ import { VocabularyView } from './adaptations/vocabulary-view';
       display: flex;
       flex-direction: column;
       gap: var(--space-5);
+    }
+
+    // "Why not this answer": what was chosen, and why it is not right. Not a judgement of the student.
+    .why-not {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-inline-start: 4px solid var(--on-surface);
+      border-radius: var(--radius-sm);
+      background: var(--surface-container);
+
+      h3,
+      p {
+        margin: 0;
+      }
+    }
+
+    .why-not__answer {
+      font-weight: 700;
     }
 
     .adapt__header {

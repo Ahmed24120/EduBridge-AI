@@ -28,20 +28,24 @@
           {
             "id": "b",
             "text": "The water becomes a gas that you can easily see.",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "Water vapour is a gas, but it is invisible: you cannot see it."
           },
           {
             "id": "c",
             "text": "The water must first freeze into ice.",
-            "barrier": "MISSING_PREREQUISITE"
+            "barrier": "MISSING_PREREQUISITE",
+            "why": "Ice is not needed: liquid water turns straight into a gas when it gets warm."
           },
           {
             "id": "d",
             "text": "The vapour rises first, and then the Sun heats it.",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "The order is the other way: the Sun heats the water first, then the vapour rises."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "Look at what the Sun does to the water in the first sentences."
       },
       "recheck": [
         {
@@ -55,20 +59,24 @@
             {
               "id": "b",
               "text": "A kind of cloud that you can touch.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "A cloud is made of tiny drops; water vapour is a gas you cannot touch or see."
             },
             {
               "id": "c",
               "text": "Water that is heavier than air.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "Water vapour is lighter than air, not heavier: that is why it rises."
             },
             {
               "id": "d",
               "text": "Rain that falls into rivers.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Rain is liquid water falling down; vapour is water as a gas going up."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Vapour is one of the three states of water: solid, liquid or gas."
         },
         {
           "id": "evaporation-recheck-2",
@@ -81,20 +89,24 @@
             {
               "id": "b",
               "text": "Because it is heavier than the air around it.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "If it were heavier than the air, it would stay down instead of rising."
             },
             {
               "id": "c",
               "text": "Because gases always fall down.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Gases do not always fall: a light gas goes up through heavier air."
             },
             {
               "id": "d",
               "text": "Because the atmosphere is a kind of ocean.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "The atmosphere is the layer of air around the Earth, not an ocean."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Think about what is lighter and what is heavier."
         }
       ],
       "adaptations": {
@@ -182,20 +194,24 @@
           {
             "id": "b",
             "text": "Warm air pushes dust up until it becomes a cloud.",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "Dust can help drops form, but a cloud is made of water, not dust."
           },
           {
             "id": "c",
             "text": "Water vapour gets hotter as it goes up.",
-            "barrier": "LANGUAGE"
+            "barrier": "LANGUAGE",
+            "why": "Air gets colder, not hotter, as it goes up; cooling is what makes clouds."
           },
           {
             "id": "d",
             "text": "Big pieces of rock collect water in the sky.",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "There are no rocks in the sky: clouds are tiny drops of water."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "What happens to water vapour when it gets colder high in the sky?"
       },
       "recheck": [
         {
@@ -209,20 +225,24 @@
             {
               "id": "b",
               "text": "A liquid changing into a gas.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "A liquid changing into a gas is evaporation, the opposite step."
             },
             {
               "id": "c",
               "text": "Dust flying in the wind.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "Condensation is about water, not dust or wind."
             },
             {
               "id": "d",
               "text": "Clouds turning into vapour.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Clouds turning into vapour would be evaporation, not condensation."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "It is the opposite of evaporation."
         },
         {
           "id": "condensation-recheck-2",
@@ -235,20 +255,24 @@
             {
               "id": "b",
               "text": "It can hold more vapour, so nothing changes.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "Cold air holds LESS vapour, so some of it must change."
             },
             {
               "id": "c",
               "text": "It turns straight into rain on the ground.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "First the vapour becomes tiny drops in a cloud; rain comes later."
             },
             {
               "id": "d",
               "text": "It becomes dust.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "Water vapour becomes water drops, never dust."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Cold air cannot hold as much vapour as warm air."
         }
       ],
       "adaptations": {
@@ -334,20 +358,24 @@
           {
             "id": "b",
             "text": "The cloud gets warm and turns into vapour.",
-            "barrier": "MISSING_PREREQUISITE"
+            "barrier": "MISSING_PREREQUISITE",
+            "why": "A cloud that warms up does not make rain; rain comes from drops that grow heavy."
           },
           {
             "id": "c",
             "text": "Precipitation is the wind that pushes clouds.",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "Precipitation is water falling from clouds, not wind."
           },
           {
             "id": "d",
             "text": "The drops get smaller and lighter.",
-            "barrier": "LANGUAGE"
+            "barrier": "LANGUAGE",
+            "why": "The drops get bigger and heavier, not smaller."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "What happens when many tiny drops join together?"
       },
       "recheck": [
         {
@@ -361,20 +389,24 @@
             {
               "id": "b",
               "text": "Water vapour",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Water vapour rises; it does not fall from clouds."
             },
             {
               "id": "c",
               "text": "Dust",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "Dust is not water."
             },
             {
               "id": "d",
               "text": "A river",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "A river collects water on the ground; it does not fall from the sky."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Precipitation is water that falls from clouds."
         },
         {
           "id": "precipitation-recheck-2",
@@ -387,20 +419,24 @@
             {
               "id": "b",
               "text": "The size of the cloud only.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "A big cloud can give rain or snow: size alone does not decide."
             },
             {
               "id": "c",
               "text": "How much dust there is.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "Dust does not decide if water falls as rain or snow."
             },
             {
               "id": "d",
               "text": "The colour of the sky.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "The colour of the sky does not change rain into snow."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Snow needs cold; rain does not."
         }
       ],
       "adaptations": {
@@ -490,20 +526,24 @@
           {
             "id": "b",
             "text": "Water that flows over the land into rivers.",
-            "barrier": "DENSITY"
+            "barrier": "DENSITY",
+            "why": "Water flowing over the land is runoff, not groundwater."
           },
           {
             "id": "c",
             "text": "Water that is made by the ground itself.",
-            "barrier": "VOCABULARY"
+            "barrier": "VOCABULARY",
+            "why": "The ground does not make water; rain soaks into it."
           },
           {
             "id": "d",
             "text": "Water that stops the cycle forever.",
-            "barrier": "LANGUAGE"
+            "barrier": "LANGUAGE",
+            "why": "Groundwater does not stop the cycle: it comes back to rivers and the sea."
           }
         ],
-        "correctOptionId": "a"
+        "correctOptionId": "a",
+        "hint": "Read the word in two parts: ground + water."
       },
       "recheck": [
         {
@@ -517,20 +557,24 @@
             {
               "id": "b",
               "text": "Because water only moves once, from the sky to the sea.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Water does not move only once: it goes round again and again."
             },
             {
               "id": "c",
               "text": "Because a cycle is a kind of river.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "A cycle is not a river; it is a path that repeats."
             },
             {
               "id": "d",
               "text": "Because groundwater never comes back up.",
-              "barrier": "LANGUAGE"
+              "barrier": "LANGUAGE",
+              "why": "Groundwater does come back, to rivers, lakes and the sea."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "A cycle is something that comes back to where it started."
         },
         {
           "id": "collection-recheck-2",
@@ -543,20 +587,24 @@
             {
               "id": "b",
               "text": "Water that goes deep into the soil.",
-              "barrier": "DENSITY"
+              "barrier": "DENSITY",
+              "why": "Water that goes deep into the soil is groundwater."
             },
             {
               "id": "c",
               "text": "People running away from the rain.",
-              "barrier": "VOCABULARY"
+              "barrier": "VOCABULARY",
+              "why": "In this lesson, runoff is about water, not people."
             },
             {
               "id": "d",
               "text": "Vapour rising into the sky.",
-              "barrier": "MISSING_PREREQUISITE"
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Vapour rising is evaporation."
             }
           ],
-          "correctOptionId": "a"
+          "correctOptionId": "a",
+          "hint": "Runoff runs off the land."
         }
       ],
       "adaptations": {
