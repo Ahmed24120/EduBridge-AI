@@ -195,8 +195,12 @@ export const barrierMapEntrySchema = z
     barriers: z.array(barrierTypeSchema),
     status: barrierStatusSchema,
   })
-  .refine((e) => (e.status === 'no-barrier') === (e.barriers.length === 0), {
-    message: '"no-barrier" means no barrier was tried, and the other statuses need at least one.',
+  .refine((e) => (e.status === 'no-barrier' ? e.barriers.length === 0 : true), {
+    message: '"no-barrier" means no barrier was tried.',
+    path: ['status'],
+  })
+  .refine((e) => (e.status === 'cleared' ? e.barriers.length > 0 : true), {
+    message: '"cleared" needs at least one barrier tried.',
     path: ['status'],
   });
 export type BarrierMapEntry = z.infer<typeof barrierMapEntrySchema>;
@@ -224,4 +228,18 @@ export function parseLesson(data: unknown): ParseResult<Lesson> {
 /** Validates unknown data (localStorage) as a BarrierMap. Never throws. */
 export function parseBarrierMap(data: unknown): ParseResult<BarrierMap> {
   return toResult(barrierMapSchema.safeParse(data));
+}
+
+// ---------- DETECT: signals collected for one section ----------
+
+/** The 3 signals of PROJECT.md §3 (DETECT), plus the barriers already tried on this section. */
+export interface BarrierSignals {
+  /** Barrier linked to the wrong option the student chose (null if none). */
+  wrongOptionBarrier: BarrierType | null;
+  /** Words the student marked as hard. */
+  markedWords: readonly string[];
+  /** Reason picked after "I didn't get this" (null if none). */
+  reportedReason: BarrierType | null;
+  /** Barriers already tried on this section, in order. */
+  tried: readonly BarrierType[];
 }
