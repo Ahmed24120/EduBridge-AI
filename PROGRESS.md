@@ -21,6 +21,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | # | Étape | Vérification rapide (peu de tokens) | Humain | État |
 |---|---|---|---|---|
+| 2026-12-15 00:49 | ahmed | 7 | Écran de lecture : progression accessible, mots difficiles (boutons bascule, cible 44px), « I didn't get this » + 4 raisons ; icônes SVG inline | ed3ffcb |
 | 2026-12-15 00:46 | ahmed | 6 | Écrans Accueil (hero forêt, pont SVG, 4 étapes) + Entrée (texte, langue, erreurs séparées, cours de démo) ; focus sur le h1 après navigation ; bundle 777→411 kB | 7ad8160 |
 | 2026-12-15 00:39 | ahmed | 5 | Machine d'états pure `transition(state, event)` + `LessonFlowService` (signals) ; échec au re-check → nouvelle stratégie non essayée, sinon « still hard » ; 19 tests | 5286bd4 |
 | 2026-12-15 00:37 | ahmed | 4 | 2 cours de démo (cycle de l'eau 4 sections, fractions 3 sections) : 4 adaptations par section, FR + AR, 1 check + 2 re-checks ; importés dans le bundle et validés | c544d37 |
@@ -32,8 +33,8 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ✅ c544d37 |
 | 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ✅ 5286bd4 |
 | 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ✅ 7ad8160 |
-| 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | 🔄 ahmed · 2026-12-15 00:46 |
-| 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ⬜ |
+| 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ✅ ed3ffcb |
+| 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | 🔄 ahmed · 2026-12-15 00:49 |
 | 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ⬜ |
 | 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ⬜ |
 | 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ⬜ |
@@ -74,6 +75,9 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - `LessonAnalyzer` (`src/app/core/lesson-analyzer.ts`) = point de branchement du texte collé. Il échoue tant que l'étape 16 n'est pas faite → carte « We couldn't prepare this lesson right now » + « Use a demo lesson » (DESIGN.md §4).
 - Styles de composant dépendant du thème : utiliser `:host-context([data-theme='dark'])`, jamais `[data-theme='dark'] .x` (l'encapsulation Angular l'empêche de marcher).
 - Après chaque navigation, le focus va sur le `h1` de la page (ou la cible du `#fragment`) pour que les lecteurs d'écran annoncent le changement.
+- Mots difficiles : seuls les `keyTerms` sont cliquables, et seulement leur 1ʳᵉ apparition dans la section (`segmentParagraphs`), pour limiter les arrêts clavier. Cible 44px par un pseudo-élément (la hauteur de ligne ne change pas).
+- Icônes : SVG inline générés depuis `@material-symbols/svg-400` (Apache-2.0) dans `src/app/shared/icon/icons.ts` ; le paquet n'est pas une dépendance. `<app-icon>` est toujours `aria-hidden` (texte visible à côté).
+- Une raison « I didn't get this » lance directement l'adaptation (signal c), sans passer par la question.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
