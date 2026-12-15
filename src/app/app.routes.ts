@@ -28,6 +28,11 @@ export const routes: Routes = [
     title: 'Words · EduBridge AI',
   },
   {
+    path: 'words/review',
+    loadComponent: () => import('./pages/words/review-page').then((m) => m.ReviewPage),
+    title: 'Review my words · EduBridge AI',
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage),
     title: 'Settings · EduBridge AI',
