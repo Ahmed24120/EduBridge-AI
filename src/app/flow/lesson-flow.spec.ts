@@ -386,12 +386,12 @@ describe('LessonFlowService', () => {
       let s = transition(initialState(quizLesson()), { type: 'START_CHECK' });
       const quiz = quizOf(currentSection(s));
       expect(quiz.length).toBeGreaterThanOrEqual(4);
-      for (let i = 0; i < quiz.length; i++) {
+      for (const question of quiz) {
         expect(s.phase).toBe('check');
-        expect(currentQuestion(s)?.id).toBe(quiz[i].id);
-        s = transition(s, { type: 'ANSWER', optionId: quiz[i].correctOptionId });
+        expect(currentQuestion(s)?.id).toBe(question.id);
+        s = transition(s, { type: 'ANSWER', optionId: question.correctOptionId });
         expect(s.phase).toBe('answered');
-        expect(s.quizAnswers.at(-1)).toEqual({ questionId: quiz[i].id, optionId: quiz[i].correctOptionId, correct: true });
+        expect(s.quizAnswers.at(-1)).toEqual({ questionId: question.id, optionId: question.correctOptionId, correct: true });
         s = transition(s, { type: 'NEXT_QUESTION' });
       }
       expect(s.phase).toBe('passed');
