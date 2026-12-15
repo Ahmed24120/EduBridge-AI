@@ -317,3 +317,24 @@ export const extractionSchema = z.object({
   truncated: z.boolean(),
 });
 export type Extraction = z.infer<typeof extractionSchema>;
+
+// ---------- ADAPT: the lesson helper (v2.2, Edge Function "ask") ----------
+
+/** Longest question a student can ask the lesson helper. */
+export const MAX_ASK_CHARS = 500;
+
+/** The helper's answer, grounded in the bite (checked again in the browser). */
+export const askAnswerSchema = z.object({
+  /** The question had nothing to do with the lesson: a kind redirection, nothing else. */
+  offTopic: z.boolean(),
+  /** The answer comes from the bite (false: a general explanation of a basic idea). */
+  inText: z.boolean(),
+  answer: text.max(1200),
+  examples: z.array(text.max(400)).max(2),
+  /** The exact sentence of the bite that supports the answer, or null. */
+  quote: text.max(600).nullable(),
+  followUp: text.max(300).nullable(),
+  /** Language of answer, examples and followUp. */
+  language: lessonLanguageSchema,
+});
+export type AskAnswer = z.infer<typeof askAnswerSchema>;
