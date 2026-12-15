@@ -8,7 +8,7 @@ import { draftSchemas, systemPrompt, userMessage } from './prompt.ts';
 
 export const FUNCTION_NAME = 'adapt-section';
 /** Bump when a prompt or the output changes, so old cached adaptations are not reused. */
-const CACHE_VERSION = 'adapt-v1';
+const CACHE_VERSION = 'adapt-v2';
 const MAX_OUTPUT_TOKENS = 8_000;
 
 export interface AdaptDeps extends GuardDeps {
