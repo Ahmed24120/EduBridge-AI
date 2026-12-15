@@ -24,6 +24,8 @@
       <app-section-reader />
     } @else if (showsQuestion()) {
       <app-question-card />
+    } @else if (flow.phase() === 'adapt') {
+      <app-adaptation-view />
     }
   </div>
 }

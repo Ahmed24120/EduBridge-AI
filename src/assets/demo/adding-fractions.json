@@ -11,15 +11,35 @@
         "A fraction describes a part of a whole. In the fraction 3/4, the bottom number is the denominator: it tells how many equal parts the whole is divided into. The top number is the numerator: it tells how many of those parts we take.",
         "So 3/4 of a pizza means that the pizza is cut into 4 equal slices and we take 3 of them."
       ],
-      "keyTerms": ["fraction", "denominator", "numerator", "equal parts"],
+      "keyTerms": [
+        "fraction",
+        "denominator",
+        "numerator",
+        "equal parts"
+      ],
       "check": {
         "id": "fraction-check",
         "prompt": "In the fraction 2/5, what does the 5 tell you?",
         "options": [
-          { "id": "a", "text": "The whole is divided into 5 equal parts." },
-          { "id": "b", "text": "We take 5 of the parts.", "barrier": "VOCABULARY" },
-          { "id": "c", "text": "We must subtract 2 from 5.", "barrier": "MISSING_PREREQUISITE" },
-          { "id": "d", "text": "There are 2 pizzas cut into 5 slices each.", "barrier": "DENSITY" }
+          {
+            "id": "a",
+            "text": "The whole is divided into 5 equal parts."
+          },
+          {
+            "id": "b",
+            "text": "We take 5 of the parts.",
+            "barrier": "VOCABULARY"
+          },
+          {
+            "id": "c",
+            "text": "We must subtract 2 from 5.",
+            "barrier": "MISSING_PREREQUISITE"
+          },
+          {
+            "id": "d",
+            "text": "There are 2 pizzas cut into 5 slices each.",
+            "barrier": "DENSITY"
+          }
         ],
         "correctOptionId": "a"
       },
@@ -28,10 +48,25 @@
           "id": "fraction-recheck-1",
           "prompt": "A cake is cut into 8 equal pieces and you eat 3. Which fraction did you eat?",
           "options": [
-            { "id": "a", "text": "3/8" },
-            { "id": "b", "text": "8/3", "barrier": "VOCABULARY" },
-            { "id": "c", "text": "5/8", "barrier": "LANGUAGE" },
-            { "id": "d", "text": "3/11", "barrier": "MISSING_PREREQUISITE" }
+            {
+              "id": "a",
+              "text": "3/8"
+            },
+            {
+              "id": "b",
+              "text": "8/3",
+              "barrier": "VOCABULARY"
+            },
+            {
+              "id": "c",
+              "text": "5/8",
+              "barrier": "LANGUAGE"
+            },
+            {
+              "id": "d",
+              "text": "3/11",
+              "barrier": "MISSING_PREREQUISITE"
+            }
           ],
           "correctOptionId": "a"
         },
@@ -39,9 +74,20 @@
           "id": "fraction-recheck-2",
           "prompt": "In 7/10, which number is the numerator?",
           "options": [
-            { "id": "a", "text": "7" },
-            { "id": "b", "text": "10", "barrier": "VOCABULARY" },
-            { "id": "c", "text": "17", "barrier": "DENSITY" }
+            {
+              "id": "a",
+              "text": "7"
+            },
+            {
+              "id": "b",
+              "text": "10",
+              "barrier": "VOCABULARY"
+            },
+            {
+              "id": "c",
+              "text": "17",
+              "barrier": "DENSITY"
+            }
           ],
           "correctOptionId": "a"
         }
@@ -50,14 +96,26 @@
         "VOCABULARY": {
           "type": "VOCABULARY",
           "paragraphs": [
-            "A fraction is a number that shows a part of something. Look at 3/4. The number at the bottom, 4, is the denominator. It says: the whole thing is cut into 4 equal parts, parts of the same size.",
-            "The number at the top, 3, is the numerator. It says: we take 3 of those parts. So 3/4 of a pizza is 3 slices of a pizza cut into 4."
+            "Look at the fraction 3/4. The number at the bottom, 4, is the denominator: the whole thing is cut into 4 equal parts.",
+            "The number at the top, 3, is the numerator: we take 3 of those parts. So 3/4 of a pizza is 3 slices of a pizza cut into 4."
           ],
           "glossary": [
-            { "term": "fraction", "definition": "a number that shows a part of a whole, like 3/4" },
-            { "term": "denominator", "definition": "the bottom number: how many equal parts the whole is cut into" },
-            { "term": "numerator", "definition": "the top number: how many parts we take" },
-            { "term": "equal parts", "definition": "parts that are all the same size" }
+            {
+              "term": "fraction",
+              "definition": "a number that shows a part of a whole, like 3/4"
+            },
+            {
+              "term": "denominator",
+              "definition": "the bottom number: how many equal parts the whole is cut into"
+            },
+            {
+              "term": "numerator",
+              "definition": "the top number: how many parts we take"
+            },
+            {
+              "term": "equal parts",
+              "definition": "parts that are all the same size"
+            }
           ]
         },
         "LANGUAGE": {
@@ -103,15 +161,34 @@
         "Two fractions are equivalent when they show the same amount. You can make an equivalent fraction by multiplying the numerator and the denominator by the same number. For example, 1/2 = 2/4 = 3/6.",
         "The new fraction has more parts, but each part is smaller, so the amount does not change. Half a pizza is still half, whether it is cut into 2 slices or into 6."
       ],
-      "keyTerms": ["equivalent", "multiplying", "amount"],
+      "keyTerms": [
+        "equivalent",
+        "multiplying",
+        "amount"
+      ],
       "check": {
         "id": "equivalent-check",
         "prompt": "Which fraction is equivalent to 1/3?",
         "options": [
-          { "id": "a", "text": "2/6" },
-          { "id": "b", "text": "2/3", "barrier": "DENSITY" },
-          { "id": "c", "text": "1/6", "barrier": "VOCABULARY" },
-          { "id": "d", "text": "3/1", "barrier": "MISSING_PREREQUISITE" }
+          {
+            "id": "a",
+            "text": "2/6"
+          },
+          {
+            "id": "b",
+            "text": "2/3",
+            "barrier": "DENSITY"
+          },
+          {
+            "id": "c",
+            "text": "1/6",
+            "barrier": "VOCABULARY"
+          },
+          {
+            "id": "d",
+            "text": "3/1",
+            "barrier": "MISSING_PREREQUISITE"
+          }
         ],
         "correctOptionId": "a"
       },
@@ -120,10 +197,25 @@
           "id": "equivalent-recheck-1",
           "prompt": "How do you make a fraction equivalent to 1/4?",
           "options": [
-            { "id": "a", "text": "Multiply the top and the bottom by the same number." },
-            { "id": "b", "text": "Multiply only the top number.", "barrier": "DENSITY" },
-            { "id": "c", "text": "Add 1 to the top and to the bottom.", "barrier": "MISSING_PREREQUISITE" },
-            { "id": "d", "text": "Make the amount bigger.", "barrier": "VOCABULARY" }
+            {
+              "id": "a",
+              "text": "Multiply the top and the bottom by the same number."
+            },
+            {
+              "id": "b",
+              "text": "Multiply only the top number.",
+              "barrier": "DENSITY"
+            },
+            {
+              "id": "c",
+              "text": "Add 1 to the top and to the bottom.",
+              "barrier": "MISSING_PREREQUISITE"
+            },
+            {
+              "id": "d",
+              "text": "Make the amount bigger.",
+              "barrier": "VOCABULARY"
+            }
           ],
           "correctOptionId": "a"
         },
@@ -131,9 +223,20 @@
           "id": "equivalent-recheck-2",
           "prompt": "Is 3/6 of a pizza more, less, or the same as 1/2 of the same pizza?",
           "options": [
-            { "id": "a", "text": "The same" },
-            { "id": "b", "text": "More, because 6 slices is more than 2", "barrier": "LANGUAGE" },
-            { "id": "c", "text": "Less, because the slices are smaller", "barrier": "DENSITY" }
+            {
+              "id": "a",
+              "text": "The same"
+            },
+            {
+              "id": "b",
+              "text": "More, because 6 slices is more than 2",
+              "barrier": "LANGUAGE"
+            },
+            {
+              "id": "c",
+              "text": "Less, because the slices are smaller",
+              "barrier": "DENSITY"
+            }
           ],
           "correctOptionId": "a"
         }
@@ -142,13 +245,22 @@
         "VOCABULARY": {
           "type": "VOCABULARY",
           "paragraphs": [
-            "Equivalent fractions are different fractions that show the same amount, the same quantity. To get one, you multiply, or times, the top and the bottom by the same number. Example: 1/2 = 2/4 = 3/6.",
+            "Equivalent fractions are different fractions that show the same amount. You get one by multiplying the top and the bottom by the same number. Example: 1/2 = 2/4 = 3/6.",
             "You get more pieces, but each piece is smaller. The amount stays the same: half a pizza is still half a pizza."
           ],
           "glossary": [
-            { "term": "equivalent", "definition": "equal in value: showing the same amount" },
-            { "term": "multiplying", "definition": "doing a times calculation, like 2 × 3 = 6" },
-            { "term": "amount", "definition": "how much of something there is" }
+            {
+              "term": "equivalent",
+              "definition": "equal in value: showing the same amount"
+            },
+            {
+              "term": "multiplying",
+              "definition": "doing a times calculation, like 2 × 3 = 6"
+            },
+            {
+              "term": "amount",
+              "definition": "how much of something there is"
+            }
           ]
         },
         "LANGUAGE": {
@@ -195,15 +307,34 @@
         "You can add fractions directly only when they have the same denominator: 1/5 + 2/5 = 3/5. When the denominators are different, as in 1/2 + 1/3, you first need a common denominator, a number that both denominators divide into exactly.",
         "For 2 and 3, the smallest common denominator is 6. Rewrite each fraction as an equivalent fraction: 1/2 = 3/6 and 1/3 = 2/6. Now add the numerators and keep the denominator: 3/6 + 2/6 = 5/6."
       ],
-      "keyTerms": ["common denominator", "divide into", "rewrite"],
+      "keyTerms": [
+        "common denominator",
+        "divide into",
+        "rewrite"
+      ],
       "check": {
         "id": "adding-check",
         "prompt": "What is 1/2 + 1/3?",
         "options": [
-          { "id": "a", "text": "5/6" },
-          { "id": "b", "text": "2/5", "barrier": "MISSING_PREREQUISITE" },
-          { "id": "c", "text": "2/6", "barrier": "DENSITY" },
-          { "id": "d", "text": "1/6", "barrier": "VOCABULARY" }
+          {
+            "id": "a",
+            "text": "5/6"
+          },
+          {
+            "id": "b",
+            "text": "2/5",
+            "barrier": "MISSING_PREREQUISITE"
+          },
+          {
+            "id": "c",
+            "text": "2/6",
+            "barrier": "DENSITY"
+          },
+          {
+            "id": "d",
+            "text": "1/6",
+            "barrier": "VOCABULARY"
+          }
         ],
         "correctOptionId": "a"
       },
@@ -212,10 +343,25 @@
           "id": "adding-recheck-1",
           "prompt": "What is 1/4 + 1/2?",
           "options": [
-            { "id": "a", "text": "3/4" },
-            { "id": "b", "text": "2/6", "barrier": "MISSING_PREREQUISITE" },
-            { "id": "c", "text": "2/4", "barrier": "DENSITY" },
-            { "id": "d", "text": "1/8", "barrier": "VOCABULARY" }
+            {
+              "id": "a",
+              "text": "3/4"
+            },
+            {
+              "id": "b",
+              "text": "2/6",
+              "barrier": "MISSING_PREREQUISITE"
+            },
+            {
+              "id": "c",
+              "text": "2/4",
+              "barrier": "DENSITY"
+            },
+            {
+              "id": "d",
+              "text": "1/8",
+              "barrier": "VOCABULARY"
+            }
           ],
           "correctOptionId": "a"
         },
@@ -223,10 +369,25 @@
           "id": "adding-recheck-2",
           "prompt": "What is the first thing to do to add 1/3 + 1/4?",
           "options": [
-            { "id": "a", "text": "Find a common denominator, like 12." },
-            { "id": "b", "text": "Add the tops and add the bottoms: 2/7.", "barrier": "MISSING_PREREQUISITE" },
-            { "id": "c", "text": "Keep the denominators as they are.", "barrier": "LANGUAGE" },
-            { "id": "d", "text": "Add the numerators: 1 + 1 = 2, and stop.", "barrier": "DENSITY" }
+            {
+              "id": "a",
+              "text": "Find a common denominator, like 12."
+            },
+            {
+              "id": "b",
+              "text": "Add the tops and add the bottoms: 2/7.",
+              "barrier": "MISSING_PREREQUISITE"
+            },
+            {
+              "id": "c",
+              "text": "Keep the denominators as they are.",
+              "barrier": "LANGUAGE"
+            },
+            {
+              "id": "d",
+              "text": "Add the numerators: 1 + 1 = 2, and stop.",
+              "barrier": "DENSITY"
+            }
           ],
           "correctOptionId": "a"
         }
@@ -235,13 +396,22 @@
         "VOCABULARY": {
           "type": "VOCABULARY",
           "paragraphs": [
-            "To add fractions, the bottom numbers must be the same: 1/5 + 2/5 = 3/5. If they are different, like in 1/2 + 1/3, find a common denominator first: one bottom number that works for both. Both 2 and 3 must divide into it, which means it is in the 2 times table and in the 3 times table.",
-            "6 works for 2 and for 3. Now rewrite each fraction, which means write it again in a new way with 6 at the bottom: 1/2 = 3/6 and 1/3 = 2/6. Then add the top numbers: 3/6 + 2/6 = 5/6."
+            "To add fractions, the bottom numbers must be the same: 1/5 + 2/5 = 3/5. If they are different, like in 1/2 + 1/3, find a common denominator first. Both 2 and 3 must divide into it: it is in the 2 times table and in the 3 times table.",
+            "6 works for 2 and for 3. Now rewrite each fraction with 6 at the bottom: 1/2 = 3/6 and 1/3 = 2/6. Then add the top numbers: 3/6 + 2/6 = 5/6."
           ],
           "glossary": [
-            { "term": "common denominator", "definition": "one bottom number that two fractions can share" },
-            { "term": "divide into", "definition": "fits exactly, with nothing left over: 2 divides into 6 three times" },
-            { "term": "rewrite", "definition": "write again in a different way, without changing the value" }
+            {
+              "term": "common denominator",
+              "definition": "one bottom number that two fractions can share"
+            },
+            {
+              "term": "divide into",
+              "definition": "fits exactly, with nothing left over: 2 divides into 6 three times"
+            },
+            {
+              "term": "rewrite",
+              "definition": "write again in a different way, without changing the value"
+            }
           ]
         },
         "LANGUAGE": {
