@@ -63,8 +63,8 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 37 | v2.1 · Assurance qualité : axe (3 thèmes, 360 px et bureau), clavier, arabe RTL, français LTR (vrai cours), reduced-motion ; captures « après » ; README et vidéo à jour. Dépend de 33-36 | 0 violation axe + captures | Lecteur d'écran, voix réelles | ✅ 3144aeb · 👤 lecteur d'écran, voix réelles |
 | 38 | v2.2 · plan (`docs/plan-v2.2.md` : recherche voix et prompt, prompt complet de l'assistant), PROJECT.md §4 lignes 19-22 et §5, DESIGN.md | relecture | | ✅ 8852c34 |
 | 39 | v2.2 · QCM par bite (4 à 7 questions, retour après chaque réponse, vote des mauvaises réponses), champ optionnel `quiz`, démo complétée, `analyze-lesson` (cache v4) + déploiement. Dépend de 38 | tests + vrai cours | | ✅ 7e5db81 (déployée, testée en vrai) |
-| 40 | v2.2 · « Questions to fix » (mauvaises réponses gardées sur l'appareil) + page Review (onglet « Review » : erreurs + mots), révision en cartes. Dépend de 39 | tests + parcours réel | | 🔄 vatimetou · 2026-12-15 21:24 |
-| 41 | v2.2 · Edge Function `ask` (prompt du plan §3, schéma, citation vérifiée, langue, aucun cache) + tests faux LLM + déploiement. Dépend de 38 | `npm run test:functions` + vrais appels EN/FR/AR | | ⬜ |
+| 40 | v2.2 · « Questions to fix » (mauvaises réponses gardées sur l'appareil) + page Review (onglet « Review » : erreurs + mots), révision en cartes. Dépend de 39 | tests + parcours réel | | ✅ 66dc314 |
+| 41 | v2.2 · Edge Function `ask` (prompt du plan §3, schéma, citation vérifiée, langue, aucun cache) + tests faux LLM + déploiement. Dépend de 38 | `npm run test:functions` + vrais appels EN/FR/AR | | 🔄 vatimetou · 2026-12-15 21:30 |
 | 42 | v2.2 · « Ask about this part » sous la bite et sur les cartes de révision + panneau « lesson helper ». Dépend de 40-41 | tests + vrai essai | | ⬜ |
 | 43 | v2.2 · Voix : meilleure voix auto + choix dans Settings ; lecture par phrase avec Pause / Resume / Start over. Dépend de 38 | tests (voix simulées) | Écouter sur un PC Windows (Edge et Chrome) | ⬜ |
 | 44 | v2.2 · « Delete my data on this device » + texte sur le stockage. Dépend de 40 | tests | | ⬜ |
@@ -80,6 +80,7 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 21:30 | vatimetou | 40 | « Questions to fix » : chaque mauvaise réponse est gardée sur l'appareil avec sa bite ; l'onglet « Words » devient « Review » (questions d'abord, puis mots) ; entraînement en cartes (réponses remélangées, « Fixed! » sobre ou « Not yet » + explication, 1-3-7 jours) ; Learn le propose quand des questions sont dues ; axe 0 violation | 66dc314 |
 | 2026-12-15 21:24 | vatimetou | 39 | QCM par bite : 4 à 7 questions (`quiz` optionnel), retour après chaque réponse, on avance même après une erreur, vote des mauvaises réponses pour l'obstacle ; réponses mélangées (ordre stable) ; 21 questions de démo ; `analyze-lesson` v4 déployée (vrais cours EN et AR : 4 questions par section, indices et explications) ; axe 0 violation | 7e5db81 |
 | 2026-12-15 21:13 | vatimetou | 38 | Plan v2.2 écrit avant le code : recherche des voix gratuites, lecture phrase par phrase, prompt complet de l'assistant ancré, règles du QCM ; PROJECT.md §4 lignes 19-22 + limite §5 ; DESIGN.md v2.2 | 8852c34 |
 | 2026-12-15 21:06 | vatimetou | 37 | Assurance qualité v2.1 : test produit final de la propriétaire joué en vrai (8 étapes, de l'ouverture à Insights), vrais cours français (LTR) et arabe (RTL), clavier (anneau sur les cartes de réponse vérifié), reduced-motion, axe avec thème lu dans la page (0 violation) ; captures `v2.1-after` ; README et script vidéo corrigés | 3144aeb |
