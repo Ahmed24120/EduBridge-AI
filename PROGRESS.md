@@ -1,0 +1,63 @@
+# PROGRESS.md — État du projet (UN SEUL fichier partagé par les 3 développeurs)
+
+> Ce fichier vit sur `main`. Toute IA le lit au début, **réserve** une étape avant de la commencer, et le met à jour dès qu'elle la termine (AGENTS.md §3 et §4).
+> On ne travaille pas par jours ni par rôles : on avance étape par étape, dans l'ordre, le plus vite possible.
+
+## Légende des états
+
+| État | Sens |
+|---|---|
+| ⬜ | À faire |
+| 🔄 prénom · date heure | En cours (réservée). Personne d'autre ne la prend. |
+| ✅ hash | Terminée et vérifiée (hash du commit) |
+| ⚠️ | Était faite mais la vérification rapide échoue : à réparer AVANT toute nouvelle étape |
+| 👤 | Attend une action humaine (compte, clé, déploiement) : voir la colonne « Humain » |
+
+Règle de reprise : une étape 🔄 sans commit depuis plus de 3 heures peut être reprise, après accord de l'humain, en notant « reprise de <prénom> ».
+
+## Étapes (dans l'ordre)
+
+Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans backend**. C'est la priorité absolue.
+
+| # | Étape | Vérification rapide (peu de tokens) | Humain | État |
+|---|---|---|---|---|
+| 0 | Fichiers du kit à la racine de `main` (PROJECT, AGENTS, CLAUDE, DESIGN, PROGRESS, MEGA-PROMPT, docs/mockup) | `ls PROJECT.md AGENTS.md CLAUDE.md DESIGN.md PROGRESS.md` | | ⬜ |
+| 1 | Projet Angular (standalone, routing, SCSS, TypeScript strict), `.gitignore` avec `.env`, scripts `build` / `test` / `lint` | `npm run build` passe | Node.js installé | ⬜ |
+| 2 | Système visuel : `src/styles/_tokens.scss` (DESIGN.md §2), polices auto-hébergées (@fontsource), 3 thèmes mémorisés, layout de base (nav verre, skip link, footer) | fichier tokens existe + build | | ⬜ |
+| 3 | Modèles partagés `src/app/shared/models.ts` (Lesson, Section, Question, Option→BarrierType, BarrierType, Adaptation, BarrierMapEntry) + validation des données (schéma) | test unitaire du schéma passe | | ⬜ |
+| 4 | 2 cours de démo écrits par nous dans `src/assets/demo/` : sections, questions (chaque mauvaise réponse liée à un obstacle), adaptations pour les 4 types, traductions AR/FR pour LANGUAGE | les fichiers passent la validation de l'étape 3 (test) | | ⬜ |
+| 5 | `LessonFlowService` : machine d'états READ → CHECK → ADAPT → RECHECK → NEXT/MAP, alimentée par le Demo mode | tests unitaires de la machine d'états | | ⬜ |
+| 6 | Écran Accueil + écran Entrée du cours (texte collé ou cours de démo) | build + routes `/` et `/start` existent | | ⬜ |
+| 7 | Écran Lecture d'une section : progression, mots difficiles cliquables, « I didn't get this » + raisons | build + test du composant | | ⬜ |
+| 8 | Écran Question (fieldset, radios) + retour succès/échec | build + test du composant | | ⬜ |
+| 9 | Classifieur par règles `classifyBarrier(signals)` → 1 des 4 types | tests unitaires (au moins 1 cas par type) | | ⬜ |
+| 10 | Écrans d'Adaptation pour les 4 types + lecture audio (speechSynthesis, repli si pas de voix) | build + test : chaque type affiche son badge | | ⬜ |
+| 11 | Re-question + « Barrier cleared » + autre stratégie en cas de nouvel échec | test de la machine d'états (cas échec → échec) | | ⬜ |
+| 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ⬜ |
+| 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | ⬜ |
+| 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ⬜ |
+| 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ⬜ |
+| 16 | Brancher le front sur les fonctions pour les textes collés | parcours complet sur le lien public | | ⬜ |
+| 17 | Audit accessibilité : axe (automatique), clavier, 3 thèmes, arabe RTL, 360px, reduced-motion (DESIGN.md §6) + corrections | rapport axe sans erreur grave | Tester avec un lecteur d'écran | ⬜ |
+| 18 | README : problème, pour qui, How it works, AI usage, outils/APIs/modèles, lancer en local. Aucune affirmation non vérifiée | README existe avec ces sections | | ⬜ |
+| 19 | Gel : corrections de bugs seulement. Script de la vidéo (≤ 3 min) + checklist Devpost (PROJECT.md) | — | Enregistrer la vidéo, soumettre sur Devpost | ⬜ |
+
+## Journal (une ligne par étape terminée, la plus récente en haut)
+
+| Date heure | Prénom | Étape | Résumé | Commit |
+|---|---|---|---|---|
+| | | | | |
+
+## Décisions
+
+- Frontend : Angular. Style : DESIGN.md. Données élève : localStorage.
+- Ordre : produit complet en Demo mode d'abord (étapes 1 à 12), backend ensuite.
+- Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
+
+## Problèmes connus
+
+-
+
+## Idées (non approuvées, ne pas coder)
+
+-

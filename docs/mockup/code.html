@@ -1,0 +1,931 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduBridge AI — Every lesson, made readable.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-forest': '#1B2420',
+        'warm-cream': '#F6F1E4',
+        'amber': '#F2B544',
+        'mint': '#6FD3AD',
+        'coral': '#E8735A',
+        'amber-dark-edge': '#BD8714',
+        'amber-highlight': '#FFDEAB',
+        'mint-deep': '#00513B',
+        'mint-tint': '#BCFFE1',
+        'coral-deep': '#822715',
+        'light-primary': '#F2B544',
+        'light-on-primary': '#1B2420',
+        'light-secondary': '#1B2420',
+        'light-on-secondary': '#F6F1E4',
+        'light-tertiary': '#006C50',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#F6F1E4',
+        'light-surface-reading': '#FFFCF6',
+        'light-surface-container': '#EBE6D8',
+        'light-surface-container-high': '#E0DBCC',
+        'light-on-surface': '#1B2420',
+        'light-on-surface-muted': '#434845',
+        'light-outline': '#737875',
+        'light-outline-variant': '#CBC6BA',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#006C50',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#BCFFE1',
+        'light-on-success-container': '#002116',
+        'dark-primary': '#F2B544',
+        'dark-on-primary': '#1B2420',
+        'dark-secondary': '#6FD3AD',
+        'dark-on-secondary': '#1B2420',
+        'dark-tertiary': '#6FD3AD',
+        'dark-on-tertiary': '#002116',
+        'dark-surface': '#1B2420',
+        'dark-surface-reading': '#232D28',
+        'dark-surface-container': '#29322E',
+        'dark-surface-container-high': '#3F4944',
+        'dark-on-surface': '#F6F1E4',
+        'dark-on-surface-muted': '#BFC9C3',
+        'dark-outline': '#89938D',
+        'dark-outline-variant': '#3F4944',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#410002',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#6FD3AD',
+        'dark-on-success': '#002116',
+        'dark-success-container': '#00513B',
+        'dark-on-success-container': '#BCFFE1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '18px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '20px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'body': ['"Atkinson Hyperlegible"', 'sans-serif'],
+        'label': ['"Atkinson Hyperlegible"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'arabic-title': ['24px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-body': ['19px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press': '150ms',
+        'hover-sheen': '450ms',
+        'surface-enter': '500ms',
+        'word-rise': '550ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'hover-sheen': '0ms',
+        'surface-enter': '0ms',
+        'word-rise': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'cubic-bezier(0.2, 0, 0, 1)',
+        'hover-sheen': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'word-rise': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Cairo:wght@400;700&amp;family=Playfair+Display:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-arabic { font-family: 'Cairo', sans-serif !important; }
+
+    /* Ambient background: Warm cream base with deep forest flowing into cream */
+    .ambient-canvas {
+      background-color: #F6F1E4;
+      background-image: linear-gradient(180deg, #1B2420 0%, #26352E 32%, #E5DFCE 54%, #F6F1E4 72%);
+      background-repeat: no-repeat;
+      background-size: 100% 1080px;
+    }
+    html.dark .ambient-canvas {
+      background-color: #1B2420;
+      background-image: linear-gradient(170deg, #151D1A 0%, #1B2420 50%, #232D28 100%);
+      background-size: 100% 100%;
+    }
+    html[data-theme="high-contrast"] .ambient-canvas {
+      background: #FFFFFF !important;
+    }
+
+    /* Slowly drifting orbs (capped at 3 layers for low-end phone performance) */
+    @keyframes orbDriftA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+    }
+    @keyframes orbDriftB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-24px, 26px, 0) scale(1.05); }
+    }
+    .ambient-orb-a { animation: orbDriftA 22s ease-in-out infinite; }
+    .ambient-orb-b { animation: orbDriftB 26s ease-in-out infinite; }
+
+    /* Liquid-glass surfaces */
+    .glass-surface {
+      background: rgba(246, 241, 228, 0.78);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 18px 42px rgba(27, 36, 32, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    html.dark .glass-surface {
+      background: rgba(27, 36, 32, 0.68);
+      border: 1px solid rgba(246, 241, 228, 0.18);
+      box-shadow: inset 0 1px 0 rgba(246, 241, 228, 0.16), 0 18px 42px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Glass nav bar */
+    .glass-nav {
+      background: rgba(246, 241, 228, 0.72);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px rgba(27, 36, 32, 0.14);
+    }
+    html.dark .glass-nav {
+      background: rgba(27, 36, 32, 0.78);
+      border: 1px solid rgba(246, 241, 228, 0.18);
+      box-shadow: inset 0 1px 0 rgba(246, 241, 228, 0.15), 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Hover light reflection sheen across glass cards */
+    .glass-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.36) 50%, transparent 70%);
+      transform: translateX(-110%);
+      transition: transform 480ms ease-out;
+      pointer-events: none;
+    }
+    .glass-sheen:hover::after {
+      transform: translateX(110%);
+    }
+
+    /* Reading surfaces (>= 92% opaque) */
+    .reading-surface {
+      background: rgba(255, 252, 246, 0.96);
+      border: 1px solid #CBC6BA;
+      box-shadow: 0 22px 48px rgba(27, 36, 32, 0.14);
+    }
+    html.dark .reading-surface {
+      background: rgba(35, 45, 40, 0.96);
+      border: 1px solid #3F4944;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Skeuomorphic raised physical buttons */
+    .skeuo-amber {
+      background: linear-gradient(180deg, #F8C967 0%, #F2B544 55%, #E3A22C 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 3px 0 #BD8714, 0 8px 18px rgba(27, 36, 32, 0.24);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .skeuo-amber:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68), 0 4px 0 #BD8714, 0 10px 22px rgba(27, 36, 32, 0.28); }
+    .skeuo-amber:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(27, 36, 32, 0.26), 0 1px 0 #BD8714; }
+
+    .skeuo-mint {
+      background: linear-gradient(180deg, #88DFBE 0%, #6FD3AD 60%, #52BA93 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 0 #006C50, 0 8px 16px rgba(0, 81, 59, 0.2);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .skeuo-mint:hover { transform: translateY(-1px); }
+    .skeuo-mint:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0, 33, 22, 0.28), 0 1px 0 #006C50; }
+
+    .skeuo-surface {
+      background: linear-gradient(180deg, #FFFCF6 0%, #EBE6D8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #CBC6BA, 0 6px 14px rgba(27, 36, 32, 0.12);
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .skeuo-surface:hover { transform: translateY(-1px); }
+    .skeuo-surface:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(27, 36, 32, 0.2), 0 1px 0 #CBC6BA; }
+    html.dark .skeuo-surface {
+      background: linear-gradient(180deg, #33403A 0%, #232D28 100%);
+      box-shadow: inset 0 1px 0 rgba(246, 241, 228, 0.14), 0 3px 0 #151D1A, 0 6px 14px rgba(0, 0, 0, 0.35);
+      color: #F6F1E4;
+    }
+
+    /* Skeuomorphic slider knob */
+    input[type="range"].skeuo-slider {
+      -webkit-appearance: none; appearance: none; height: 12px; border-radius: 9999px;
+      background: linear-gradient(180deg, #CBC6BA 0%, #EBE6D8 100%);
+      box-shadow: inset 0 2px 3px rgba(27, 36, 32, 0.25);
+    }
+    html.dark input[type="range"].skeuo-slider {
+      background: linear-gradient(180deg, #151D1A 0%, #29322E 100%);
+    }
+    input[type="range"].skeuo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 9999px;
+      background: linear-gradient(180deg, #F8C967 0%, #F2B544 100%);
+      border: 2px solid #1B2420;
+      box-shadow: 0 3px 6px rgba(27, 36, 32, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+    }
+
+    /* Hero word rise & bridge draw */
+    @keyframes wordRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .word-rise { display: inline-block; animation: wordRise 550ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes drawBridge {
+      from { stroke-dashoffset: 360; }
+      to { stroke-dashoffset: 0; }
+    }
+    .bridge-path { stroke-dasharray: 360; stroke-dashoffset: 0; animation: drawBridge 600ms ease-out both; }
+
+    /* Sound wave bars for active listening paragraph */
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar { transform-origin: bottom; animation: waveBar 520ms ease-in-out infinite; }
+
+    /* High contrast theme: solid surfaces, no blur, no gradients */
+    html[data-theme="high-contrast"] body { background: #FFFFFF !important; color: #000000 !important; }
+    html[data-theme="high-contrast"] .ambient-orb-a,
+    html[data-theme="high-contrast"] .ambient-orb-b { display: none !important; }
+    html[data-theme="high-contrast"] .glass-surface,
+    html[data-theme="high-contrast"] .glass-nav,
+    html[data-theme="high-contrast"] .reading-surface {
+      background: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      color: #000000 !important;
+    }
+    html[data-theme="high-contrast"] .skeuo-amber,
+    html[data-theme="high-contrast"] .skeuo-mint,
+    html[data-theme="high-contrast"] .skeuo-surface {
+      background: #F2B544 !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    html[data-theme="high-contrast"] .skeuo-surface { background: #FFFFFF !important; }
+    html[data-theme="high-contrast"] .skeuo-mint { background: #6FD3AD !important; }
+    html[data-theme="high-contrast"] .hc-solid-text { color: #000000 !important; }
+    html[data-theme="high-contrast"] .hc-hero-panel { background: #FFFFFF !important; color: #000000 !important; border: 2px solid #000000 !important; }
+
+    /* Reduced transparency or no backdrop-filter fallback */
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-surface, .glass-nav {
+        background: #F6F1E4 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html.dark .glass-surface, html.dark .glass-nav {
+        background: #1B2420 !important;
+      }
+    }
+    @supports not (backdrop-filter: blur(1px)) {
+      .glass-surface, .glass-nav { background: #F6F1E4 !important; }
+      html.dark .glass-surface, html.dark .glass-nav { background: #1B2420 !important; }
+    }
+
+    /* Reduced motion: all motion off */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .glass-sheen::after { display: none !important; }
+    }
+  </style>
+</head>
+<body class="ambient-canvas min-h-[1024px] font-body text-light-on-surface dark:text-dark-on-surface relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Ambient drifting orbs (3 layers max) -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="ambient-orb-a absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full bg-amber/30 blur-3xl"></div>
+    <div class="ambient-orb-b absolute top-1/3 -right-24 w-[480px] h-[480px] rounded-full bg-mint/25 blur-3xl"></div>
+    <div class="ambient-orb-a absolute bottom-0 left-1/4 w-[420px] h-[420px] rounded-full bg-coral/20 blur-3xl"></div>
+  </div>
+
+  <!-- 1. Glass Navigation Bar -->
+  <header class="sticky top-4 z-40 max-w-6xl mx-auto px-gutter-lg pt-4">
+    <nav aria-label="Primary navigation" class="glass-nav rounded-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-gutter-sm min-h-touch-min rounded-full px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
+        <svg width="34" height="28" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <path d="M3 22C7.5 10 28.5 10 33 22" stroke="#F2B544" stroke-width="3.5" stroke-linecap="round"></path>
+          <path d="M7 22H29" stroke="#6FD3AD" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="18" cy="8" r="3" fill="#E8735A"></circle>
+        </svg>
+        <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface hc-solid-text" data-design-text-token="title-lg">EduBridge AI</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="#how-it-works" class="hidden md:inline-flex items-center min-h-touch-min px-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber rounded-full" data-design-text-token="label-lg">How it works</a>
+        <a href="#workspace" class="hidden md:inline-flex items-center min-h-touch-min px-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber rounded-full" data-design-text-token="label-lg">Workspace</a>
+
+        <!-- Theme Switch in Nav -->
+        <div role="group" aria-label="Theme switch" class="flex items-center gap-1 p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" onclick="setTheme(&#39;light&#39;)" data-theme-btn="light" aria-pressed="true" class="min-h-touch-min px-3 rounded-full font-label text-label-sm bg-amber text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">Light</button>
+          <button type="button" onclick="setTheme(&#39;dark&#39;)" data-theme-btn="dark" aria-pressed="false" class="min-h-touch-min px-3 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Dark</button>
+          <button type="button" onclick="setTheme(&#39;high-contrast&#39;)" data-theme-btn="high-contrast" aria-pressed="false" class="min-h-touch-min px-3 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">High contrast</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-gutter-lg pt-12 pb-20 flex flex-col gap-section">
+
+    <!-- 2. Hero -->
+    <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center pt-6">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <h1 id="hero-heading" class="font-display text-display-lg text-warm-cream hc-solid-text text-balance" data-design-text-token="display-lg">
+          <span class="word-rise" style="animation-delay: 0ms;">Every</span>
+          <span class="word-rise" style="animation-delay: 80ms;">lesson,</span>
+          <span class="word-rise" style="animation-delay: 160ms;">made</span>
+          <span class="word-rise text-amber hc-solid-text" style="animation-delay: 240ms;">readable.</span>
+        </h1>
+        <p class="font-body text-body-lg text-warm-cream/95 hc-solid-text max-w-prose text-pretty" data-design-text-token="body-lg">
+          Paste a dense textbook page in English, French, or Arabic—get short, clear paragraphs, calm audio, and a tiny file you can keep offline.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+          <!-- COMPONENT: button-primary -->
+          <a href="#workspace" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="skeuo-amber min-h-touch-min px-gutter-xl py-3.5 rounded-full text-deep-forest font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warm-cream">
+            <span data-design-text-token="label-lg">Try it now</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+          </a>
+
+          <button type="button" onclick="loadSampleAndScroll()" class="glass-surface min-h-touch-min px-gutter-md py-3 rounded-full text-light-on-surface dark:text-dark-on-surface hc-solid-text font-label text-label-lg underline underline-offset-4 hover:text-deep-forest inline-flex items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">
+            <span data-design-text-token="label-lg">See a sample</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Illustration: Glass bridge connecting dense page of text to a clean, simple card -->
+      <div class="lg:col-span-5">
+        <div class="glass-surface hc-hero-panel rounded-xl p-gutter-lg">
+          <svg viewBox="0 0 420 260" class="w-full h-auto" role="img" aria-label="A glass bridge connecting a dense page of textbook text to a clean, simple lesson card.">
+            <defs>
+              <linearGradient id="glassBridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#F2B544" stop-opacity="0.85"></stop>
+                <stop offset="50%" stop-color="#FFFCF6" stop-opacity="0.95"></stop>
+                <stop offset="100%" stop-color="#6FD3AD" stop-opacity="0.9"></stop>
+              </linearGradient>
+            </defs>
+
+            <!-- Left: Dense page of text -->
+            <rect x="16" y="44" width="128" height="176" rx="14" fill="#EBE6D8" stroke="#737875" stroke-width="1.5"></rect>
+            <rect x="28" y="60" width="84" height="7" rx="3.5" fill="#434845"></rect>
+            <rect x="28" y="76" width="104" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="85" width="98" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="94" width="104" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="103" width="90" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="112" width="102" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="121" width="96" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="130" width="104" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="139" width="88" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="148" width="100" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="157" width="92" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="166" width="104" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="175" width="76" height="4" rx="2" fill="#737875"></rect>
+            <rect x="28" y="192" width="48" height="12" rx="6" fill="#E8735A" fill-opacity="0.35"></rect>
+
+            <!-- Center: Self-drawing Glass Bridge -->
+            <path d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="url(#glassBridgeGrad)" stroke-width="10" stroke-linecap="round" class="bridge-path"></path>
+            <path d="M140 132 L 280 132" fill="none" stroke="#FFFCF6" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="5 5"></path>
+            <circle cx="210" cy="79" r="7" fill="#E8735A"></circle>
+
+            <!-- Right: Clean, simple card -->
+            <rect x="276" y="44" width="128" height="176" rx="18" fill="#FFFCF6" stroke="#1B2420" stroke-width="2"></rect>
+            <circle cx="302" cy="70" r="10" fill="#6FD3AD"></circle>
+            <path d="M297 70 L300.5 73.5 L307 66.5" fill="none" stroke="#1B2420" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <rect x="320" y="65" width="66" height="10" rx="5" fill="#1B2420"></rect>
+            <rect x="292" y="98" width="96" height="9" rx="4.5" fill="#434845"></rect>
+            <rect x="292" y="118" width="84" height="9" rx="4.5" fill="#434845"></rect>
+            <rect x="292" y="138" width="90" height="9" rx="4.5" fill="#434845"></rect>
+            <rect x="292" y="172" width="96" height="28" rx="14" fill="#F2B544"></rect>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How it works (01, 02, 03) -->
+    <section id="how-it-works" aria-labelledby="how-heading" class="flex flex-col gap-gutter-lg">
+      <div class="glass-surface rounded-xl px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 id="how-heading" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface hc-solid-text" data-design-text-token="headline-lg">How it works</h2>
+        <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface hc-solid-text" data-design-text-token="body-md">Three calm steps from dense text to offline study.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- 01 Paste -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-surface glass-sheen rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between">
+            <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">01</span>
+            <span class="w-11 h-11 rounded-full bg-amber/25 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">content_paste</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Paste</h3>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Drop in up to 8,000 characters of textbook text or class notes in English, French, or Arabic.</p>
+          </div>
+        </article>
+
+        <!-- 02 Simplify -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-surface glass-sheen rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between">
+            <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">02</span>
+            <span class="w-11 h-11 rounded-full bg-mint/25 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">auto_awesome</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Simplify</h3>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Turn long sentences into short paragraphs, key points, and plain-language vocabulary.</p>
+          </div>
+        </article>
+
+        <!-- 03 Take it offline -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="glass-surface glass-sheen rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between">
+            <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">03</span>
+            <span class="w-11 h-11 rounded-full bg-coral/25 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">offline_pin</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Take it offline</h3>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Listen aloud on the page or save a lightweight file that opens without internet.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Workspace & 5. Result Card -->
+    <section id="workspace" aria-labelledby="workspace-heading" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 id="workspace-heading" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface hc-solid-text bg-light-surface/90 dark:bg-dark-surface/90 px-4 py-1.5 rounded-full" data-design-text-token="headline-lg">Lesson workspace</h2>
+
+        <!-- Interactive State Preview Switcher (Empty, Loading, Result, Error) -->
+        <div role="group" aria-label="Preview workspace state" class="glass-surface rounded-full p-1.5 flex flex-wrap items-center gap-1">
+          <button type="button" onclick="setState(&#39;empty&#39;)" data-state-btn="empty" class="min-h-touch-min px-4 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Empty</button>
+          <button type="button" onclick="setState(&#39;loading&#39;)" data-state-btn="loading" class="min-h-touch-min px-4 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Loading</button>
+          <button type="button" onclick="setState(&#39;result&#39;)" data-state-btn="result" class="min-h-touch-min px-4 rounded-full font-label text-label-sm bg-amber text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">Result</button>
+          <button type="button" onclick="setState(&#39;error&#39;)" data-state-btn="error" class="min-h-touch-min px-4 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Error</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Input Workspace (96% opaque reading surface) -->
+        <div class="lg:col-span-5 reading-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Paste your lesson</span>
+              <span id="char-count" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-sm">412 / 8,000</span>
+            </div>
+            <textarea id="lesson-input" rows="8" maxlength="8000" oninput="updateCharCount()" aria-describedby="privacy-note" placeholder="Paste textbook paragraphs, study notes, or an article here..." class="w-full rounded-md bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md p-gutter-md border-2 border-light-outline-variant dark:border-dark-outline-variant focus:border-deep-forest dark:focus:border-amber focus:ring-2 focus:ring-amber">Photosynthesis is the biochemical process by which photoautotrophic organisms, predominantly vascular plants and cyanobacteria, transduce electromagnetic solar radiation into chemical potential energy stored within carbohydrate bonds, releasing molecular oxygen as a metabolic byproduct.</textarea>
+            <span id="privacy-note" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">shield</span>
+              <span>Do not include personal information</span>
+            </span>
+          </label>
+
+          <!-- Language Selector -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Lesson language</span>
+            <div role="group" aria-label="Lesson language" class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" onclick="setLanguage(&#39;en&#39;)" data-lang-btn="en" aria-pressed="true" class="min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-deep-forest text-warm-cream border-2 border-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">English</button>
+              <button type="button" onclick="setLanguage(&#39;fr&#39;)" data-lang-btn="fr" aria-pressed="false" class="min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Français</button>
+              <button type="button" onclick="setLanguage(&#39;ar&#39;)" data-lang-btn="ar" aria-pressed="false" class="font-arabic min-h-touch-min rounded-DEFAULT font-bold text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">العربية</button>
+            </div>
+          </div>
+
+          <!-- Level Selector -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Reading level</span>
+            <div role="group" aria-label="Reading level" class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" onclick="setLevel(&#39;simple&#39;)" data-level-btn="simple" aria-pressed="true" class="min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-deep-forest text-warm-cream border-2 border-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Simple</button>
+              <button type="button" onclick="setLevel(&#39;very-simple&#39;)" data-level-btn="very-simple" aria-pressed="false" class="min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Very simple</button>
+            </div>
+          </div>
+
+          <!-- Simplify CTA -->
+          <button type="button" onclick="triggerSimplify()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="skeuo-amber min-h-touch-min w-full py-3.5 px-gutter-lg rounded-full text-deep-forest font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-forest">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Simplify</span>
+          </button>
+        </div>
+
+        <!-- Right: 5. Result Card (Opaque >= 92%, supports Empty, Loading, Result, Error) -->
+        <div class="lg:col-span-7">
+          <!-- STATE: EMPTY -->
+          <article id="state-empty" hidden class="reading-surface rounded-xl p-gutter-xl flex flex-col items-center text-center gap-gutter-md min-h-[420px] justify-center">
+            <span class="w-16 h-16 rounded-full bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">menu_book</span>
+            </span>
+            <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Your simplified lesson appears here</h3>
+            <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-md" data-design-text-token="body-md">
+              Paste a paragraph on the left, choose English, Français, or العربية, and press Simplify.
+            </p>
+            <button type="button" onclick="loadSampleAndScroll()" class="skeuo-surface min-h-touch-min px-gutter-lg py-2.5 rounded-full font-label text-label-lg text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">
+              <span data-design-text-token="label-lg">Load a sample lesson</span>
+            </button>
+          </article>
+
+          <!-- STATE: LOADING (Soft skeleton loader) -->
+          <article id="state-loading" hidden aria-live="polite" aria-busy="true" class="reading-surface rounded-xl p-gutter-xl flex flex-col gap-gutter-lg min-h-[420px]">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="h-8 w-2/3 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">hourglass_top</span>
+                <span>Simplifying...</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="h-5 w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              <div class="h-5 w-11/12 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              <div class="h-5 w-4/5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="h-5 w-full rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              <div class="h-5 w-5/6 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+            </div>
+            <div class="h-24 w-full rounded-lg bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+          </article>
+
+          <!-- STATE: ERROR -->
+          <article id="state-error" hidden role="alert" class="reading-surface rounded-xl p-gutter-xl flex flex-col items-start gap-gutter-md min-h-[420px] justify-center border-2 border-light-error dark:border-dark-error">
+            <div class="flex items-center gap-gutter-sm text-light-error dark:text-dark-error">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">error</span>
+              <h3 class="font-headline text-headline-md" data-design-text-token="headline-md">We couldn&#39;t simplify that yet</h3>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface max-w-prose" data-design-text-token="body-md">
+              Your connection dropped or the text box is empty. Your pasted lesson is still safe—check your text and try again.
+            </p>
+            <button type="button" onclick="triggerSimplify()" class="skeuo-amber min-h-touch-min px-gutter-lg py-3 rounded-full text-deep-forest font-label text-label-lg inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg">Try again</span>
+            </button>
+          </article>
+
+          <!-- STATE: RESULT -->
+          <article id="state-result" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="reading-surface rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span id="result-badge" class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+                  <span>English • Simple</span>
+                </span>
+                <h3 id="result-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">How Plants Make Food (Photosynthesis)</h3>
+              </div>
+
+              <!-- Listen and Stop buttons -->
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="listen-btn" onclick="startListening()" class="skeuo-mint min-h-touch-min px-gutter-md py-2.5 rounded-full text-deep-forest font-label text-label-lg inline-flex items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_up</span>
+                  <span data-design-text-token="label-lg">Listen</span>
+                </button>
+                <button type="button" id="stop-btn" onclick="stopListening()" class="skeuo-surface min-h-touch-min px-gutter-md py-2.5 rounded-full text-deep-forest font-label text-label-lg inline-flex items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">stop</span>
+                  <span data-design-text-token="label-lg">Stop</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Short paragraphs (Paragraph 1 glows gently with sound wave when listening) -->
+            <div id="result-paragraphs" class="flex flex-col gap-gutter-md">
+              <div id="para-0" class="p-gutter-md rounded-lg transition-colors duration-surface-enter bg-mint/15 border border-mint/40">
+                <div class="flex items-center justify-between gap-gutter-sm mb-1" id="wave-0">
+                  <span class="font-label text-label-sm text-light-success dark:text-dark-success flex items-center gap-1.5">
+                    <span class="inline-flex items-end gap-0.5 h-3.5" aria-hidden="true">
+                      <span class="wave-bar w-1 h-2 bg-light-success dark:bg-dark-success rounded-full"></span>
+                      <span class="wave-bar w-1 h-3.5 bg-light-success dark:bg-dark-success rounded-full" style="animation-delay: 140ms;"></span>
+                      <span class="wave-bar w-1 h-2.5 bg-light-success dark:bg-dark-success rounded-full" style="animation-delay: 260ms;"></span>
+                    </span>
+                    <span>Reading aloud</span>
+                  </span>
+                </div>
+                <p class="reading-copy font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-md">
+                  Plants make their own food using sunlight, water, and air. Green leaves catch sunlight just like tiny solar panels.
+                </p>
+              </div>
+
+              <div id="para-1" class="p-gutter-md rounded-lg transition-colors duration-surface-enter">
+                <p class="reading-copy font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-md">
+                  Inside the leaf, sunlight turns water and carbon dioxide into sugar for energy. As a bonus, the plant releases fresh oxygen into the air we breathe.
+                </p>
+              </div>
+            </div>
+
+            <!-- Key points -->
+            <div class="rounded-lg bg-light-surface-container/70 dark:bg-dark-surface-container/70 p-gutter-md flex flex-col gap-gutter-sm">
+              <h4 id="keypoints-heading" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Key points</h4>
+              <ul id="result-keypoints" class="flex flex-col gap-gutter-xs list-disc ps-5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <li>Sunlight powers food-making inside green leaves.</li>
+                <li>Plants take in water and carbon dioxide to build sugar.</li>
+                <li>Oxygen is released back into the air for us to breathe.</li>
+              </ul>
+            </div>
+
+            <!-- Expandable "Words to know" -->
+            <details class="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+              <summary id="words-heading" class="min-h-touch-min flex items-center justify-between cursor-pointer font-title text-title-md text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">
+                <span>Words to know (3)</span>
+                <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+              </summary>
+              <dl id="result-words" class="pt-gutter-md flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <div><dt class="font-bold inline">Photosynthesis:</dt> <dd class="inline">The way plants use light to make food.</dd></div>
+                <div><dt class="font-bold inline">Carbohydrate:</dt> <dd class="inline">A simple sugar that gives living things energy.</dd></div>
+                <div><dt class="font-bold inline">Byproduct:</dt> <dd class="inline">Something extra made during a process, like oxygen.</dd></div>
+              </dl>
+            </details>
+
+            <!-- Download for offline button with file size -->
+            <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <button type="button" onclick="confirmOfflineSave()" class="skeuo-amber min-h-touch-min px-gutter-lg py-3 rounded-full text-deep-forest font-label text-label-lg inline-flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">download_for_offline</span>
+                <span data-design-text-token="label-lg">Download for offline (14 KB)</span>
+              </button>
+              <span id="offline-status" role="status" class="font-label text-label-sm text-light-success dark:text-dark-success flex items-center gap-1.5" hidden>
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+                <span>Saved for offline reading (14 KB)</span>
+              </span>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Reading Settings -->
+    <section aria-labelledby="settings-heading" class="glass-surface rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h2 id="settings-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Reading settings</h2>
+        <p class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Adjust text size, line spacing, or contrast anytime.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-center">
+        <!-- Text size slider -->
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Text size</span>
+            <span id="size-value" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">18px</span>
+          </div>
+          <div class="min-h-touch-min flex items-center">
+            <input id="text-size-slider" type="range" min="18" max="26" value="18" step="1" oninput="updateReadingStyle()" class="skeuo-slider w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
+          </div>
+        </label>
+
+        <!-- Line spacing slider -->
+        <label data-component-id="slider-discrete" data-component-type="slider" data-component-variant="discrete" class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Line spacing</span>
+            <span id="spacing-value" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1.6×</span>
+          </div>
+          <div class="min-h-touch-min flex items-center">
+            <input id="line-spacing-slider" type="range" min="1.5" max="2.1" value="1.6" step="0.1" oninput="updateReadingStyle()" class="skeuo-slider w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber">
+          </div>
+        </label>
+
+        <!-- Theme switch -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Display theme</span>
+          <div role="group" aria-label="Display theme" class="grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" onclick="setTheme(&#39;light&#39;)" data-theme-btn="light" class="min-h-touch-min rounded-full font-label text-label-sm bg-amber text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">Light</button>
+            <button type="button" onclick="setTheme(&#39;dark&#39;)" data-theme-btn="dark" class="min-h-touch-min rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber">Dark</button>
+            <button type="button" onclick="setTheme(&#39;high-contrast&#39;)" data-theme-btn="high-contrast" class="min-h-touch-min rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest">High contrast</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Footer -->
+    <footer class="glass-surface rounded-xl px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hc-solid-text" data-design-text-token="label-lg">Built by students for Ryze Hacks 2026</p>
+      <p class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hc-solid-text" data-design-text-token="label-sm">Offline-first • WCAG 2.2 AA • English, Français, العربية</p>
+    </footer>
+  </main>
+
+  <script>
+    const lessons = {
+      en: {
+        dir: 'ltr',
+        badge: 'English • Simple',
+        title: 'How Plants Make Food (Photosynthesis)',
+        p0: 'Plants make their own food using sunlight, water, and air. Green leaves catch sunlight just like tiny solar panels.',
+        p1: 'Inside the leaf, sunlight turns water and carbon dioxide into sugar for energy. As a bonus, the plant releases fresh oxygen into the air we breathe.',
+        keypointsTitle: 'Key points',
+        keypoints: [
+          'Sunlight powers food-making inside green leaves.',
+          'Plants take in water and carbon dioxide to build sugar.',
+          'Oxygen is released back into the air for us to breathe.'
+        ],
+        wordsTitle: 'Words to know (3)',
+        words: [
+          ['Photosynthesis:', 'The way plants use light to make food.'],
+          ['Carbohydrate:', 'A simple sugar that gives living things energy.'],
+          ['Byproduct:', 'Something extra made during a process, like oxygen.']
+        ]
+      },
+      fr: {
+        dir: 'ltr',
+        badge: 'Français • Simple',
+        title: 'Comment les plantes fabriquent leur nourriture',
+        p0: 'Les plantes fabriquent leur propre nourriture grâce au soleil, à l’eau et à l’air. Les feuilles vertes captent la lumière comme de petits panneaux solaires.',
+        p1: 'Dans la feuille, la lumière transforme l’eau et le dioxyde de carbone en sucre. En plus, la plante libère de l’oxygène frais dans l’air.',
+        keypointsTitle: 'Points clés',
+        keypoints: [
+          'La lumière du soleil donne l’énergie aux feuilles vertes.',
+          'La plante utilise l’eau et le dioxyde de carbone pour créer du sucre.',
+          'De l’oxygène est libéré dans l’air que nous respirons.'
+        ],
+        wordsTitle: 'Mots à connaître (3)',
+        words: [
+          ['Photosynthèse :', 'La façon dont les plantes utilisent la lumière pour se nourrir.'],
+          ['Glucide :', 'Un sucre simple qui donne de l’énergie.'],
+          ['Oxygène :', 'Le gaz frais libéré par les feuilles.']
+        ]
+      },
+      ar: {
+        dir: 'rtl',
+        badge: 'العربية • بسيط',
+        title: 'كيف تصنع النباتات غذاءها (البناء الضوئي)',
+        p0: 'تصنع النباتات غذاءها بنفسها باستخدام ضوء الشمس والماء والهواء. تلتقط الأوراق الخضراء ضوء الشمس مثل ألواح شمسية صغيرة.',
+        p1: 'داخل الورقة، يحوّل ضوء الشمس الماء وثاني أكسيد الكربون إلى سكر للطاقة. وفي المقابل، يطلق النبات أكسجيناً نقياً في الهواء.',
+        keypointsTitle: 'النقاط الأساسية',
+        keypoints: [
+          'يمد ضوء الشمس الأوراق الخضراء بالطاقة اللازمة.',
+          'يستخدم النبات الماء وثاني أكسيد الكربون لصنع السكر.',
+          'ينطلق الأكسجين في الهواء لنتنفسه.'
+        ],
+        wordsTitle: 'كلمات مهمة (3)',
+        words: [
+          ['البناء الضوئي:', 'طريقة صنع النبات لغذائه باستخدام الضوء.'],
+          ['الكربوهيدرات:', 'سكر بسيط يمنح الكائنات الحية الطاقة.'],
+          ['الأكسجين:', 'غاز نقي تطلقه الأوراق في الهواء.']
+        ]
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setTheme(mode) {
+      const html = document.documentElement;
+      html.classList.remove('dark');
+      html.removeAttribute('data-theme');
+      if (mode === 'dark') html.classList.add('dark');
+      if (mode === 'high-contrast') html.setAttribute('data-theme', 'high-contrast');
+
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-btn') === mode;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'min-h-touch-min px-3 rounded-full font-label text-label-sm bg-amber text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest'
+          : 'min-h-touch-min px-3 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber';
+      });
+    }
+
+    function setState(state) {
+      ['empty', 'loading', 'result', 'error'].forEach(s => {
+        const el = document.getElementById('state-' + s);
+        if (el) el.hidden = (s !== state);
+      });
+      document.querySelectorAll('[data-state-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-state-btn') === state;
+        btn.className = active
+          ? 'min-h-touch-min px-4 rounded-full font-label text-label-sm bg-amber text-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-deep-forest'
+          : 'min-h-touch-min px-4 rounded-full font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber';
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const data = lessons[lang];
+      const card = document.getElementById('state-result');
+      card.setAttribute('dir', data.dir);
+      card.classList.toggle('font-arabic', lang === 'ar');
+
+      document.getElementById('result-badge').querySelector('span:last-child').textContent = data.badge;
+      document.getElementById('result-title').textContent = data.title;
+      document.getElementById('para-0').querySelector('p').textContent = data.p0;
+      document.getElementById('para-1').querySelector('p').textContent = data.p1;
+      document.getElementById('keypoints-heading').textContent = data.keypointsTitle;
+      document.getElementById('result-keypoints').innerHTML = data.keypoints.map(k => `<li>${k}</li>`).join('');
+      document.getElementById('words-heading').querySelector('span:first-child').textContent = data.wordsTitle;
+      document.getElementById('result-words').innerHTML = data.words.map(([w, d]) => `<div><dt class="font-bold inline">${w}</dt> <dd class="inline">${d}</dd></div>`).join('');
+
+      document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-lang-btn') === lang;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? (btn.getAttribute('data-lang-btn') === 'ar' ? 'font-arabic font-bold ' : 'font-label ') + 'min-h-touch-min rounded-DEFAULT text-label-lg bg-deep-forest text-warm-cream border-2 border-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber'
+          : (btn.getAttribute('data-lang-btn') === 'ar' ? 'font-arabic font-bold ' : 'font-label ') + 'min-h-touch-min rounded-DEFAULT text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber';
+      });
+    }
+
+    function setLevel(level) {
+      document.querySelectorAll('[data-level-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-level-btn') === level;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-deep-forest text-warm-cream border-2 border-deep-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber'
+          : 'min-h-touch-min rounded-DEFAULT font-label text-label-lg bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber';
+      });
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('lesson-input').value.length;
+      document.getElementById('char-count').textContent = `${len.toLocaleString()} / 8,000`;
+    }
+
+    function triggerSimplify() {
+      const val = document.getElementById('lesson-input').value.trim();
+      if (!val) { setState('error'); return; }
+      setState('loading');
+      setTimeout(() => setState('result'), 550);
+    }
+
+    function loadSampleAndScroll() {
+      setState('result');
+      document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function startListening() {
+      document.getElementById('para-0').classList.add('bg-mint/15', 'border', 'border-mint/40');
+      document.getElementById('wave-0').hidden = false;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(document.getElementById('para-0').querySelector('p').textContent);
+          u.lang = currentLang === 'ar' ? 'ar-SA' : currentLang === 'fr' ? 'fr-FR' : 'en-US';
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function stopListening() {
+      document.getElementById('para-0').classList.remove('bg-mint/15', 'border', 'border-mint/40');
+      document.getElementById('wave-0').hidden = true;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function confirmOfflineSave() {
+      document.getElementById('offline-status').hidden = false;
+    }
+
+    function updateReadingStyle() {
+      const size = document.getElementById('text-size-slider').value;
+      const spacing = document.getElementById('line-spacing-slider').value;
+      document.getElementById('size-value').textContent = `${size}px`;
+      document.getElementById('spacing-value').textContent = `${spacing}×`;
+      document.querySelectorAll('.reading-copy').forEach(p => {
+        p.style.fontSize = `${size}px`;
+        p.style.lineHeight = spacing;
+      });
+    }
+  </script>
+
+
+</body></html>
