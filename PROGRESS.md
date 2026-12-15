@@ -37,7 +37,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déployée, testée en vrai) |
 | 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ✅ 3d5166b (déployée, testée en vrai) |
-| 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | 🔄 ahmed · 2026-12-15 16:56 |
+| 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | ✅ 49c6730 (testée en vrai, EN + AR) |
 | 17 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM | Déployer la fonction | ⬜ |
 | 18 | Écran d'import (DESIGN.md §5 écran 2) : bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
 | 19 | Textes longs : découpage en blocs au-delà de 8 000 caractères, limite 60 000 | test avec faux LLM sur un texte de 60 000 caractères | | ⬜ |
@@ -47,6 +47,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 17:20 | ahmed | 16 | Texte collé branché sur les fonctions : analyse (10 s), adaptation générée quand l'élève bloque (écran d'attente), erreurs en message simple + « Try again » / « Use a demo lesson » ; parcours réel vérifié (anglais et arabe RTL, 3 thèmes, 360 px, panne simulée) | 49c6730 |
 | 2026-12-15 16:55 | ahmed | 15 | Edge Function `adapt-section` (4 types, schéma partagé, cache + limites communs dans `_shared/guarded.ts`), déployée et testée en vrai : les 4 types répondent (3,6 à 76 s) | 3d5166b |
 | 2026-12-15 07:13 | ahmed | 14 | Edge Function `analyze-lesson` : paragraphes numérotés côté serveur (texte jamais réécrit), le LLM choisit les débuts de section et écrit les questions, validation Zod partagée + 1 nouvel essai, limite par visiteur / plafond journalier / cache en Postgres ; 25 tests avec faux LLM | d3f01a2 |
 | 2026-12-15 01:07 | ahmed | 12 | Carte des obstacles (localStorage, revalidée par Zod, page /map) + panneau Réglages de lecture (CDK Dialog : taille, interligne, thème) ; routes lazy préchargées. **Boucle complète en Demo mode** | 6ef9f2e |
@@ -102,14 +103,18 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - ADAPT d'un texte collé : l'adaptation est générée **quand l'élève bloque** (1 appel par type essayé), pas les 4 à l'avance : 4 fois moins de quota et analyse plus rapide ; en échange, un écran d'attente au moment de l'adaptation.
 - Classification des textes collés : on garde le classifieur par règles (pas d'appel LLM en plus) : il est déterministe, explicable au jury et sans attente ; l'hypothèse est vérifiée par la question suivante. La partie « classification aidée par le LLM » de l'étape 15 est donc volontairement coupée.
 - LANGUAGE d'un texte collé : traduction dans les deux autres langues de l'app (EN/FR/AR), un paragraphe traduit par paragraphe original.
+- Appels aux fonctions : un seul service `AiApi` (`src/app/core/ai-api.ts`) ; toute erreur devient un `AiError` avec un message pour l'élève (jamais d'erreur brute). Délai max 150 s côté front. URL des fonctions dans le token `AI_FUNCTIONS_URL` (l'URL publique n'est pas un secret).
+- Texte trop court (< 120 caractères) : refusé dans le navigateur, message sous la zone de texte, sans appel à l'IA.
+- Adaptation d'un texte collé : événement `ADAPTATION_LOADED` dans la machine ; `LessonFlowService` la demande en phase ADAPT, et un numéro de requête ignore les réponses arrivées trop tard. En cas d'échec : carte d'erreur, « Try again » relance la même demande.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
 
+- Gemini gratuit saturé : le 2026-12-15, une analyse (cours en arabe) a échoué après ~90 s, puis le même texte a réussi en 11 s. L'élève voit une carte d'erreur claire et peut renvoyer ou prendre un cours de démo.
 - Gemini gratuit est parfois lent : une adaptation LANGUAGE a pris 76 s (modèle saturé, passage au suivant). Le contenu généré peut contenir des erreurs (un exemple faux a été vu puis le prompt corrigé) : c'est une aide, à présenter comme telle.
 - Étapes 17 à 19 (nouveau périmètre : PDF/photo, textes longs) : le 2026-12-15, la version de PROJECT.md (§4 points 10-11) et de DESIGN.md (§5 écran 2) annoncée par l'équipe n'était pas encore enregistrée dans le repo. Ces étapes commencent quand elle l'est.
 - Étape 14 : déployée et testée sur le projet Supabase `gtmxwdoscijeurysabpe` (2026-12-15) : vrai cours en 7 s (HTTP 200), 2e appel identique en 0,8 s (cache), erreurs 400/405/CORS ok. Pas encore testé en vrai : la limite par visiteur (10/h) et le plafond journalier (200). La clé Gemini est dans les secrets Supabase ; l'ancienne clé, apparue dans la conversation, doit être supprimée dans AI Studio (👤).
-- Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). À l'étape 16, afficher sous la zone de texte « Free AI service: Google may read what you paste. Paste lesson text only. » (à confirmer par l'équipe). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
+- Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). Note affichée sous la zone de texte depuis l'étape 16 (« Free AI service: Google may read what you send… »). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
 - Étape 13 (👤) : `netlify.toml` est prêt ; il reste à créer le compte Netlify et à importer le repo (voir le rapport de la session du 15/12).
 - Traductions FR/AR des cours de démo écrites par l'IA : à faire relire par un membre arabophone/francophone avant la vidéo (👤).
 
