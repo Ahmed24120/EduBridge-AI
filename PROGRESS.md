@@ -36,7 +36,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 | 12 | Carte des obstacles en fin de cours (localStorage) + panneau Réglages de lecture (taille, interligne, thème) | build + test du service de stockage | | ✅ 6ef9f2e |
 | 13 | Déploiement du front (Netlify ou Vercel) avec Demo mode | le lien public s'ouvre | Créer le compte et connecter le repo | 👤 config prête (`netlify.toml`, aa218e1) |
 | 14 | Supabase Edge Function `analyze-lesson` : texte collé → sections + questions (JSON validé), rate limit + plafond journalier | test local de la fonction avec un faux LLM | Créer le projet Supabase, mettre la clé LLM dans les secrets | ✅ d3f01a2 (déployée, testée en vrai) |
-| 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | 🔄 ahmed · 2026-12-15 07:15 |
+| 15 | Edge Function `adapt-section` (adaptation d'un texte collé) + classification aidée par le LLM ; repli automatique sur le Demo mode en cas d'erreur | test local avec faux LLM + test du repli | Déployer la fonction | ✅ 3d5166b (déployée, testée en vrai) |
 | 16 | Brancher le front sur les fonctions pour les textes collés (analyse + adaptations), erreurs claires + « Use a demo lesson » | parcours complet avec un vrai texte (pas seulement le faux LLM) | | ⬜ |
 | 17 | Edge Function `extract-text` : PDF/JPG/PNG → texte (10 Mo max, rien n'est stocké) | test local avec faux LLM | Déployer la fonction | ⬜ |
 | 18 | Écran d'import (DESIGN.md §5 écran 2) : bouton fichier, caméra sur mobile, glisser-déposer, texte extrait modifiable, clavier | build + test du composant + 360px, 3 thèmes, arabe RTL | | ⬜ |
@@ -47,6 +47,7 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-15 16:55 | ahmed | 15 | Edge Function `adapt-section` (4 types, schéma partagé, cache + limites communs dans `_shared/guarded.ts`), déployée et testée en vrai : les 4 types répondent (3,6 à 76 s) | 3d5166b |
 | 2026-12-15 07:13 | ahmed | 14 | Edge Function `analyze-lesson` : paragraphes numérotés côté serveur (texte jamais réécrit), le LLM choisit les débuts de section et écrit les questions, validation Zod partagée + 1 nouvel essai, limite par visiteur / plafond journalier / cache en Postgres ; 25 tests avec faux LLM | d3f01a2 |
 | 2026-12-15 01:07 | ahmed | 12 | Carte des obstacles (localStorage, revalidée par Zod, page /map) + panneau Réglages de lecture (CDK Dialog : taille, interligne, thème) ; routes lazy préchargées. **Boucle complète en Demo mode** | 6ef9f2e |
 | 2026-12-15 01:02 | ahmed | 11 | Carte « Barrier cleared » (annoncée, icône douce) + carte honnête « Still hard, and that's okay » avec les stratégies essayées ; nouvel échec → autre stratégie | 319d17c |
@@ -98,10 +99,14 @@ Les étapes 1 à 12 donnent un produit complet qui marche **en Demo mode, sans b
 - Mauvaise sortie du LLM : 1 nouvel essai avec l'erreur de validation, puis erreur claire (le front propose les cours de démo). Pas de nouvel essai si le LLM est indisponible.
 - Limites sans comptes : hash SHA-256 (sel secret + jour + IP), jamais l'IP ; 10 appels/heure/visiteur, 200 appels IA/jour pour toute l'app (réglables par secrets). Si la base ne répond pas, on n'appelle pas l'IA. Cache par texte identique (pas de quota consommé).
 - `@anthropic-ai/sdk` en devDependency seulement pour vérifier les types et tester la fonction en local ; il n'entre jamais dans le bundle du front. Tests des fonctions : `npm run test:functions` (Vitest + tsc, sans Deno).
+- ADAPT d'un texte collé : l'adaptation est générée **quand l'élève bloque** (1 appel par type essayé), pas les 4 à l'avance : 4 fois moins de quota et analyse plus rapide ; en échange, un écran d'attente au moment de l'adaptation.
+- Classification des textes collés : on garde le classifieur par règles (pas d'appel LLM en plus) : il est déterministe, explicable au jury et sans attente ; l'hypothèse est vérifiée par la question suivante. La partie « classification aidée par le LLM » de l'étape 15 est donc volontairement coupée.
+- LANGUAGE d'un texte collé : traduction dans les deux autres langues de l'app (EN/FR/AR), un paragraphe traduit par paragraphe original.
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
 
+- Gemini gratuit est parfois lent : une adaptation LANGUAGE a pris 76 s (modèle saturé, passage au suivant). Le contenu généré peut contenir des erreurs (un exemple faux a été vu puis le prompt corrigé) : c'est une aide, à présenter comme telle.
 - Étapes 17 à 19 (nouveau périmètre : PDF/photo, textes longs) : le 2026-12-15, la version de PROJECT.md (§4 points 10-11) et de DESIGN.md (§5 écran 2) annoncée par l'équipe n'était pas encore enregistrée dans le repo. Ces étapes commencent quand elle l'est.
 - Étape 14 : déployée et testée sur le projet Supabase `gtmxwdoscijeurysabpe` (2026-12-15) : vrai cours en 7 s (HTTP 200), 2e appel identique en 0,8 s (cache), erreurs 400/405/CORS ok. Pas encore testé en vrai : la limite par visiteur (10/h) et le plafond journalier (200). La clé Gemini est dans les secrets Supabase ; l'ancienne clé, apparue dans la conversation, doit être supprimée dans AI Studio (👤).
 - Offre gratuite Gemini : Google peut utiliser et faire relire le texte envoyé (conditions « Unpaid Services »). À l'étape 16, afficher sous la zone de texte « Free AI service: Google may read what you paste. Paste lesson text only. » (à confirmer par l'équipe). Les limites gratuites par minute/jour des modèles texte n'ont pas pu être confirmées dans la documentation.
