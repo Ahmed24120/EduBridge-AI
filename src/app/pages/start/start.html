@@ -62,7 +62,12 @@
           [value]="text()"
           (input)="onInput($event)"
         ></textarea>
-        <p id="lesson-count" class="text-label-sm text-muted">{{ count().toLocaleString('en') }} / {{ maxCharsLabel }} characters</p>
+        <p id="lesson-count" class="text-label-sm text-muted">
+          {{ count().toLocaleString('en') }} / {{ maxCharsLabel }} characters
+          @if (isLong()) {
+            · Long text: you will study it in parts, one after the other.
+          }
+        </p>
         @if (imported(); as info) {
           <p id="import-note" class="import__note text-body-md">
             <app-icon name="help" size="24px" />

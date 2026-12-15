@@ -36,3 +36,8 @@
   background: var(--on-surface);
   transition: width var(--dur-surface) var(--ease-standard);
 }
+
+.lesson__part {
+  margin: 0;
+  color: var(--on-surface-muted);
+}

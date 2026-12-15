@@ -3,7 +3,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { BarrierMapStore } from '../../core/barrier-map.store';
 import { AiError } from '../../core/ai-api';
-import { LessonAnalyzer } from '../../core/lesson-analyzer';
+import { LessonParts } from '../../core/lesson-parts';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
 import { Icon } from '../../shared/icon/icon';
 import { HelpLanguageService } from '../../core/help-language.service';
@@ -26,7 +26,7 @@ interface LanguageChoice {
 })
 export class Start {
   private readonly announcer = inject(LiveAnnouncer);
-  private readonly analyzer = inject(LessonAnalyzer);
+  private readonly parts = inject(LessonParts);
   private readonly flow = inject(LessonFlowService);
   private readonly router = inject(Router);
   private readonly extractor = inject(TextExtractor);
@@ -68,6 +68,8 @@ export class Start {
   protected readonly dragging = signal(false);
 
   protected readonly count = computed(() => this.text().length);
+  /** Longer than one lesson: it will be studied in parts of at most MAX_LESSON_CHARS characters. */
+  protected readonly isLong = computed(() => this.text().trim().length > MAX_LESSON_CHARS);
   protected readonly textDir = computed(() => (this.textLanguage() === 'ar' ? 'rtl' : 'ltr'));
   protected readonly describedBy = computed(
     () =>
@@ -99,21 +101,17 @@ export class Start {
       this.showFieldError('Paste some lesson text first.');
       return;
     }
-    // Until long texts are split into parts (step 23), one analysis takes one chapter.
-    if (this.text().trim().length > MAX_LESSON_CHARS) {
-      this.showFieldError(
-        `This text is too long for one lesson. Keep one part of it (up to ${MAX_LESSON_CHARS.toLocaleString('en')} characters), then start.`,
-      );
-      return;
-    }
 
     this.fieldError.set(null);
     this.serviceError.set(null);
     this.busy.set(true);
-    void this.announcer.announce('Preparing your lesson. This can take up to a minute.');
+    void this.announcer.announce(
+      this.isLong()
+        ? 'Your text is long, so it will be studied in parts. Preparing the first part. This can take up to a minute.'
+        : 'Preparing your lesson. This can take up to a minute.',
+    );
     try {
-      const lesson = await this.analyzer.analyze(this.text(), this.textLanguage());
-      this.flow.start(lesson);
+      await this.parts.start(this.text(), this.textLanguage());
       await this.router.navigate(['/lesson']);
     } catch (error) {
       if (error instanceof AiError && error.kind === 'too-short') {

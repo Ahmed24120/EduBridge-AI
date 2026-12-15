@@ -1,5 +1,6 @@
 import { WordBubbleHost } from '../../shared/words/word-bubble-host';
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
+import { LessonParts } from '../../core/lesson-parts';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { AdaptationView } from './adaptation-view';
 import { LessonMap } from './lesson-map';
@@ -16,6 +17,9 @@ import { SectionReader } from './section-reader';
 })
 export class LessonPage {
   protected readonly flow = inject(LessonFlowService);
+  /** "Part 2 of 5" when the lesson is one part of a long text. */
+  protected readonly part = inject(LessonParts).current;
+  private readonly title = viewChild<ElementRef<HTMLElement>>('lessonTitle');
   protected readonly progressText = computed(() => {
     const p = this.flow.progress();
     return p ? `Section ${p.current} of ${p.total}` : '';
@@ -29,4 +33,16 @@ export class LessonPage {
     const p = this.flow.progress();
     return p ? (p.current / p.total) * 100 : 0;
   });
+
+  constructor() {
+    // A new part starts on the same page: move focus to its title so screen readers announce it.
+    let lastId: string | null = null;
+    effect(() => {
+      const id = this.flow.lesson()?.id ?? null;
+      if (lastId !== null && id !== null && id !== lastId) {
+        queueMicrotask(() => this.title()?.nativeElement.focus());
+      }
+      lastId = id;
+    });
+  }
 }
