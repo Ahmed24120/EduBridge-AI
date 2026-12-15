@@ -1,0 +1,147 @@
+// Design tokens — DESIGN.md §2. Do not add colours, fonts, shadows or motion that are not in DESIGN.md.
+// Themes are switched with the `data-theme` attribute on <html> (see ThemeService).
+
+:root {
+  // Brand colours
+  --deep-forest: #1b2420;
+  --warm-cream: #f6f1e4;
+  --amber: #f2b544; // never as text on a light background
+  --amber-edge: #bd8714;
+  --mint: #6fd3ad; // never as text on a light background
+  --mint-deep: #006c50;
+  --coral: #e8735a; // decoration only
+  --coral-deep: #822715;
+
+  // Typography
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-arabic: 'Cairo', 'Atkinson Hyperlegible', sans-serif;
+
+  // Reading settings (student controlled, step 12): size 18–26px, leading 1.5–2.1
+  --reading-size: 20px;
+  --reading-leading: 1.6;
+
+  // Shape
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  // Spacing
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-section: 56px;
+  --page-margin: 20px;
+  --touch-min: 44px;
+
+  // Motion
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 150ms;
+  --dur-sheen: 450ms;
+  --dur-surface: 500ms;
+  --dur-word: 550ms;
+}
+
+// ---------- Light (default) ----------
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --surface: #f6f1e4;
+  --surface-reading: #fffcf6;
+  --surface-container: #ebe6d8;
+  --on-surface: #1b2420;
+  --on-surface-muted: #434845;
+  --outline: #737875;
+  --outline-variant: #cbc6ba;
+  --focus-ring: #1b2420;
+  --focus-halo: transparent;
+  --success: #006c50;
+  --success-container: #bcffe1;
+  --error: #ba1a1a;
+  --error-container: #ffdad6;
+  --status-border: transparent;
+
+  // Barrier badges (always with icon + label)
+  --barrier-vocabulary-bg: #ffdeab;
+  --barrier-vocabulary-fg: #5c3d00;
+  --barrier-vocabulary-border: transparent;
+  --barrier-language-bg: #bcffe1;
+  --barrier-language-fg: #002116;
+  --barrier-language-border: transparent;
+  --barrier-prerequisite-bg: #ffdad0;
+  --barrier-prerequisite-fg: #822715;
+  --barrier-prerequisite-border: transparent;
+  --barrier-density-bg: #e0dbcc;
+  --barrier-density-fg: #1b2420;
+  --barrier-density-border: transparent;
+}
+
+// ---------- Dark ----------
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #1b2420;
+  --surface-reading: #232d28;
+  --surface-container: #29322e;
+  --on-surface: #f6f1e4;
+  --on-surface-muted: #bfc9c3;
+  --outline: #89938d;
+  --outline-variant: #3f4944;
+  --focus-ring: #f2b544;
+  --focus-halo: transparent;
+  --success: #6fd3ad;
+  --success-container: #00513b;
+  --error: #ffb4ab;
+  --error-container: #93000a;
+  --status-border: transparent;
+
+  // Dark barriers: container background, 2px brand-colour border, on-surface text
+  --barrier-vocabulary-bg: var(--surface-container);
+  --barrier-vocabulary-fg: var(--on-surface);
+  --barrier-vocabulary-border: var(--amber);
+  --barrier-language-bg: var(--surface-container);
+  --barrier-language-fg: var(--on-surface);
+  --barrier-language-border: var(--mint);
+  --barrier-prerequisite-bg: var(--surface-container);
+  --barrier-prerequisite-fg: var(--on-surface);
+  --barrier-prerequisite-border: var(--coral);
+  --barrier-density-bg: var(--surface-container);
+  --barrier-density-fg: var(--on-surface);
+  --barrier-density-border: var(--warm-cream);
+}
+
+// ---------- High contrast ----------
+[data-theme='high-contrast'] {
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-reading: #ffffff;
+  --surface-container: #ffffff;
+  --on-surface: #000000;
+  --on-surface-muted: #000000;
+  --outline: #000000;
+  --outline-variant: #000000;
+  --focus-ring: #000000;
+  --focus-halo: #ffffff;
+  --success: #000000;
+  --success-container: #ffffff;
+  --error: #000000;
+  --error-container: #ffffff;
+  --status-border: #000000;
+
+  --barrier-vocabulary-bg: #ffffff;
+  --barrier-vocabulary-fg: #000000;
+  --barrier-vocabulary-border: #000000;
+  --barrier-language-bg: #ffffff;
+  --barrier-language-fg: #000000;
+  --barrier-language-border: #000000;
+  --barrier-prerequisite-bg: #ffffff;
+  --barrier-prerequisite-fg: #000000;
+  --barrier-prerequisite-border: #000000;
+  --barrier-density-bg: #ffffff;
+  --barrier-density-fg: #000000;
+  --barrier-density-border: #000000;
+}

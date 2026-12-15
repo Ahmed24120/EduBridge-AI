@@ -1,0 +1,406 @@
+// Shared surfaces and buttons from the mockup, with the DESIGN.md §3 corrections.
+
+// ---------- Ambient orbs (3 max, decorative) ----------
+.ambient-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  filter: blur(64px);
+
+  &--amber {
+    top: -96px;
+    left: -96px;
+    width: 460px;
+    height: 460px;
+    background: rgb(242 181 68 / 30%);
+    animation: orb-drift-a 22s ease-in-out infinite;
+  }
+
+  &--mint {
+    top: 33%;
+    right: -96px;
+    width: 480px;
+    height: 480px;
+    background: rgb(111 211 173 / 25%);
+    animation: orb-drift-b 26s ease-in-out infinite;
+  }
+
+  &--coral {
+    bottom: 0;
+    left: 25%;
+    width: 420px;
+    height: 420px;
+    background: rgb(232 115 90 / 20%);
+    animation: orb-drift-a 22s ease-in-out infinite;
+  }
+
+  // Static on small phones (performance).
+  @media (max-width: 640px) {
+    animation: none;
+  }
+}
+
+@keyframes orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.06);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 26px, 0) scale(1.05);
+  }
+}
+
+// ---------- Liquid glass (decorative surfaces only, never behind lesson text) ----------
+// No `overflow: hidden`: it would clip focus rings of children.
+.glass-surface,
+.glass-nav {
+  position: relative;
+  background: rgb(246 241 228 / 78%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgb(255 255 255 / 72%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    0 18px 42px rgb(27 36 32 / 16%);
+}
+
+.glass-nav {
+  background: rgb(246 241 228 / 72%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    0 12px 32px rgb(27 36 32 / 14%);
+}
+
+[data-theme='dark'] {
+  .glass-surface {
+    background: rgb(27 36 32 / 68%);
+    border-color: rgb(246 241 228 / 18%);
+    box-shadow:
+      inset 0 1px 0 rgb(246 241 228 / 16%),
+      0 18px 42px rgb(0 0 0 / 36%);
+  }
+
+  .glass-nav {
+    background: rgb(27 36 32 / 78%);
+    border-color: rgb(246 241 228 / 18%);
+    box-shadow:
+      inset 0 1px 0 rgb(246 241 228 / 15%),
+      0 12px 32px rgb(0 0 0 / 40%);
+  }
+}
+
+// Hover sheen: drawn inside a pseudo-element (inset 0, inherited radius) and moved with
+// background-position, so nothing overflows and no `overflow: hidden` is needed.
+.glass-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 255 255 / 36%) 50%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  transition: background-position var(--dur-sheen) ease-out;
+  pointer-events: none;
+}
+
+.glass-sheen:hover::after {
+  background-position: 0 0;
+}
+
+// ---------- Reading surface (opaque >= 96 %, for all lesson and question text) ----------
+.reading-surface {
+  background: rgb(255 252 246 / 96%);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 48px rgb(27 36 32 / 14%);
+  color: var(--on-surface);
+}
+
+[data-theme='dark'] .reading-surface {
+  background: rgb(35 45 40 / 96%);
+  box-shadow: 0 22px 48px rgb(0 0 0 / 42%);
+}
+
+// ---------- Buttons ----------
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 12px var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 22px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-standard),
+    box-shadow var(--dur-press) var(--ease-standard);
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// One primary button per screen. Text stays deep forest; focus ring from --focus-ring.
+.skeuo-amber {
+  background: linear-gradient(180deg, #f8c967 0%, var(--amber) 55%, #e3a22c 100%);
+  color: var(--deep-forest);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 58%),
+    0 3px 0 var(--amber-edge),
+    0 8px 18px rgb(27 36 32 / 24%);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 68%),
+      0 4px 0 var(--amber-edge),
+      0 10px 22px rgb(27 36 32 / 28%);
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 4px rgb(27 36 32 / 26%),
+      0 1px 0 var(--amber-edge);
+  }
+}
+
+.skeuo-mint {
+  background: linear-gradient(180deg, #88dfbe 0%, var(--mint) 60%, #52ba93 100%);
+  color: var(--deep-forest);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%),
+    0 3px 0 var(--mint-deep),
+    0 8px 16px rgb(0 81 59 / 20%);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 4px rgb(0 33 22 / 28%),
+      0 1px 0 var(--mint-deep);
+  }
+}
+
+.skeuo-surface {
+  background: linear-gradient(180deg, #fffcf6 0%, #ebe6d8 100%);
+  color: var(--deep-forest);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    0 3px 0 var(--outline-variant),
+    0 6px 14px rgb(27 36 32 / 12%);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 4px rgb(27 36 32 / 20%),
+      0 1px 0 var(--outline-variant);
+  }
+}
+
+[data-theme='dark'] .skeuo-surface {
+  background: linear-gradient(180deg, #33403a 0%, #232d28 100%);
+  color: var(--warm-cream);
+  box-shadow:
+    inset 0 1px 0 rgb(246 241 228 / 14%),
+    0 3px 0 #151d1a,
+    0 6px 14px rgb(0 0 0 / 35%);
+}
+
+// Segmented toggle (theme switch, reason chips): pressed = deep forest / amber in dark.
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+
+.segmented__btn {
+  min-height: var(--touch-min);
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-surface);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--deep-forest);
+    color: var(--warm-cream);
+  }
+}
+
+[data-theme='dark'] .segmented__btn[aria-pressed='true'] {
+  background: var(--amber);
+  color: var(--deep-forest);
+}
+
+// ---------- Range slider (reading settings) ----------
+input[type='range'].skeuo-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #cbc6ba 0%, #ebe6d8 100%);
+  box-shadow: inset 0 2px 3px rgb(27 36 32 / 25%);
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, #f8c967 0%, var(--amber) 100%);
+    border: 2px solid var(--deep-forest);
+    box-shadow:
+      0 3px 6px rgb(27 36 32 / 30%),
+      inset 0 1px 0 rgb(255 255 255 / 70%);
+  }
+
+  &::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, #f8c967 0%, var(--amber) 100%);
+    border: 2px solid var(--deep-forest);
+    box-shadow:
+      0 3px 6px rgb(27 36 32 / 30%),
+      inset 0 1px 0 rgb(255 255 255 / 70%);
+  }
+}
+
+[data-theme='dark'] input[type='range'].skeuo-slider {
+  background: linear-gradient(180deg, #151d1a 0%, #29322e 100%);
+}
+
+// ---------- High contrast: solid surfaces, no blur, no gradients, no orbs ----------
+[data-theme='high-contrast'] {
+  .ambient-orbs {
+    display: none;
+  }
+
+  .glass-surface,
+  .glass-nav,
+  .reading-surface {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 2px solid #000000;
+    box-shadow: none;
+    color: #000000;
+  }
+
+  .glass-sheen::after {
+    display: none;
+  }
+
+  .skeuo-amber,
+  .skeuo-mint,
+  .skeuo-surface {
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .skeuo-amber {
+    background: var(--amber);
+  }
+
+  .skeuo-mint {
+    background: var(--mint);
+  }
+
+  .skeuo-surface {
+    background: #ffffff;
+  }
+
+  .segmented__btn[aria-pressed='true'] {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  input[type='range'].skeuo-slider {
+    background: #ffffff;
+    border: 2px solid #000000;
+    box-shadow: none;
+  }
+}
+
+// ---------- Fallbacks ----------
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface,
+  .glass-nav {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface,
+  .glass-nav {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .glass-sheen::after {
+    display: none;
+  }
+}
