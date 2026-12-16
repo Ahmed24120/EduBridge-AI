@@ -93,9 +93,9 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 39 | v2.2 · QCM par bite (4 à 7 questions, retour après chaque réponse, vote des mauvaises réponses), champ optionnel `quiz`, démo complétée, `analyze-lesson` (cache v4) + déploiement. Dépend de 38 | tests + vrai cours | | ✅ 7e5db81 (déployée, testée en vrai) |
 | 40 | v2.2 · « Questions to fix » (mauvaises réponses gardées sur l'appareil) + page Review (onglet « Review » : erreurs + mots), révision en cartes. Dépend de 39 | tests + parcours réel | | ✅ 66dc314 |
 | 41 | v2.2 · Edge Function `ask` (prompt du plan §3, schéma, citation vérifiée, langue, aucun cache) + tests faux LLM + déploiement. Dépend de 38 | `npm run test:functions` + vrais appels EN/FR/AR | | ✅ 31b1baa (déployée, testée en vrai) |
-| 42 | v2.2 · « Ask about this part » sous la bite et sur les cartes de révision + panneau « lesson helper ». Dépend de 40-41 | tests + vrai essai | | 🔄 vatimetou · 2026-12-15 21:34 |
-| 43 | v2.2 · Voix : meilleure voix auto + choix dans Settings ; lecture par phrase avec Pause / Resume / Start over. Dépend de 38 | tests (voix simulées) | Écouter sur un PC Windows (Edge et Chrome) | ⬜ |
-| 44 | v2.2 · « Delete my data on this device » + texte sur le stockage. Dépend de 40 | tests | | ⬜ |
+| 42 | v2.2 · « Ask about this part » sous la bite et sur les cartes de révision + panneau « lesson helper ». Dépend de 40-41 | tests + vrai essai | | ✅ 336c83c (fait par mohameden : « Ask about this part », tuteur et EduBridge AI Chat ; le brouillon de vatimetou est abandonné) |
+| 43 | v2.2 · Voix : meilleure voix auto + choix dans Settings ; lecture par phrase avec Pause / Resume / Start over. Dépend de 38 | tests (voix simulées) | Écouter les voix Gemini AR/FR/EN | ✅ d3aecee (lecteur de mohameden + voix Gemini par défaut, déployée, testée en vrai) |
+| 44 | v2.2 · « Delete my data on this device » + texte sur le stockage. Dépend de 40 | tests | | ✅ e73f8df |
 | 45 | v2.2 · Assurance qualité : axe (3 thèmes, 360/1280, thème lu dans la page), clavier, RTL, vrais appels ; captures ; README. Dépend de 39-44 | relevé axe + captures | Lecteur d'écran | ⬜ |
 
 Ajout du 2026-12-15 (demande de la propriétaire, Vatimetou) : refonte « plus organisée, plus jolie, moins ennuyeuse » = étapes 25 à 30, **à l'intérieur de la boucle** (PROJECT.md §3). Les étapes 1 à 24 sont finies : la refonte n'entre en conflit avec aucune. Ordre de coupe si le temps manque : série douce, audio partout, résumé de fin, répétition espacée ; jamais la boucle, ni le Demo mode, ni l'accessibilité. Gel : jeudi 17 décembre à midi.
@@ -132,6 +132,8 @@ Branche `mohameden`. Le périmètre recoupe les étapes 42 et 43. La réservatio
 
 | Date heure | Prénom | Étape | Résumé | Commit |
 |---|---|---|---|---|
+| 2026-12-16 13:10 | vatimetou | 44 | « Your data » dans Settings : tout reste dans ce navigateur ; « Delete my data on this device » demande confirmation (focus sur la question, Cancel rend le focus), arrête l'audio, vide les enregistrements IndexedDB, retire toutes les clés `edubridge.` (pas celles des autres sites) et recharge ; message annoncé après le rechargement ; axe 0 violation (3 thèmes, 360/1280 px) | e73f8df |
+| 2026-12-16 12:55 | vatimetou | 43 | Revue du travail de mohameden (306 tests Angular, 99 de fonctions, lint, build et smoke du site en ligne verts). Listen corrigé : sans serveur vocal en production, `narrate` répondait 503 et les textes collés retombaient sur la voix de l'appareil (Microsoft sous Windows). Ajout de la voix Gemini dans `narrate` (même clé Gemini, aucun serveur à héberger), par défaut, sans bascule silencieuse vers un autre service en ligne ; 4 000 caractères par demande. Vrais appels : EN/FR/AR en 5 à 6 s, 1 287 caractères (98 s d'audio) en 15,6 s ; Chrome : aperçu, Pause, Resume, Restart en EN/FR/AR. La CI réessaie aussi le smoke test (l'échec de ae92804 venait de la propagation du CDN, le site était juste) | d3aecee |
 | 2026-12-15 21:34 | vatimetou | 41 | Fonction `ask` (assistant ancré) : bite complète + plan + révision + 3 échanges, question à la fin ; règles fixes (texte = seule source, hors sujet, données jamais suivies comme consignes) ; citation vérifiée, langue de la question, aucun cache ; vrais appels EN/AR/FR/hors sujet/révision réussis (3 à 10 s, une fois 61 s : Gemini saturé) | 31b1baa |
 | 2026-12-15 21:30 | vatimetou | 40 | « Questions to fix » : chaque mauvaise réponse est gardée sur l'appareil avec sa bite ; l'onglet « Words » devient « Review » (questions d'abord, puis mots) ; entraînement en cartes (réponses remélangées, « Fixed! » sobre ou « Not yet » + explication, 1-3-7 jours) ; Learn le propose quand des questions sont dues ; axe 0 violation | 66dc314 |
 | 2026-12-15 21:24 | vatimetou | 39 | QCM par bite : 4 à 7 questions (`quiz` optionnel), retour après chaque réponse, on avance même après une erreur, vote des mauvaises réponses pour l'obstacle ; réponses mélangées (ordre stable) ; 21 questions de démo ; `analyze-lesson` v4 déployée (vrais cours EN et AR : 4 questions par section, indices et explications) ; axe 0 violation | 7e5db81 |
@@ -176,6 +178,9 @@ Branche `mohameden`. Le périmètre recoupe les étapes 42 et 43. La réservatio
 | 2026-12-15 00:25 | ahmed | 0 | Kit vérifié à la racine de `main` | a859293 |
 
 ## Décisions
+
+- Voix (étape 43) : Gemini TTS dans la fonction `narrate` plutôt qu'un hôte Python pour Edge/Piper : rien à héberger, la clé est déjà dans les secrets Supabase, et la voix n'est pas celle de Microsoft (demande de la propriétaire). Les repères de phrase sont répartis selon la longueur (Gemini ne donne pas de temps par mot). Si Gemini échoue, on n'envoie pas le passage à un autre service en ligne sans le dire : la voix de l'appareil reste un bouton à part. Edge et Piper restent dans le code pour un futur hôte.
+- Suppression des données (étape 44) : rechargement de l'app après la suppression, pour qu'aucun écran ne garde une ancienne copie en mémoire ; confirmation dans la carte (pas de fenêtre modale).
 
 - Frontend : Angular. Style : DESIGN.md. Données élève : localStorage.
 - Ordre : produit complet en Demo mode d'abord (étapes 1 à 12), backend ensuite.
@@ -241,6 +246,9 @@ Branche `mohameden`. Le périmètre recoupe les étapes 42 et 43. La réservatio
 - Git : chacun sur sa branche (son prénom) ; chaque étape terminée est fusionnée dans `main` et poussée tout de suite. Jamais de force.
 
 ## Problèmes connus
+
+- Voix Gemini (2026-12-16) : le quota gratuit exact des modèles TTS n'est pas publié ; si Google répond 429, l'élève voit « Audio limit reached » et garde la voix de l'appareil. Un WAV pèse environ 3,6 Mo pour 1 000 caractères (cache du navigateur limité à 24 Mo). Les voix doivent être écoutées par un humain (👤).
+- Déploiement des fonctions par la CI désactivé (`SUPABASE_DEPLOY_ENABLED` non défini) : `narrate` a été déployée à la main le 2026-12-16.
 
 - **Correction d'une vérification fausse (2026-12-15 soir)** : dans les boucles d'audit axe des étapes 24 et 27 à 30, le shell (zsh) passait « dark 360 » comme **un seul** argument ; ces audits ont donc tourné en thème clair à 1280 px seulement, et les phrases « 0 violation dans les 3 thèmes à 360 px » n'étaient pas prouvées. Les audits ont été refaits à l'étape 33 avec les bons arguments **et** une ligne qui affiche le thème et la largeur réels de la page ; le résultat (0 violation) est noté à l'étape 37. Les captures d'écran, faites par un autre script, étaient justes.
 
