@@ -78,8 +78,14 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 18 | **Insights** (v2.1) remplace l'entrée « Map » : bites difficiles, comprises après une autre explication, questions à revoir, sur les 10 dernières leçons, sur l'appareil. Aucun score ni diagnostic | MAP |
 | 19 | **QCM par bite** (v2.2, décision de la propriétaire) : 4 à 7 questions selon les idées de la section, retour après chaque réponse (« Why not this answer »), puis classification sur toutes les mauvaises réponses | CHECK, DETECT |
 | 20 | **Révision des erreurs** : chaque mauvaise réponse est gardée sur l'appareil et rejouée dans la page Review (cartes, réponses mélangées, 1, 3, 7 jours) ; aucun point ni classement | RE-CHECK |
-| 21 | **Assistant de la leçon** (« Ask about this part » sous la bite + panneau « lesson helper ») : la question de l'élève est envoyée avec le texte complet de la bite ; réponse courte, avec exemples et la phrase du texte qui la justifie ; dit quand la réponse ne vient pas du texte ; refuse ce qui n'a rien à voir avec la leçon. Ce n'est **pas** un chatbot général (§5). Aucune question d'élève n'est enregistrée | ADAPT |
+| 21 | **Assistant de la leçon** (« Ask about this part » sous la bite + panneau « lesson helper ») : la question de l'élève est envoyée avec le texte complet de la bite ; réponse courte, avec exemples et la phrase du texte qui la justifie ; dit quand la réponse ne vient pas du texte ; refuse ce qui n'a rien à voir avec la leçon. Ce n'est **pas** un chatbot général (§5). Historique des échanges sur l'appareil uniquement | ADAPT |
 | 22 | **Voix** : meilleure voix gratuite de l'appareil choisie automatiquement + choix dans Settings ; Pause / Resume / Start over ; « Delete my data on this device » | ADAPT, UX |
+
+### Extension du moteur pédagogique approuvée le 16 décembre 2026
+
+Les règles ci-dessous actualisent les lignes 19 à 22 et les choix audio et stockage des sections 5 à 7. Chaque leçon appartient à son document quand il existe. Les sections référencent les paragraphes et pages disponibles. Le quiz vise 3 à 7 questions variées selon les idées réellement présentes, quatre options, une correction argumentée et une source. Chaque réponse enrichit un historique local. My Revision Lab conserve erreurs, corrections et échéances.
+
+Le tuteur de révision et EduBridge AI Chat restent centrés sur le cours. Les échanges sont enregistrés sur cet appareil par conversation et leçon. Les extraits pertinents et les tentatives utiles sont transmis à la fonction protégée lors d'une demande en ligne. Aucune persistance serveur des conversations. Une voix neuronale Azure optionnelle utilise des secrets serveur et un lecteur média avec reprise par section. La lecture du navigateur et les exercices embarqués restent disponibles en démo.
 
 ## 5. HORS PÉRIMÈTRE (OUT OF SCOPE) — ne pas construire
 
