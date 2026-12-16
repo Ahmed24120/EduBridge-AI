@@ -1,6 +1,7 @@
 import { SectionAudio } from '../lesson/section-audio';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild, Injector } from '@angular/core';
+import { OfflineReadyService } from '../../core/offline-ready.service';
 import { DeviceData } from '../../core/device-data';
 import { HelpLanguageService } from '../../core/help-language.service';
 import { READING_LIMITS, ReadingSettingsService } from '../../core/reading-settings.service';
@@ -34,6 +35,7 @@ export class SettingsPage {
   protected readonly leading = computed(() => this.reading.settings().leading);
 
   private readonly deviceData = inject(DeviceData);
+  protected readonly offlineReady = inject(OfflineReadyService);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly injector = inject(Injector);
   private readonly question = viewChild<ElementRef<HTMLElement>>('deleteQuestion');
@@ -44,6 +46,7 @@ export class SettingsPage {
   protected readonly deleted = signal(this.deviceData.takeDeletedNotice());
 
   constructor() {
+    void this.offlineReady.refresh();
     if (this.deleted()) void this.announcer.announce('Your data was deleted from this device.');
   }
 

@@ -44,6 +44,32 @@ try {
   }
   await page.reload();
   await page.locator('app-root h1, app-root h2').first().waitFor();
+
+  // Offline mode: manifest and worker files are served the right way, the CSP lets the worker start,
+  // and the worker registers without any console error (docs/PLAN-OFFLINE.md §4.3 point 8).
+  const csp = (await page.request.get(base.href)).headers()['content-security-policy'] ?? '';
+  assert.match(csp, /worker-src 'self'/);
+  assert.match(csp, /manifest-src 'self'/);
+  const manifest = await page.request.get(new URL('/manifest.webmanifest', base).href);
+  assert.equal(manifest.status(), 200);
+  assert.equal((await manifest.json()).start_url, '/');
+  for (const file of ['/ngsw.json', '/ngsw-worker.js']) {
+    const response = await page.request.get(new URL(file, base).href);
+    assert.equal(response.status(), 200);
+    const cache = response.headers()['cache-control'] ?? '';
+    assert.match(cache, /max-age=0|no-cache|no-store/, file + ' must not be cached for long: ' + cache);
+  }
+  const ngsw = await (await page.request.get(new URL('/ngsw.json', base).href)).json();
+  assert.equal(ngsw.configVersion, 1);
+  assert(ngsw.assetGroups.length >= 2);
+  const registered = await page.evaluate(
+    () =>
+      Promise.race([
+        navigator.serviceWorker.ready.then(() => 'registered'),
+        new Promise((resolve) => setTimeout(() => resolve('timeout'), 40000)),
+      ]),
+  );
+  assert.equal(registered, 'registered');
   assert.deepEqual(errors, []);
   console.log('Release, assets, CSP, routes and refresh verified at', base.origin);
 } finally {

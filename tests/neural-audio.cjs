@@ -18,6 +18,7 @@ async function run() {
     const page = await browser.newPage({
       viewport: { width: 360, height: 820 },
       reducedMotion: 'reduce',
+      serviceWorkers: 'block', // the network is simulated with page.route (the worker has its own test: tests/offline.mjs)
     });
     const sent = [],
       errors = [];

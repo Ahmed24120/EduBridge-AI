@@ -44,7 +44,7 @@ async function fixture() {
     executablePath: '/usr/bin/google-chrome',
     headless: true,
   });
-  const page = await browser.newPage();
+  const page = await browser.newPage({ serviceWorkers: 'block' });
   page.setDefaultTimeout(22000);
   const button = (name) => page.getByRole('button', { name, exact: true });
   let lesson;

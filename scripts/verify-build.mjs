@@ -16,6 +16,27 @@ assert.match(html, /src="main-[\w-]+\.js"/);
 assert.match(html, /href="styles-[\w-]+\.css"/);
 assert.match(read('_headers'), /Content-Security-Policy:.*script-src 'self';/);
 assert(!existsSync(join(root, '404.html')), 'Pages SPA fallback requires no root 404.html');
+
+// Offline mode (docs/PLAN-OFFLINE.md): the headers allow the worker and the manifest, and the worker's
+// manifest lists the app (including every lazy chunk) but never the files the site checks itself,
+// never a call to the AI, and keeps the demo recordings lazy.
+assert.match(read('_headers'), /worker-src 'self'; manifest-src 'self'/);
+for (const file of ['ngsw.json', 'ngsw-worker.js', 'safety-worker.js', 'manifest.webmanifest']) {
+  assert(existsSync(join(root, file)), 'Missing offline file ' + file);
+}
+const ngsw = JSON.parse(read('ngsw.json'));
+const shell = ngsw.assetGroups.find((group) => group.name === 'app');
+const audio = ngsw.assetGroups.find((group) => group.name === 'demo-audio');
+assert(shell && audio, 'ngsw.json needs the app and demo-audio groups');
+assert.equal(audio.installMode, 'lazy');
+assert.equal(shell.installMode, 'prefetch');
+assert(shell.urls.includes('/index.html') && shell.urls.some((url) => /^\/main-.*\.js$/.test(url)));
+const lazyChunks = readdirSync(root).filter((name) => /^chunk-.*\.js$/.test(name));
+assert(lazyChunks.length > 10 && lazyChunks.every((name) => shell.urls.includes('/' + name)), 'Every lazy chunk must be cached');
+const cachedUrls = ngsw.assetGroups.flatMap((group) => group.urls);
+assert(!cachedUrls.some((url) => /release\.json|version\.json|ngsw|supabase/.test(url)), 'These must never be cached');
+assert(!ngsw.dataGroups?.length, 'No data group: answers of the AI are never cached');
+assert.equal(JSON.parse(read('manifest.webmanifest')).start_url, '/');
 for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (asset !== '/') assert(existsSync(join(root, asset)), 'Missing Angular asset');
 }

@@ -52,6 +52,26 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 
 **Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
 
+## Offline mode (review only)
+
+EduBridge keeps working without a connection for **review**: once the site has been opened online one time, the app opens from the device and so does everything already saved on it.
+
+**What works offline:** Review (questions to fix, practice cards, words to review), Insights, Settings and "Delete my data", lessons already saved with their bites, questions and explanations, the demo lessons (text, questions, adaptations, translations and the prepared guide), reading earlier conversations, and the recordings that were already played (demo recordings and generated ones).
+
+**What does not work offline (and says so, calmly):** starting a new lesson or importing a file (the draft text stays in the box and saved or demo lessons open instead), asking the AI (the field stays, sending is disabled; the prepared guide of a demo still answers), the explanation of a word that was never looked up before (a word kept in Words is shown from the device), "Simplify with AI", the next part or another explanation that is not prepared yet ("This part needs internet. Your progress is saved."), and audio that was never played (the device voice is in the "⋯" menu). A batch of files pauses by itself and continues when the connection is back. Nothing is ever sent again without a click.
+
+**Conditions and limits:**
+- The site must have been opened once **with internet** (a browser cannot install an offline app it never downloaded). Settings → Your data says "Offline ready" only when the service worker is really in charge and the start page and the app are in its cache; otherwise it says "Open the site once with internet to use it offline."
+- Some browsers, like Safari, can clear saved data after a week without use. Adding EduBridge to the Home Screen keeps it longer. Saved lessons and words live in the browser of this device only.
+- A banner under the bar says "You're offline." and "You're back online."; a new version of the site is downloaded in the background, and a banner offers "Reload". The page is never reloaded by itself during a question or a reading: only when you press "Reload" or go back to Learn.
+- The service worker never stores answers of the AI or anything a student typed: it only keeps the files of the app (and the demo recordings once played). Requests to the AI go straight to the network.
+
+**If something looks stale or broken:** open `/?reset-offline=1`. It removes the service worker and its caches on this device, then loads the site again from the network. Saved lessons, words, mistakes and conversations are not touched.
+
+**Removing the service worker for everyone (maintainers).** This was tested (see `tests/offline-update.mjs`): serve the file `node_modules/@angular/service-worker/safety-worker.js` **at the address of the worker**, `/ngsw-worker.js`, then deploy. Browsers that already have the worker check that file, install the safety worker, which removes every service worker and its caches. Keep serving it there. Angular's documented fail-safe (deleting `ngsw.json`) does **not** work on Cloudflare Pages: a missing file answers `200` with the home page, and the worker stays (tested).
+
+**Tests:** `npm run test:offline` (production build, Cloudflare headers, real Chromium and WebKit: install, every route reloaded offline, a demo lesson and Review offline, the disabled actions, back online, emptied storage, "Delete my data" offline, a cut while the AI is unreachable) and `npm run test:offline-update` (a new version while a lesson is open, the "Reload" banner, the automatic reload back on Learn, `/?reset-offline=1`, the safety worker). Both need `npm run build` first; they are documented scripts and are not part of the CI gate.
+
 ## Accessibility
 
 - Keyboard: skip link, a navigation bar with a visible focus ring, one Tab stop per paragraph and arrow keys from word to word (reversed in right-to-left text), focus moved to the page title after navigation.

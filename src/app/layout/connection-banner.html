@@ -13,4 +13,13 @@
       <span>You're back online.</span>
     </p>
   }
+  @if (update.status(); as status) {
+    <p class="connection__line text-label-lg">
+      <app-icon name="check-circle" size="24px" />
+      <span>
+        {{ status === 'broken' ? 'This page has to reload to keep working.' : 'A new version is ready.' }}
+        <button type="button" class="btn btn--text connection__reload" (click)="update.reload()">Reload</button>
+      </span>
+    </p>
+  }
 </div>

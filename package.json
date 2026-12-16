@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "verify:build": "node scripts/verify-build.mjs",
     "test:browser": "bash scripts/verify-browser.sh",
+    "test:offline": "bash scripts/verify-offline.sh",
+    "test:offline-update": "node tests/offline-update.mjs",
     "test:functions": "tsc -p supabase/functions/tsconfig.json && vitest run --root supabase/functions",
     "functions:sync": "cp src/app/shared/models.ts src/app/shared/language.ts src/app/shared/speech-contract.ts supabase/functions/_shared/"
   },
@@ -24,6 +26,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@angular/service-worker": "22.3.3",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/cairo": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
