@@ -6,6 +6,7 @@ import { LessonLanguage } from '../shared/models';
 import { detectLanguage } from '../shared/language';
 import {
   Catalog,
+  GEMINI_CATALOG,
   ProviderId,
   SpeechRequest,
   catalogSchema,
@@ -37,6 +38,8 @@ const settingsSchema = z.object({
   volume: z.number().min(0).max(1),
   playback: z.number().min(0.5).max(2),
   highlight: z.boolean(),
+  /** Gemini: a gentle teacher style (true) or no style at all, to compare. Older saved settings: true. */
+  expressive: z.boolean().default(true),
 });
 export type VoiceSettings = z.infer<typeof settingsSchema>;
 export const DEFAULTS: VoiceSettings = {
@@ -49,6 +52,7 @@ export const DEFAULTS: VoiceSettings = {
   volume: 1,
   playback: 1,
   highlight: true,
+  expressive: true,
 };
 export const SAMPLE = {
   ar: 'تساعدنا الشبكات الحاسوبية على تبادل المعلومات والموارد بين الأجهزة بطريقة منظمة وآمنة.',
@@ -81,7 +85,12 @@ export class VoicePreferences {
 }
 
 export function sentences(track: Track, override: AudioLanguage) {
-  const list: { language: LessonLanguage; text: string }[] = [];
+  return sentenceList(track, override).map(({ language, text }) => ({ language, text }));
+}
+
+/** Sentences with a mark on the last one of each paragraph (for a longer pause there). */
+function sentenceList(track: Track, override: AudioLanguage) {
+  const list: { language: LessonLanguage; text: string; paragraphEnd?: boolean }[] = [];
   const splitter = new Intl.Segmenter(track.language, { granularity: 'sentence' });
   for (const line of track.text.split(/\n+/u)) {
     for (const { segment } of splitter.segment(line)) {
@@ -99,6 +108,7 @@ export function sentences(track: Track, override: AudioLanguage) {
       }
       list.push({ language, text });
     }
+    if (list.length) list[list.length - 1].paragraphEnd = true;
   }
   if (
     !list.length ||
@@ -111,22 +121,27 @@ export function sentences(track: Track, override: AudioLanguage) {
 }
 
 const preferred: Record<ProviderId, Record<LessonLanguage, string>> = {
-  gemini: { en: 'Kore', fr: 'Kore', ar: 'Kore' },
+  gemini: { en: 'Achernar', fr: 'Achernar', ar: 'Achernar' },
   edge: { en: 'en-US-JennyNeural', fr: 'fr-FR-YvetteNeural', ar: 'ar-SA-HamedNeural' },
   piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-medium', ar: 'ar_JO-clartts-medium' },
 };
 
 export function prepare(track: Track, settings: VoiceSettings, catalog: Catalog) {
   const versions = new Map<string, string>();
-  const segments = sentences(track, settings.language).map(({ text, language }) => {
+  const gemini = catalog.id === 'gemini';
+  const list = sentenceList(track, settings.language);
+  const segments = list.map(({ text, language, paragraphEnd }, i) => {
     const available = catalog.voices.filter((v) => v.language === language);
     const selected = settings.voices[catalog.id + '-' + language];
     const voice =
       available.find((v) => v.id === (selected || preferred[catalog.id][language])) ??
+      // Gemini: a voice saved before the list changed (Kore) falls back to the default soft voice.
+      (gemini ? available.find((v) => v.id === preferred.gemini[language]) : undefined) ??
       (!selected ? available[0] : undefined);
     if (!voice) throw new Error('voice');
     versions.set(voice.id, voice.version);
-    return { text, language, voice: voice.id };
+    const pause = gemini && paragraphEnd && i < list.length - 1 ? { pause: 'long' as const } : {};
+    return { text, language, voice: voice.id, ...pause };
   });
   const request = speechRequest.safeParse({
     provider: catalog.id,
@@ -134,6 +149,7 @@ export function prepare(track: Track, settings: VoiceSettings, catalog: Catalog)
     gain: settings.gain,
     pitch: catalog.pitch ? settings.pitch : 0,
     segments,
+    ...(gemini && !settings.expressive ? { expressive: false } : {}),
   });
   if (!request.success) throw new Error('length');
   return { request: request.data, versions: [...versions], engine: catalog.version };
@@ -167,7 +183,7 @@ export class SpeechSource implements Narrator {
   private readonly local = inject(LOCAL_SPEECH);
   private readonly cache = inject(AudioCache);
   private readonly pending = new Map<ProviderId, Promise<Catalog>>();
-  readonly catalogs = signal<Partial<Record<ProviderId, Catalog>>>({});
+  readonly catalogs = signal<Partial<Record<ProviderId, Catalog>>>({ gemini: GEMINI_CATALOG });
   readonly unavailable = signal<Partial<Record<ProviderId, boolean>>>({});
 
   private async call(payload: SpeechRequest | { catalog: ProviderId }, signal: AbortSignal) {
@@ -191,6 +207,8 @@ export class SpeechSource implements Narrator {
   }
 
   discover(id: ProviderId, refresh = false): Promise<Catalog> {
+    // Gemini's list is part of the app (same file as the function): no download, no quota.
+    if (id === 'gemini') return Promise.resolve(GEMINI_CATALOG);
     const pending = this.pending.get(id);
     if (pending) return pending;
     const current = this.catalogs()[id];
@@ -218,6 +236,8 @@ export class SpeechSource implements Narrator {
   }
 
   private previous(id: ProviderId) {
+    // Never an old saved Gemini list (it had other voices): the app's own list is the truth.
+    if (id === 'gemini') return GEMINI_CATALOG;
     if (this.catalogs()[id]) return this.catalogs()[id];
     try {
       const c = catalogSchema.parse(

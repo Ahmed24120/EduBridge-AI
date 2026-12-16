@@ -19,6 +19,12 @@
       </label>
       <p class="audio-sample" [attr.lang]="deviceLanguage()" dir="auto">{{ content()[0] }}</p>
     }
+    @if (preview()) {
+      <!-- Settings: the voice and the style next to the sample, to compare them quickly. -->
+      <div class="audio-compare">
+        <ng-container [ngTemplateOutlet]="voiceFields" />
+      </div>
+    }
 
     <div class="audio-row">
       <button type="button" class="btn btn--secondary audio-play" (click)="toggle()">
@@ -118,16 +124,8 @@
             </select>
           </label>
         }
-        @if (!recorded()) {
-          <label class="audio-field"
-            >Voice
-            <select class="study-select" [value]="selectedVoice()" (change)="voice($any($event.target).value)">
-              <option value="">Automatic voice</option>
-              @for (v of voiceChoices(); track v.id) {
-                <option [value]="v.id" [selected]="v.id === selectedVoice()">{{ v.id }}</option>
-              }
-            </select>
-          </label>
+        @if (!preview()) {
+          <ng-container [ngTemplateOutlet]="voiceFields" />
         }
         @if (!preview()) {
           <app-read-aloud [key]="block()" [texts]="content()" [lang]="deviceLanguage()" label="Use device voice" />
@@ -150,3 +148,23 @@
     }
   </section>
 }
+
+<ng-template #voiceFields>
+  @if (!recorded()) {
+    <label class="audio-field"
+      >Voice
+      <select class="study-select" [value]="selectedVoice()" (change)="voice($any($event.target).value)">
+        <option value="">{{ prefs().provider === 'gemini' ? 'Default: Soft (Achernar)' : 'Automatic voice' }}</option>
+        @for (v of voiceChoices(); track v.id) {
+          <option [value]="v.id" [selected]="v.id === selectedVoice()">{{ voiceName(v) }}</option>
+        }
+      </select>
+    </label>
+    @if (prefs().provider === 'gemini') {
+      <label class="study-choice">
+        <input type="checkbox" [checked]="prefs().expressive" (change)="style($any($event.target).checked)" />
+        Calm teacher style
+      </label>
+    }
+  }
+</ng-template>

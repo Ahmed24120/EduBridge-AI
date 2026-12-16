@@ -335,8 +335,11 @@ async function run(browser, theme, width) {
   }
   if (record) assert.deepEqual(languages, ['en', 'en', 'en', 'ar', 'fr']);
   await page.goto(root + '/settings');
+  // Settings shows the voice and the style next to the sample (v3): default + 4 soft voices.
+  await page.waitForFunction(() => document.querySelectorAll('.audio-compare select option').length >= 5);
+  await page.getByLabel('Calm teacher style').waitFor();
   await button('More audio options').click();
-  await page.waitForFunction(() => document.querySelectorAll('#audio-menu select option').length >= 2);
+  await page.locator('#audio-menu').waitFor();
   await scan('voice-settings');
   await page.close();
   console.log(theme, width, 'OK');

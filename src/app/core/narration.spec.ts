@@ -37,13 +37,6 @@ const piper: Catalog = {
   format: 'wav',
   timing: 'measured-sentence',
 };
-const gemini: Catalog = {
-  ...piper,
-  id: 'gemini',
-  online: true,
-  timing: 'sentence-if-matched',
-  voices: (['en', 'fr', 'ar'] as const).map((language) => ({ id: 'Kore', language, version: 'g' })),
-};
 const mixed = { ...track, text: [SAMPLE.ar, SAMPLE.en, SAMPLE.fr].join(' ') };
 const wav = () => new Blob(['RIFF1234WAVE', new Uint8Array(240)], { type: 'audio/wav' });
 const mp3 = () => new Blob(['ID3', new Uint8Array(240)], { type: 'audio/mpeg' });
@@ -122,7 +115,7 @@ describe('speech discovery and synthesis with mock providers', () => {
     send.mockReset().mockImplementation(async (_url: string, init: RequestInit) => {
       const input = JSON.parse(String(init.body));
       if (input.catalog)
-        return Response.json({ edge, piper, gemini }[input.catalog as 'edge' | 'piper' | 'gemini']);
+        return Response.json({ edge, piper }[input.catalog as 'edge' | 'piper']);
       return {
         ok: true,
         headers: new Headers({ 'X-Audio-Cues': '[[0,0,500]]' }),
@@ -186,25 +179,43 @@ describe('speech discovery and synthesis with mock providers', () => {
     const result = await source.generate(mixed, DEFAULTS, abort());
     expect(result.provider).toBe('gemini');
     expect(result.segments.map((s) => [s.language, s.voice])).toEqual([
-      ['ar', 'Kore'],
-      ['en', 'Kore'],
-      ['fr', 'Kore'],
+      ['ar', 'Achernar'],
+      ['en', 'Achernar'],
+      ['fr', 'Achernar'],
     ]);
+    // The voice list is part of the app: one call only, the audio itself (no quota for a list).
+    expect(send).toHaveBeenCalledOnce();
     const body = JSON.parse(String(send.mock.calls.at(-1)?.[1].body));
     expect(body).toMatchObject({ provider: 'gemini', pitch: 0 });
+    expect(body.expressive).toBeUndefined();
+  });
+  it('asks for a long pause between paragraphs and none after the last one', async () => {
+    const two = { ...track, text: SAMPLE.en + '\n' + SAMPLE.en };
+    await source.generate(two, DEFAULTS, abort());
+    const body = JSON.parse(String(send.mock.calls.at(-1)?.[1].body));
+    const pauses = body.segments.map((s: { pause?: string }) => s.pause ?? '');
+    expect(pauses.at(-1)).toBe('');
+    expect(pauses.filter((p: string) => p === 'long')).toHaveLength(1);
+    expect(sentences(two, 'auto').every((s) => !('pause' in s))).toBe(true);
+  });
+  it('uses a saved Gemini voice, falls back to Achernar for an old one, and can drop the style', async () => {
+    await source.generate(track, { ...DEFAULTS, voices: { 'gemini-en': 'Sulafat' } }, abort());
+    expect(JSON.parse(String(send.mock.calls.at(-1)?.[1].body)).segments[0].voice).toBe('Sulafat');
+    await source.generate(track, { ...DEFAULTS, voices: { 'gemini-en': 'Kore' }, expressive: false }, abort());
+    const body = JSON.parse(String(send.mock.calls.at(-1)?.[1].body));
+    expect(body.segments[0].voice).toBe('Achernar');
+    expect(body.expressive).toBe(false);
   });
   it('never sends the passage to another online service when Gemini fails', async () => {
-    send
-      .mockResolvedValueOnce(Response.json(gemini))
-      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    send.mockResolvedValueOnce(new Response(null, { status: 503 }));
     await expect(source.generate(track, DEFAULTS, abort())).rejects.toThrow('offline');
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledOnce();
     expect(source.unavailable().gemini).toBe(true);
   });
   it('keeps a Gemini request to one bite of at most 4,000 characters', async () => {
     const long = { ...track, text: (SAMPLE.en + ' ').repeat(50) };
     await expect(source.generate(long, DEFAULTS, abort())).rejects.toThrow('length');
-    expect(send.mock.calls.every(([, init]) => JSON.parse(String(init.body)).catalog)).toBe(true);
+    expect(send).not.toHaveBeenCalled();
   });
   it('offers Piper for the same language when the online provider fails', async () => {
     send
