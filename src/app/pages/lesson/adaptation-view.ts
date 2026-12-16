@@ -59,6 +59,9 @@ import { VocabularyView } from './adaptations/vocabulary-view';
             <p class="text-body-md">{{ flow.adaptationError() }}</p>
             <div class="error-card__actions">
               <button type="button" class="btn skeuo-amber" (click)="flow.retryAdaptation()">Try again</button>
+              @if (flow.adaptationOffline()) {
+                <a class="btn btn--secondary" routerLink="/review">Go to Review</a>
+              }
               <a class="btn btn--secondary" routerLink="/" fragment="demo-lessons">Use a demo lesson</a>
             </div>
           </div>

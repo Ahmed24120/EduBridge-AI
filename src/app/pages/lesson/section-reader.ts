@@ -1,4 +1,5 @@
 import { Component, ElementRef, afterNextRender, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { ConnectivityService } from '../../core/connectivity.service';
 import { ContextBuilderService } from '../../core/context-builder.service';
 import { SpeechService } from '../../core/speech.service';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
@@ -37,6 +38,9 @@ export class SectionReader {
   });
 
   private readonly tutor = inject(ContextBuilderService);
+  protected readonly connection = inject(ConnectivityService);
+  /** Offline: only a simpler version that is already prepared can be shown. */
+  protected readonly simplifyBlocked = computed(() => this.connection.offline() && !this.simple());
   /** "View" above the text: Original, Simple explanation or Key ideas (reading, then what Listen reads). */
   protected readonly view = linkedSignal<ReadingView>(() => {
     this.flow.section();
@@ -62,6 +66,7 @@ export class SectionReader {
     const section = this.flow.section();
     const lesson = this.flow.lesson();
     this.issue.set('');
+    if (view === 'simple' && this.simplifyBlocked()) return;
     if (view === 'simple' && !this.simple() && section && lesson) {
       this.preparing.set(true);
       try {

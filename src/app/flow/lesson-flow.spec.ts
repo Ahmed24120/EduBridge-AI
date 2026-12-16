@@ -311,6 +311,29 @@ describe('LessonFlowService', () => {
     expect(flow.barrier()).toBe('DENSITY');
   });
 
+  it('offline mode: no connection while another explanation is prepared → « This part needs internet… », progress kept, retry works', async () => {
+    const fetchAdaptation = vi
+      .fn()
+      .mockRejectedValueOnce(new AiError('offline', "You're offline. Try again when you're back online."))
+      .mockResolvedValueOnce({ type: 'DENSITY', steps: ['a', 'b'] });
+    TestBed.configureTestingModule({ providers: [{ provide: AdaptationClient, useValue: { fetch: fetchAdaptation } }] });
+    const flow = TestBed.inject(LessonFlowService);
+    flow.start(pasted());
+    flow.startCheck();
+    flow.answer('den');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(flow.adaptationStatus()).toBe('failed');
+    expect(flow.adaptationOffline()).toBe(true);
+    expect(flow.adaptationError()).toBe('This part needs internet. Your progress is saved. You can review what you already have.');
+    expect(flow.phase()).toBe('adapt'); // nothing was lost
+    flow.retryAdaptation();
+    expect(flow.adaptationOffline()).toBe(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(flow.adaptation()).toEqual({ type: 'DENSITY', steps: ['a', 'b'] });
+  });
+
   it('pasted lesson: fetches the adaptation when needed, reports a failure, and can retry', async () => {
     const fetchAdaptation = vi
       .fn()

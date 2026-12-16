@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { SpeechService } from './speech.service';
 import { AudioCache } from './audio-cache';
+import { ConnectivityService } from './connectivity.service';
 import {
   AudioLanguage,
   DEFAULTS,
@@ -74,12 +75,17 @@ function index(track: Track, settings: VoiceSettings) {
 }
 
 /** Only one active clock in the whole application, including chat and review snippets. */
+/** No connection and this recording is not on the device: the device voice is in the « ⋯ » menu. */
+export const AUDIO_NEEDS_INTERNET =
+  'Audio for this part needs internet. Open the ⋯ menu to use the device voice, or try again when you are back online.';
+
 @Injectable({ providedIn: 'root' })
 export class AudioPlaybackService implements OnDestroy {
   private readonly narrator = inject(NARRATOR);
   private readonly create = inject(AUDIO_ELEMENT);
   private readonly device = inject(SpeechService);
   private readonly cache = inject(AudioCache);
+  private readonly connection = inject(ConnectivityService);
   readonly preferences = inject(VoicePreferences);
   readonly settings = this.preferences.values;
   readonly track = signal<Track | undefined>(undefined);
@@ -376,7 +382,10 @@ export class AudioPlaybackService implements OnDestroy {
     this.release();
     this.duration.set(0);
     this.error.set(
-      reason === 'limit'
+      // Offline mode: a track that is not on the device cannot be made now. Say so, and show the way out.
+      this.connection.offline() && reason !== 'invalid' && reason !== 'length'
+        ? AUDIO_NEEDS_INTERNET
+        : reason === 'limit'
         ? 'Audio limit reached. Try later or use the device voice.'
         : reason === 'length'
           ? 'This section is too long or changes languages too often. Use the device voice.'

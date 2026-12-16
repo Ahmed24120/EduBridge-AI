@@ -22,7 +22,7 @@
     <button type="button" class="chip" [attr.aria-pressed]="view() === 'original'" [attr.aria-disabled]="preparing() || null" (click)="!preparing() && chooseView('original')">
       Original
     </button>
-    <button type="button" class="chip" [attr.aria-pressed]="view() === 'simple'" [attr.aria-disabled]="preparing() || null" (click)="!preparing() && chooseView('simple')">
+    <button type="button" class="chip" [attr.aria-pressed]="view() === 'simple'" [attr.aria-disabled]="preparing() || simplifyBlocked() || null" [attr.aria-describedby]="simplifyBlocked() ? 'simplify-offline' : null" (click)="!preparing() && chooseView('simple')">
       {{ simple() ? 'Simple explanation' : 'Simplify with AI' }}
     </button>
     @if (ideas().length) {
@@ -31,6 +31,9 @@
       </button>
     }
   </div>
+  @if (simplifyBlocked()) {
+    <p id="simplify-offline" class="text-label-sm text-muted">Simplify with AI needs internet. The original text is still here.</p>
+  }
   @if (preparing()) {
     <p class="text-body-md" role="status">Preparing a simpler explanation…</p>
   }

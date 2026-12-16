@@ -4,6 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { AiError } from '../../core/ai-api';
 import { CourseDoc, CourseStore, DOC_TYPES, DOC_TYPE_LABELS, DocType, fileHash } from '../../core/course-store';
 import { ImportQueue, QueueItem, TOO_MANY } from '../../core/import-queue';
+import { ConnectivityService } from '../../core/connectivity.service';
+import { ResumePoint, ResumeStore } from '../../core/resume-store';
+import { DEMO_LESSONS } from '../../demo/demo-lessons';
+import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { documentLessons } from '../../core/study-document';
 import { LessonParts } from '../../core/lesson-parts';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
@@ -31,6 +35,12 @@ export class Start {
   private readonly extractor = inject(TextExtractor);
   /** v3: up to 9 files read two at a time, and the course that keeps them on this device. */
   protected readonly queue = inject(ImportQueue);
+  /** Offline mode: the draft stays, but starting or importing needs internet (saved and demo lessons open instead). */
+  protected readonly offline = inject(ConnectivityService).offline;
+  protected readonly demoLessons = DEMO_LESSONS;
+  private readonly flow = inject(LessonFlowService);
+  protected readonly resume: ResumePoint | null = inject(ResumeStore).load();
+  protected readonly needsInternet = 'Needs internet. You can open a saved lesson or a demo lesson instead.';
   protected readonly courses = inject(CourseStore);
   protected readonly docTypes = DOC_TYPES;
   protected readonly typeLabels = DOC_TYPE_LABELS;
@@ -121,7 +131,21 @@ export class Start {
     return doc.type === 'exam' ? 'Practice this exam' : 'Practice these exercises';
   }
 
+  /** A saved lesson or a demo lesson: no internet needed. */
+  protected continueSaved(point: ResumePoint): void {
+    if (this.flow.lesson()?.id !== point.lesson.id) this.flow.resume(point);
+    void this.router.navigate(['/lesson']);
+  }
+
+  protected openDemo(id: string): void {
+    if (this.flow.startDemo(id)) void this.router.navigate(['/lesson']);
+  }
+
   private async begin(): Promise<void> {
+    if (this.offline()) {
+      void this.announcer.announce(this.needsInternet);
+      return;
+    }
     if (this.busy() || this.importing()) {
       return;
     }
@@ -157,7 +181,7 @@ export class Start {
 
   /** Opens the file (or camera) picker, unless something is already running. */
   protected pick(input: HTMLInputElement): void {
-    if (!this.busy() && !this.importing()) {
+    if (!this.busy() && !this.importing() && !this.offline()) {
       input.click();
     }
   }
@@ -171,7 +195,7 @@ export class Start {
 
   /** One file: read now, its text goes in the box (as before). Several: the visible queue. */
   private receive(files: File[]): void {
-    if (!files.length || this.busy() || this.importing()) return;
+    if (!files.length || this.busy() || this.importing() || this.offline()) return;
     if (files.length === 1 && !this.queue.items().length) {
       void this.importFile(files[0]);
       return;
@@ -188,6 +212,10 @@ export class Start {
   /** Reads the waiting files, two at a time; the result is announced once. */
   protected async readFiles(): Promise<void> {
     if (this.queue.running()) return;
+    if (this.offline()) {
+      void this.announcer.announce(this.needsInternet);
+      return;
+    }
     void this.announcer.announce('Reading your files. This can take a few minutes.');
     await this.queue.start();
     const paused = this.queue.paused();

@@ -22,8 +22,8 @@
           <button
             type="button"
             class="btn skeuo-surface"
-            [attr.aria-disabled]="busy() || importing()"
-            [attr.aria-describedby]="importError() ? 'import-error' : 'import-drop'"
+            [attr.aria-disabled]="busy() || importing() || offline()"
+            [attr.aria-describedby]="offline() ? 'start-offline' : importError() ? 'import-error' : 'import-drop'"
             (click)="pick(fileInput)"
           >
             <app-icon name="upload-file" />
@@ -32,7 +32,8 @@
           <button
             type="button"
             class="btn skeuo-surface import__camera"
-            [attr.aria-disabled]="busy() || importing()"
+            [attr.aria-disabled]="busy() || importing() || offline()"
+            [attr.aria-describedby]="offline() ? 'start-offline' : null"
             (click)="pick(cameraInput)"
           >
             <app-icon name="photo-camera" />
@@ -133,7 +134,7 @@
               </ul>
             }
             @if (queue.paused(); as paused) {
-              <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />{{ paused }} Your files stay in this list: continue later.</p>
+              <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />{{ paused }} @if (!queue.pausedOffline()) { Your files stay in this list: continue later. }</p>
             }
             <div class="queue__buttons">
               @if (queue.running()) {
@@ -142,7 +143,7 @@
                 <p class="text-body-md text-muted queue__quota">
                   This will use {{ queue.waitingCount() }} of your hourly AI uses.
                 </p>
-                <button type="button" class="btn btn--secondary" (click)="readFiles()">
+                <button type="button" class="btn btn--secondary" [attr.aria-disabled]="offline() || null" [attr.aria-describedby]="offline() ? 'start-offline' : null" (click)="readFiles()">
                   {{ queue.paused() ? 'Continue' : 'Read ' + queue.waitingCount() + (queue.waitingCount() === 1 ? ' file' : ' files') }}
                 </button>
               }
@@ -247,12 +248,55 @@
         <p class="text-body-md text-muted">This can take up to a minute. You can also try a demo lesson from Learn.</p>
       }
 
+      @if (offline()) {
+        <p id="start-offline" class="inline-error text-label-lg">
+          <app-icon name="error" size="24px" />
+          <span>{{ needsInternet }} Your text stays in the box.</span>
+        </p>
+      }
+
       <div class="action-bar">
-        <button type="submit" class="btn skeuo-amber start__submit" [disabled]="busy() || importing()">
+        <button
+          type="submit"
+          class="btn skeuo-amber start__submit"
+          [disabled]="busy() || importing()"
+          [attr.aria-disabled]="offline() || null"
+          [attr.aria-describedby]="offline() ? 'start-offline' : null"
+        >
           {{ busy() ? 'Preparing your lesson…' : 'Start this lesson' }}
         </button>
       </div>
     </form>
+
+    @if (offline()) {
+      <section class="start__offline" aria-labelledby="offline-open-title">
+        <h2 id="offline-open-title" class="text-title-md">Open without internet</h2>
+        <ul class="queue__list">
+          @if (resume; as point) {
+            <li>
+              <button type="button" class="list-row" (click)="continueSaved(point)">
+                <span class="queue__file">
+                  <span class="text-label-sm text-muted">Continue where you left off</span>
+                  <span class="text-title-md" [attr.lang]="point.lesson.language" dir="auto">{{ point.lesson.title }}</span>
+                </span>
+                <app-icon name="arrow-forward" size="24px" />
+              </button>
+            </li>
+          }
+          @for (lesson of demoLessons; track lesson.id) {
+            <li>
+              <button type="button" class="list-row" (click)="openDemo(lesson.id)">
+                <span class="queue__file">
+                  <span class="text-label-sm text-muted">Demo lesson</span>
+                  <span class="text-title-md" [attr.lang]="lesson.language" dir="auto">{{ lesson.title }}</span>
+                </span>
+                <app-icon name="arrow-forward" size="24px" />
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     @if (serviceError(); as message) {
       <div class="error-card">
@@ -262,8 +306,11 @@
           </svg>
           We couldn't prepare this lesson right now
         </h2>
-        <p class="text-body-md">{{ message }}</p>
-        <a routerLink="/" fragment="demo-lessons" class="btn skeuo-surface">Use a demo lesson</a>
+        <p class="text-body-md">{{ message }} Your text is still in the box.</p>
+        <div class="error-card__actions">
+          <button type="button" class="btn btn--secondary" [attr.aria-disabled]="offline() || null" (click)="submit($event)">Try again</button>
+          <a routerLink="/" fragment="demo-lessons" class="btn skeuo-surface">Use a demo lesson</a>
+        </div>
       </div>
     }
   </section>
@@ -310,7 +357,7 @@
                   Open<span class="sr-only"> {{ doc.name }}</span>
                 </button>
                 @if (doc.type === 'exam' || doc.type === 'exercises') {
-                  <button type="button" class="btn btn--secondary" (click)="practice(doc)">
+                  <button type="button" class="btn btn--secondary" [attr.aria-disabled]="offline() || null" [attr.aria-describedby]="offline() ? 'start-offline' : null" (click)="practice(doc)">
                     {{ practiceLabel(doc) }}<span class="sr-only">: {{ doc.name }}</span>
                   </button>
                 }
@@ -323,7 +370,7 @@
         </ul>
       }
       <div class="queue__buttons">
-        <button type="button" class="btn btn--secondary" (click)="pick(fileInput)">
+        <button type="button" class="btn btn--secondary" [attr.aria-disabled]="offline() || null" [attr.aria-describedby]="offline() ? 'start-offline' : null" (click)="pick(fileInput)">
           <app-icon name="upload-file" />
           Add more files
         </button>
