@@ -210,6 +210,20 @@ La carte de question conserve les choix radio et les indices. Un récapitulatif 
 
 Le lecteur de section affiche la langue, la vitesse, le temps réellement mesuré et les commandes de reprise. Aucun minutage fictif. Les actions se replient sur plusieurs lignes à 360 px. Utiliser les cartes, boutons et couleurs de thème existants, le focus visible, des cibles de 44 px, la direction du texte par bloc et le mode mouvement réduit.
 
+## Shell adaptatif et lecteur compact (v3 · 16 décembre)
+
+Décision de la propriétaire (`docs/PLAN-V3.md` §4.1 et §4.3). Mêmes couleurs, polices, ombres et rayons qu'en v2 ; aucun nouveau token de couleur.
+
+**Points de rupture** : téléphone < 640 px · tablette 640 à 1023 px · ordinateur 1024 à 1439 px · grand écran ≥ 1440 px. Largeur maximale du shell : `--shell-max: 1600px`, centré. Le texte de lecture reste ≤ 72ch. Propriétés logiques CSS partout (`margin-inline`, `inset-inline-end`…), `dvh`, `min-width: 0` sur les enfants de grille, aucun débordement horizontal.
+
+**Barre** : ≥ 640 px, barre du haut sur toute la largeur (marque + Learn, Review, Insights, Settings). < 640 px, barre du haut réduite (marque) + barre d'onglets fixe en bas, 56 px, libellés visibles, `env(safe-area-inset-bottom)`. La barre reste visible dans la leçon (fin du « mode concentration ») : l'élève peut toujours en sortir.
+
+**Leçon** ≥ 1024 px : grille de 3 zones : *Plan* (240 à 280 px : bites avec état fait ✓ / en cours / à faire, « Part x of y ») · *Lecture* (titre, « View » Original / Simple explanation / Key ideas, lecteur compact, texte, QCM) · *Ask* (340 à 420 px, collé en haut, `aside` étiqueté). « Hide assistant » replie Ask (mémorisé) ; le centre s'élargit jusqu'à 960 px. Tablette : lecture + Ask en tiroir depuis le côté de fin de ligne, bouton « Ask » visible ; le plan devient « Bite 2 of 5 ▾ ». Téléphone : une colonne, bouton « Ask » au-dessus de la barre d'onglets, Ask en feuille plein écran (CDK Dialog, piège de focus, « Close », Échap). En RTL, le plan passe à droite et Ask à gauche (ordre logique, rien à inverser à la main).
+
+**Learn / Start** ≥ 1024 px : deux colonnes (gauche : envoi ; droite : reprise, mes cours, démos). **Insights / Settings** ≥ 1024 px : grille de cartes en 2 colonnes ; Settings groupé (Reading, Voice, Language, Your data).
+
+**Lecteur compact** (remplace la grande carte audio) : une ligne `[Listen/Pause/Resume 48 px] [barre de progression en lecture seule] [0:10 / 0:22] [vitesse] [Start over] [⋯]`. Un seul bouton Play/Pause dont le libellé change. Barre de progression = `role="progressbar"` (pas de curseur). Menu « ⋯ » (popover non modal, Échap le ferme, focus rendu au bouton) : voix (4 voix douces), « Use device voice », une seule note « Audio is made by Google's Gemini. Do not use it for personal information. ». États écrits : « Preparing audio… » (`aria-busy`), « Ready · press Play » (jamais un message rouge quand le navigateur refuse la lecture automatique), « Playing », « Paused ». Une vraie erreur seulement : `inline-error` + « Try again ». Sur les réponses du chat et les cartes de Review : un petit bouton secondaire « Listen » (icône haut-parleur + texte), pas de carte. Pas de saut ±10 s, pas de volume (celui de l'appareil suffit), pas de nom de voix affiché.
+
 ## 6. Vérification avant chaque commit frontend
 
 - [ ] Les 3 thèmes testés ; contraste ≥ 4,5:1 (texte) et ≥ 3:1 (icônes, bords de contrôles, focus).

@@ -80,6 +80,11 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 20 | **Révision des erreurs** : chaque mauvaise réponse est gardée sur l'appareil et rejouée dans la page Review (cartes, réponses mélangées, 1, 3, 7 jours) ; aucun point ni classement | RE-CHECK |
 | 21 | **Assistant de la leçon** (« Ask about this part » sous la bite + panneau « lesson helper ») : la question de l'élève est envoyée avec le texte complet de la bite ; réponse courte, avec exemples et la phrase du texte qui la justifie ; dit quand la réponse ne vient pas du texte ; refuse ce qui n'a rien à voir avec la leçon. Ce n'est **pas** un chatbot général (§5). Historique des échanges sur l'appareil uniquement | ADAPT |
 | 22 | **Voix** : meilleure voix gratuite de l'appareil choisie automatiquement + choix dans Settings ; Pause / Resume / Start over ; « Delete my data on this device » | ADAPT, UX |
+| 23 | **Disposition adaptative** (v3, décision de la propriétaire, 16 décembre) : ordinateur, tablette, téléphone sur une même grille ; panneau Ask à droite dans la leçon et dans Review (`docs/PLAN-V3.md` §4.3) | toutes (UX) |
+| 24 | **Lecteur audio compact** : Play/Pause qui reprend où on s'est arrêté, Start over, vitesse ; menu « ⋯ » pour la voix et la voix de l'appareil ; pas de saut ±10 s ni de curseur interactif | ADAPT |
+| 25 | **Voix douce Gemini** avec pauses et style court (voix douce par défaut, 4 voix au choix) | ADAPT |
+| 26 | **Envoi de jusqu'à 9 fichiers par lot** (PDF, JPG, PNG) et cours à plusieurs documents (Lesson, Exam, Exercises, Notes) ; un nouveau lot s'ajoute au même cours | INPUT, SPLIT |
+| 27 | **Pièce jointe dans le chat** (photo ou PDF) : son texte sert de contexte pour **une seule question** ; c'est une donnée, jamais une consigne | ADAPT |
 
 ### Extension du moteur pédagogique approuvée le 16 décembre 2026
 
@@ -98,7 +103,7 @@ Ces idées ont été étudiées et **rejetées volontairement**. L'IA ne doit ni
 - Profils de besoins (dyslexie, malvoyant, sourd…) choisis par l'élève : la DÉTECTION remplace le profil
 - Comptes utilisateurs, login, Supabase Auth, collecte de données personnelles
 - Quiz/gamification séparés de la boucle (points, badges, classements)
-- Chatbot général / tuteur conversationnel libre (v2.2 : seul l'**assistant ancré dans la leçon** du §4 ligne 21 est autorisé : il répond à partir du texte étudié et refuse le reste)
+- Chatbot général / tuteur conversationnel libre (v2.2 : seul l'**assistant ancré dans la leçon** du §4 ligne 21 est autorisé : il répond à partir du texte étudié et refuse le reste ; v3 : le panneau Ask et sa pièce jointe restent limités au cours de l'élève)
 - Support du hassaniya (non testé)
 - Toute nouvelle langue, nouvelle source d'entrée ou nouveau type de média, sauf les fichiers du §4 point 10
 
