@@ -1,27 +1,31 @@
-# Synthèse vocale pour EduBridge AI
+# Comparatif des voix sans abonnement
 
-Vérification documentaire du 16 décembre 2026. Montants indicatifs en dollars américains. Le contrat, la région et l'activation de la facturation sur le compte déterminent les coûts réels.
+État observé le 16 décembre 2026. Le connecteur précédent a été retiré. Aucune clé commerciale de synthèse, carte bancaire ou inscription élève n’est requise.
 
-| Service | Langues et conditions | Coût de référence |
+| Critère | Edge-TTS | Piper | Voix de l’appareil |
+| --- | --- | --- | --- |
+| Exécution | Service Microsoft Edge non officiel | Modèles ONNX sur le CPU de l’hôte | Web Speech API du navigateur |
+| Données transmises | Passage à lire envoyé à Microsoft | Passage envoyé au seul hôte Piper | Dépend du système et de la voix |
+| Format | MP3 24 kHz, 48 kbit/s | WAV mono 16 bits ramené à 22 050 Hz | Aucune piste exportée |
+| Réglages disponibles | Voix, débit, gain, hauteur | Voix, débit, gain | Vitesse de lecture de l’appareil |
+| Synchronisation | Bornes de phrase du flux après validation | Nombre de trames par phrase | Progression par paragraphe |
+| Continuité | Catalogue et service susceptibles de changer | Modèles à installer, ressources CPU et mémoire | Voix variables, aucun retour garanti à une seconde donnée |
+
+Les deux premiers utilisent le même lecteur et son cache privé. Edge est proposé initialement. Piper est préférable lorsque le texte doit rester sur une machine contrôlée. Les logiciels installables gratuitement ne garantissent ni un hébergement gratuit ni l’accès durable au service Microsoft.
+
+## Catalogue vérifié et licences
+
+Le [paquet edge-tts](https://pypi.org/project/edge-tts/) 7.4.2 déclare LGPL-3.0-only AND MIT. La licence du client ne constitue pas une licence du service en ligne. Voir le [projet](https://github.com/rany2/edge-tts) et vérifier les conditions applicables au déploiement envisagé. Sur 86 voix pour les trois langues lors du relevé, sept candidats sur neuf étaient présents. Les voix françaises Denise et Henri étaient absentes. Yves et Yvette étaient présentes et ont été synthétisées. La liste reste dynamique.
+
+Le [paquet piper-tts](https://pypi.org/project/piper-tts/) 1.9.2 est sous GPL-3.0-or-later. Voir le [code et ses licences](https://github.com/OHF-Voice/piper1-gpl) et les [instructions voix](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md). Le [dépôt des voix](https://huggingface.co/rhasspy/piper-voices) affiche MIT globalement. Les fiches individuelles décrivent aussi les jeux d’entraînement et parfois des poids parents. Elles ne garantissent pas toutes une licence autonome explicite des poids. Conserver les notices, vérifier les obligations d’attribution, les droits des voix et la fourniture du code correspondant si les logiciels couverts sont distribués. Aucun modèle ni binaire n’est versionné ici.
+
+| Fiche consultée | Origine et licence déclarées sur la fiche | Choix local |
 | --- | --- | --- |
-| Azure Speech Neural | Le catalogue propose ar-SA-HamedNeural, fr-FR-DeniseNeural et en-US-JennyNeural. Vérifier les voix dans la région de la ressource. | F0 offre 500 000 caractères par mois. Microsoft illustre le calcul avec 15 USD par million. Vérifier le devis S0 régional. [Catalogue](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support) · [Tarifs](https://azure.microsoft.com/en-us/pricing/details/speech/) · [Calcul Microsoft](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits) |
-| Google Cloud Text-to-Speech | Arabe standard moderne ar-XA, français fr-FR et anglais en-US. Les familles disponibles varient selon la langue. | Standard et WaveNet offrent 4 millions de caractères par mois puis 4 USD par million. Chirp 3 HD offre 1 million puis 30 USD par million. [Tarifs](https://cloud.google.com/text-to-speech/pricing) · [Voix](https://cloud.google.com/text-to-speech/docs/voices) |
-| ElevenLabs | Multilingual v2 inclut notamment arabe, anglais et français. Les crédits varient selon le modèle. | Le plan Free annonce 10 000 crédits. Vérifier le solde API du compte. Prix catalogue par millier de caractères de 0,08 USD pour Multilingual v2 et 0,04 USD pour Flash / Turbo. [Plans](https://elevenlabs.io/pricing) · [API](https://elevenlabs.io/pricing/api) · [Modèles](https://elevenlabs.io/docs/overview/models) |
+| [ar_JO-clartts-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/ar/ar_JO/clartts/medium/MODEL_CARD) | ClArTTS, CC BY 4.0, base rdh CC0. Narrateur masculin de textes classiques. | Arabe par défaut. Aucune voix féminine locale vérifiée. |
+| [fr_FR-siwis-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD) | SIWIS, CC BY 4.0. Base hifi_tts_92. | Français par défaut, phonème nasal présent. |
+| [fr_FR-siwis-low](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/low/MODEL_CARD) | SIWIS, CC BY 4.0, base Ryan low. | Comparaison uniquement. |
+| [fr_FR-gilles-low](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/gilles/low/MODEL_CARD) | French single speaker, CC0, base Ryan low. | Comparaison uniquement. |
+| [en_US-ljspeech-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD) | LJ Speech, jeu déclaré du domaine public. | Anglais par défaut. |
+| [en_US-joe-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) | OHF Voice, CC0. | Seconde voix anglaise. |
 
-## Choix et synchronisation
-
-Le premier adaptateur utilise Azure. Les trois voix demandées sont identifiables par locale, le serveur peut regrouper des phrases en SSML et renvoyer un MP3 sans dépendance au SDK côté client. Les phrases très courtes et les changements de langue au milieu d'une phrase peuvent être mal classés. Le sélecteur impose une langue à toute la section. Les voix du navigateur restent accessibles pour les démos.
-
-Le SDK Speech fournit des événements de limites de mots. La réponse binaire de cette intégration REST ne les expose pas. Le lecteur indique que le suivi précis est indisponible. Il utilise la durée, la position et les événements du média. La voix de l'appareil signale le paragraphe en cours. [REST](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech) · [Événements du SDK](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis)
-
-## Épreuve d'écoute reproductible
-
-Employer le même passage dans chaque langue, à vitesse normale et sur le même casque. Écouter la prononciation de 25, de la température, du vocabulaire scientifique et la pause avant la question. Pour chaque langue, faire relire par une personne qui la maîtrise, en alternant les fournisseurs sans annoncer leur nom.
-
-| Voix | Texte | Prononciation et naturel |
-| --- | --- | --- |
-| ar-SA-HamedNeural | عند درجة حرارة 25 مئوية، يتبخر الماء ببطء. لماذا يرتفع بخار الماء؟ | À écouter |
-| fr-FR-DeniseNeural | À 25 degrés Celsius, l’eau s’évapore lentement. Pourquoi la vapeur d’eau monte-t-elle ? | À écouter |
-| en-US-JennyNeural | At 25 degrees Celsius, water evaporates slowly. Why does water vapour rise? | À écouter |
-
-La vérification automatisée couvre la sélection des identifiants, l'échappement XML et les commandes du lecteur. Les identifiants Azure et une écoute humaine sont requis pour conclure sur la qualité. Aucune préférence acoustique n'a été établie.
+Les deux modèles français low citent la [base Ryan](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/low/MODEL_CARD), dont le jeu est déclaré CC BY-NC-SA 4.0. Examiner cette filiation avant toute redistribution ou usage commercial. Les modèles du comparatif restent locaux. Les voix présélectionnées sont des choix techniques révisables. Aucun classement de naturel n’a été établi. Voir les [mesures et le protocole d’écoute](VOICE-QUALITY-REPORT.md).

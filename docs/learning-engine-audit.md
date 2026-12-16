@@ -13,7 +13,7 @@
 9. **Que fait Listen ?** `SpeechService` choisit la première voix locale compatible et enchaîne les SpeechSynthesisUtterance par paragraphe ou étape. Le lecteur suit le bloc et son index. Seule la vitesse est persistée.
 10. **Pourquoi la reprise échoue-t-elle ?** Stop et la destruction de `ReadAloud` appellent cancel et effacent la position. Aucune piste enregistrée, horloge média, durée ou position en secondes. Deux sections de cours différents peuvent partager la même clé de lecture.
 11. **Que réutiliser ?** La machine de transitions, le vote, les cartes radio, les indices, le mélange stable, les recontrôles, le carnet et son calendrier, les services de langue, le lecteur local, la navigation, les tokens SCSS et le LiveAnnouncer. Côté serveur, conserver LlmClient, le garde, les quotas, CORS, le partage des schémas et les doubles FakeLlm et MemoryUsageStore.
-12. **Quelles migrations ?** Étendre les schémas Zod et les lectures locales de façon compatible, versionner la clé du cache d'analyse et synchroniser les copies partagées. Les tentatives, conversations et positions restent sur l'appareil. Le compteur générique existant accepte de nouveaux noms de fonctions. Aucune table de profils nécessaire. La voix neuronale exige des secrets serveur et un déploiement.
+12. **Quelles migrations ?** Étendre les schémas Zod et les lectures locales de façon compatible, versionner la clé du cache d'analyse et synchroniser les copies partagées. Les tentatives, conversations et positions restent sur l'appareil. Le compteur générique existant accepte de nouveaux noms de fonctions. Aucune table de profils nécessaire. À cette révision, aucune infrastructure neuronale n’était installée.
 
 ## Plan et risques avant modification
 
@@ -29,3 +29,14 @@
 10. Documenter la configuration, les contrôles réels restants et la procédure de déploiement.
 
 Le découpage sémantique et les pages dépendent de la transcription. L'élève doit pouvoir vérifier les séparations. Une banque trop grande peut dépasser le budget du modèle. Les limites de contexte doivent être visibles. Les quotas de stockage du navigateur peuvent interrompre la persistance. Aucun test simulé ne permet de juger la prononciation réelle.
+
+
+## Audit complémentaire avant migration audio
+
+À la révision 51c4bae du 16 décembre 2026, les dix phases pédagogiques étaient sur la branche mohameden. L’analyse par document et leçons, les banques adaptatives, les tentatives et révisions, le contexte du tuteur et les conversations persistantes étaient déjà implémentés. Les 290 tests Angular et 92 tests des fonctions, le lint et le build ont été relancés avec succès. Le schéma de données des questions et le choix de Gemini sont indépendants de la voix.
+
+La classe AzureVoice de la fonction narrate utilisait deux secrets serveur, trois identifiants fixes et du SSML. Le navigateur lui envoyait texte, langue et mode automatique. L’interface Narrator ne retournait qu’un Blob. Chaque SectionAudio créait son propre AudioPlayer. La pause de cette version utilisait déjà la bonne horloge HTML et conservait sa position dans l’élément. La destruction du composant révoquait cependant l’URL et le retour relançait la synthèse. La clé locale ne différenciait ni les révisions du texte ni les voix. Aucun cache persistant de fichier, aucune borne temporelle du fournisseur et aucun accès à ce lecteur dans les réponses du tuteur ou les corrections. Le service de lecture de l’appareil restait distinct.
+
+Les risques identifiés avant modification concernaient la validité des voix, l’accès au service Edge non officiel, la licence des modèles, le coût mémoire ONNX et une reprise sur une mauvaise piste. Les environnements Supabase exécutent ici des fonctions Deno. Le projet ne contenait pas de runtime Python pour ces fonctions. Le plan retenu a conservé le contrôle de quota, le lecteur média et la lecture de secours, puis ajouté un service Python isolé, les catalogues, le cache lié à la synthèse, les réglages et le suivi de phrase. L’identifiant de document facultatif complète les nouvelles erreurs. Aucune migration SQL.
+
+La nouvelle architecture et ses limites mesurées sont décrites dans [le guide du service](FREE-TTS-ARCHITECTURE.md), [le lecteur](AUDIO-PLAYER-ARCHITECTURE.md) et [le rapport d’essai](VOICE-QUALITY-REPORT.md).
