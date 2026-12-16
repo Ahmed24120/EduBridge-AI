@@ -70,7 +70,7 @@ jobs:
     if: >-
       github.repository == 'Ahmed24120/EduBridge-AI' &&
       github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/mohameden') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/mohameden' || github.ref == 'refs/heads/ahmed') &&
       vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -116,7 +116,7 @@ jobs:
       - name: Verify public revision, headers and SPA
         run: |
           domain=edubridge-ai.pages.dev
-          if [ "$GITHUB_REF_NAME" != main ]; then domain="mohameden.$domain"; fi
+          if [ "$GITHUB_REF_NAME" != main ]; then domain="$GITHUB_REF_NAME.$domain"; fi
           for attempt in {1..24}; do
             # The CDN can serve the new version.json before every asset and header has spread: retry the smoke test too.
             if curl -fsS --max-time 10 "https://$domain/version.json?commit=$GITHUB_SHA" | jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' \
