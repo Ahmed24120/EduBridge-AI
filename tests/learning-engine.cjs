@@ -25,6 +25,25 @@ execFileSync('ffmpeg', [
   '48k',
   audio,
 ]);
+// Gemini (the default voice) answers with WAV: 45 s of 24 kHz mono 16-bit silence.
+const wave = join(work, 'clock.wav');
+{
+  const data = 45 * 48000;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data, 4);
+  header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(24000, 24);
+  header.writeUInt32LE(48000, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(data, 40);
+  writeFileSync(wave, Buffer.concat([header, Buffer.alloc(data)]));
+}
 const pdf = join(work, 'lessons.pdf');
 async function fixture() {
   const doc = new PDFDocument({ autoFirstPage: false });
@@ -90,12 +109,12 @@ async function run(browser, theme, width) {
     if (body.catalog)
       return route.fulfill({
         json: {
-          id: 'edge',
-          format: 'mp3',
-          online: true,
-          pitch: true,
+          id: body.catalog,
+          format: body.catalog === 'edge' ? 'mp3' : 'wav',
+          online: body.catalog !== 'piper',
+          pitch: body.catalog === 'edge',
           rate: true,
-          gain: true,
+          gain: body.catalog !== 'gemini',
           timing: 'sentence-if-matched',
           version: 'test',
           voices: ['ar', 'fr', 'en'].map((language) => ({
@@ -106,9 +125,10 @@ async function run(browser, theme, width) {
         },
       });
     languages.push(body.segments[0].language);
+    const mp3 = body.provider === 'edge';
     return route.fulfill({
-      path: audio,
-      contentType: 'audio/mpeg',
+      path: mp3 ? audio : wave,
+      contentType: mp3 ? 'audio/mpeg' : 'audio/wav',
       headers: { 'X-Audio-Cues': '[[0,0,44000]]', 'Access-Control-Expose-Headers': 'X-Audio-Cues' },
     });
   }
