@@ -30,10 +30,19 @@ describe('AiApi and AdaptationClient', () => {
 
   it('turns every failure into a student-friendly AiError', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    expect(await failure()).toMatchObject({ kind: 'unavailable', message: expect.not.stringContaining('fetch') });
+    // v3: the network message says the text is safe.
+    expect(await failure()).toMatchObject({ kind: 'unavailable', message: "We couldn't reach the AI. Your text is safe." });
 
     fetchMock.mockResolvedValueOnce(reply(429, { error: { code: 'rate_limited', message: 'Please wait.' } }));
-    expect(await failure()).toMatchObject({ kind: 'busy', message: 'Please wait.' });
+    // v3: one calm limit message everywhere, with the way out.
+    expect(await failure()).toMatchObject({
+      kind: 'busy',
+      message: "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.",
+    });
+
+    // The daily cap of the whole app: the honest words of the function (« for today »).
+    fetchMock.mockResolvedValueOnce(reply(503, { error: { code: 'daily_cap', message: 'Limit for today.' } }));
+    expect(await failure()).toMatchObject({ kind: 'busy', message: 'Limit for today.' });
 
     fetchMock.mockResolvedValueOnce(reply(400, { error: { code: 'too_short', message: 'Too short.' } }));
     expect(await failure()).toMatchObject({ kind: 'too-short' });
