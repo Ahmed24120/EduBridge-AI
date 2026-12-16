@@ -228,3 +228,14 @@
     transition: none;
   }
 }
+
+// Offline mode: what can still be opened without internet.
+.start__offline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  h2 {
+    margin: 0;
+  }
+}

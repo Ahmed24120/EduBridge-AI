@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { AiError } from '../../core/ai-api';
+import { AiError, PART_NEEDS_INTERNET } from '../../core/ai-api';
 import { LessonParts } from '../../core/lesson-parts';
 import { WordNotebook } from '../../core/word-notebook';
 import { BARRIERS } from '../../shared/barriers';
@@ -69,6 +69,9 @@ import { BarrierMap } from '../../shared/models';
           <p id="next-error" class="inline-error lesson-map__error text-label-lg">
             <app-icon name="error" size="24px" />
             {{ message }}
+            @if (message === partNeedsInternet) {
+              <a routerLink="/review">Go to Review</a>
+            }
           </p>
         }
       </section>
@@ -139,6 +142,7 @@ export class LessonMap {
   protected readonly parts = inject(LessonParts);
   protected readonly loading = signal(false);
   protected readonly nextError = signal<string | null>(null);
+  protected readonly partNeedsInternet = PART_NEEDS_INTERNET;
   private readonly notebook = inject(WordNotebook);
   protected readonly dirOf = dirOf;
   protected langOf(text: string) {
@@ -199,7 +203,11 @@ export class LessonMap {
       await this.parts.next();
     } catch (error) {
       const message =
-        error instanceof AiError ? error.message : 'The AI service is not available right now. Please try again later.';
+        error instanceof AiError && error.kind === 'offline'
+          ? PART_NEEDS_INTERNET
+          : error instanceof AiError
+            ? error.message
+            : 'The AI service is not available right now. Please try again later.';
       this.nextError.set(message);
       void this.announcer.announce(message);
     } finally {

@@ -3,19 +3,22 @@
     <label class="study-choice"
       ><input
         type="checkbox"
-        [checked]="online()"
+        [checked]="aiOn()"
         (change)="online.set(!online())"
-        [disabled]="busy()"
+        [disabled]="busy() || net()"
       />
       Use online AI for this demo</label
     >
-    @if (!online()) {
+    @if (net()) {
+      <p class="text-label-sm text-muted">Online AI needs internet. The prepared guide works without it.</p>
+    }
+    @if (!aiOn()) {
       <p class="text-body-md">
         Offline guide · Prepared examples and explanations. Choose online AI for custom questions.
       </p>
     }
   }
-  @if (online() || focus().lesson.source !== 'demo') {
+  @if (aiOn() || focus().lesson.source !== 'demo') {
     <p class="text-body-md">
       The AI sees this section, up to three related passages, five recent attempts and four recent
       exchanges. Keep personal details out. Chats are saved on this device.
@@ -147,6 +150,8 @@
           type="button"
           class="btn btn--secondary"
           [disabled]="busy()"
+          [attr.aria-disabled]="aiBlocked() || null"
+          [attr.aria-describedby]="aiBlocked() ? 'ask-offline' : null"
           (click)="ask(action.mode, action.label)"
         >
           {{ action.label }}
@@ -154,7 +159,13 @@
       }
     }
   </div>
-  @if (online() || focus().lesson.source !== 'demo') {
+  @if (aiBlocked()) {
+    <p id="ask-offline" class="inline-error text-label-lg">
+      <app-icon name="error" size="24px" />
+      <span>{{ askOffline }}</span>
+    </p>
+  }
+  @if (aiOn() || focus().lesson.source !== 'demo') {
     <label class="study-stack"
       >Ask AI
       <textarea
@@ -190,8 +201,8 @@
         <button
           type="button"
           class="btn btn--secondary"
-          [attr.aria-disabled]="attaching() || busy()"
-          aria-describedby="attach-note"
+          [attr.aria-disabled]="attaching() || busy() || net()"
+          [attr.aria-describedby]="net() ? 'ask-offline' : 'attach-note'"
           (click)="pickFile(attachInput)"
         >
           <app-icon name="upload-file" />
@@ -208,6 +219,8 @@
       type="button"
       class="btn skeuo-surface"
       [disabled]="!message().trim() || busy()"
+      [attr.aria-disabled]="aiBlocked() || null"
+      [attr.aria-describedby]="aiBlocked() ? 'ask-offline' : null"
       (click)="ask(focus().item ? 'revision' : 'lesson', message())"
     >
       Send question

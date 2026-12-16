@@ -20,6 +20,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CourseStore, fileHash } from '../../core/course-store';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
 import { Icon } from '../../shared/icon/icon';
+import { ConnectivityService } from '../../core/connectivity.service';
 import { HelpLanguageService } from '../../core/help-language.service';
 import { MistakeNotebook } from '../../core/mistake-notebook';
 import { ContextualTutorRequest, Extraction, MAX_ATTACHMENT_CHARS, Question } from '../../shared/models';
@@ -45,6 +46,12 @@ export class TutorPanel {
   private readonly notebook = inject(MistakeNotebook);
   protected readonly thread = linkedSignal(() => this.previous() ?? this.store.start(this.focus()));
   protected readonly online = signal(false);
+  /** Offline mode: the prepared guide of a demo still answers; every other question needs the AI. */
+  protected readonly net = inject(ConnectivityService).offline;
+  protected readonly aiBlocked = computed(() => this.net() && this.focus().lesson.source !== 'demo');
+  /** The online AI is really used for a demo only when the student chose it AND there is a connection. */
+  protected readonly aiOn = computed(() => this.online() && !this.net());
+  protected readonly askOffline = 'Ask needs internet. You can read your earlier conversations.';
   protected readonly message = signal('');
   protected readonly error = signal('');
   protected readonly busy = signal(false);
@@ -85,7 +92,7 @@ export class TutorPanel {
   protected readonly attachError = signal('');
 
   protected pickFile(input: HTMLInputElement): void {
-    if (!this.attaching() && !this.busy()) input.click();
+    if (!this.attaching() && !this.busy() && !this.net()) input.click();
   }
 
   protected async attach(event: Event): Promise<void> {
@@ -169,13 +176,13 @@ export class TutorPanel {
   }
 
   protected async ask(mode: Mode, message: string): Promise<void> {
-    if (this.busy() || !message.trim()) return;
+    if (this.busy() || !message.trim() || this.aiBlocked()) return;
     this.failed.set(null);
     const thread = this.thread();
     const original = this.focus();
     const item = this.notebook.records().find((m) => m.id === original.item?.id);
     const focus = { ...original, item: item ?? original.item };
-    const online = this.online();
+    const online = this.aiOn();
     const language = this.help.language();
     const attachment = this.attached();
     this.busy.set(true);

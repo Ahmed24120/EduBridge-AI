@@ -1,6 +1,6 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { AdaptationClient } from '../core/adaptation-client';
-import { AiError } from '../core/ai-api';
+import { AiError, PART_NEEDS_INTERNET } from '../core/ai-api';
 import { BarrierMapStore } from '../core/barrier-map.store';
 import { MistakeNotebook } from '../core/mistake-notebook';
 import { ResumePoint, ResumeStore } from '../core/resume-store';
@@ -70,6 +70,8 @@ export class LessonFlowService {
   readonly adaptationStatus = this.loadStatus.asReadonly();
   /** Message for the student when the adaptation could not be prepared. */
   readonly adaptationError = this.loadError.asReadonly();
+  /** The other explanation could not be prepared because there is no connection (progress is saved). */
+  readonly adaptationOffline = signal(false);
   readonly progress = computed(() => {
     const state = this.stateSignal();
     return state ? { current: state.sectionIndex + 1, total: state.lesson.sections.length } : null;
@@ -201,6 +203,7 @@ export class LessonFlowService {
     const section = currentSection(state);
     const id = ++this.requestId;
     this.loadStatus.set('loading');
+    this.adaptationOffline.set(false);
     this.adaptationClient.fetch(section, barrier, state.lesson.language, lookedUpWords(state)).then(
       (adaptation) => {
         if (id !== this.requestId) return;
@@ -209,8 +212,14 @@ export class LessonFlowService {
       },
       (error: unknown) => {
         if (id !== this.requestId) return;
+        const offline = error instanceof AiError && error.kind === 'offline';
+        this.adaptationOffline.set(offline);
         this.loadError.set(
-          error instanceof AiError ? error.message : 'The AI service is not available right now. You can still use a demo lesson.',
+          offline
+            ? PART_NEEDS_INTERNET
+            : error instanceof AiError
+              ? error.message
+              : 'The AI service is not available right now. You can still use a demo lesson.',
         );
         this.loadStatus.set('failed');
       },

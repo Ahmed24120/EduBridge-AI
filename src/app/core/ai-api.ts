@@ -38,6 +38,8 @@ export const CANCELLED = 'Stopped.';
 export const LIMIT_MESSAGE = "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.";
 /** The device has no connection (airplane mode, no Wi-Fi): the text typed is kept, nothing is lost. */
 export const OFFLINE_MESSAGE = "You're offline. Try again when you're back online.";
+/** The next part or another explanation is not prepared yet and there is no connection. */
+export const PART_NEEDS_INTERNET = 'This part needs internet. Your progress is saved. You can review what you already have.';
 export const NETWORK_MESSAGE = "We couldn't reach the AI. Your text is safe.";
 
 /** Calls one Edge Function, with a time limit, and turns every failure into an AiError. */

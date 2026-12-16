@@ -1,6 +1,7 @@
 import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { AI_FETCH } from './ai-api';
+import { ConnectivityService } from './connectivity.service';
 import { CourseStore } from './course-store';
 import { ImportQueue, TOO_MANY } from './import-queue';
 
@@ -113,5 +114,27 @@ describe('ImportQueue (v3: up to 9 files, two at a time)', () => {
     await run;
     expect(queue.items().every((i) => i.state === 'waiting' && !i.message)).toBe(true);
     expect(queue.running()).toBe(false);
+  });
+
+  it('offline mode: the batch pauses calmly with nothing lost, and continues by itself when the connection is back', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    fetchMock.mockImplementation(async (_url, init) => extracted(`Text of ${atob(JSON.parse(init!.body as string).data)}, a lesson about water.`));
+    queue.add([pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf')]);
+    onLine.mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    await queue.start();
+    expect(queue.pausedOffline()).toBe(true);
+    expect(queue.paused()).toBe("You're offline. Your files stay in this list and will continue when you're back online.");
+    expect(queue.items().every((i) => i.state === 'waiting')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled(); // no request without a connection
+
+    onLine.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    // The check of our own site (real fetch in this test) may not answer: the state follows the browser here.
+    TestBed.inject(ConnectivityService).reconnected.update((n) => n + 1);
+    await settle();
+    expect(queue.pausedOffline()).toBe(false);
+    expect(queue.readyCount()).toBe(3);
+    onLine.mockRestore();
   });
 });

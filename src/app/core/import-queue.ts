@@ -1,5 +1,7 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AiError, CANCELLED, LIMIT_MESSAGE } from './ai-api';
+import { ConnectivityService } from './connectivity.service';
 import { CourseStore, DocType, fileHash } from './course-store';
 import { TextExtractor, fileProblem } from './text-extractor';
 import { MAX_BATCH_BYTES, MAX_FILES_PER_BATCH } from '../shared/models';
@@ -16,6 +18,7 @@ export interface QueueItem {
 }
 
 export const TOO_MANY = `You can add up to ${MAX_FILES_PER_BATCH} files at a time. Add the other files after this batch.`;
+export const OFFLINE_PAUSE = "You're offline. Your files stay in this list and will continue when you're back online.";
 export const BATCH_TOO_BIG = 'These files are too big together (40 MB at most). Send them in two batches.';
 
 /**
@@ -28,6 +31,20 @@ export class ImportQueue {
   private readonly extractor = inject(TextExtractor);
   private readonly courses = inject(CourseStore);
   private controller: AbortController | null = null;
+  private readonly announcer = inject(LiveAnnouncer);
+
+  constructor() {
+    const connection = inject(ConnectivityService);
+    // The connection is back: the files that were waiting continue (no question is ever re-sent, only this list).
+    effect(() => {
+      if (connection.reconnected() === 0) return;
+      untracked(() => {
+        if (!this.pausedOffline() || this.running() || !this.waitingCount()) return;
+        void this.announcer.announce('Reading your files again.');
+        void this.start();
+      });
+    });
+  }
 
   readonly items = signal<QueueItem[]>([]);
   /** Files left out of the batch (over 9), named for the student. */
@@ -35,6 +52,8 @@ export class ImportQueue {
   readonly running = signal(false);
   /** Set when the AI limit stopped the queue: « Continue later ». */
   readonly paused = signal('');
+  /** The pause is because there is no connection: the queue continues by itself when it comes back. */
+  readonly pausedOffline = signal(false);
   readonly notice = signal('');
   readonly readyCount = computed(() => this.items().filter((i) => i.state === 'ready').length);
   readonly waitingCount = computed(() => this.items().filter((i) => i.state === 'waiting').length);
@@ -93,6 +112,7 @@ export class ImportQueue {
   async start(): Promise<void> {
     if (this.running()) return;
     this.paused.set('');
+    this.pausedOffline.set(false);
     this.running.set(true);
     const controller = new AbortController();
     this.controller = controller;
@@ -139,6 +159,13 @@ export class ImportQueue {
       });
     } catch (error) {
       const message = error instanceof AiError ? error.message : 'We couldn’t read this file. Try again.';
+      if (error instanceof AiError && error.kind === 'offline') {
+        // No connection: stop calmly, this file waits with the others, nothing is lost.
+        this.paused.set(OFFLINE_PAUSE);
+        this.pausedOffline.set(true);
+        this.update(item.id, { state: 'waiting', message: '' });
+        return;
+      }
       if (error instanceof AiError && error.kind === 'busy') {
         // The AI limit: stop calmly, this file waits with the others.
         this.paused.set(error.kind === 'busy' ? error.message : LIMIT_MESSAGE);
