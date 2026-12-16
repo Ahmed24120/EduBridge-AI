@@ -76,6 +76,7 @@ describe('context retrieval', () => {
       language: 'en',
       offline: true,
     });
+    store.flush(); // v3: writes wait 400 ms; leaving the page (pagehide) writes at once
     TestBed.resetTestingModule();
     expect(TestBed.inject(Conversations).all()[0]).toMatchObject({
       lessonId: 'water-cycle',

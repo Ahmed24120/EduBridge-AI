@@ -37,7 +37,12 @@
     <p role="alert">This conversation could only be saved for this visit.</p>
   }
   <div class="study-stack" role="log" aria-label="Conversation" [attr.aria-busy]="busy() || null">
-    @for (turn of thread().turns; track $index) {
+    @if (earlier()) {
+      <button type="button" class="btn btn--text" (click)="shown.set(shown() + 60)">
+        Show earlier ({{ earlier() }})
+      </button>
+    }
+    @for (turn of visibleTurns(); track $index) {
       @let reply = turn.reply;
       <article class="study-stack tutor-turn" [attr.data-last]="$last || null">
         <strong [attr.lang]="langDir(turn.message).lang" dir="auto">{{ turn.message }}</strong>

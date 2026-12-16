@@ -54,6 +54,10 @@ export class TutorPanel {
   protected langOf(text: string | null | undefined, asked: string): string {
     return (asked === 'en' || asked === 'fr') && text ? (clearWordLanguage(text) ?? asked) : asked;
   }
+  /** v3 (PLAN-V3 §4.4.6): the last 60 exchanges are shown; « Show earlier » adds 60 more. */
+  protected readonly shown = linkedSignal({ source: () => this.thread().id, computation: () => 60 });
+  protected readonly visibleTurns = computed(() => this.thread().turns.slice(-this.shown()));
+  protected readonly earlier = computed(() => Math.max(0, this.thread().turns.length - this.shown()));
   protected readonly exercise = computed(() => this.thread().turns.at(-1)?.reply.exercise);
   protected readonly options = computed(() => {
     const q = this.exercise();

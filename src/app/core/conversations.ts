@@ -25,6 +25,10 @@ const threadSchema = z.object({
 export type Conversation = z.infer<typeof threadSchema>;
 export type Turn = z.infer<typeof turnSchema>;
 const key = 'edubridge.conversations';
+/** v3 (PLAN-V3 §4.4.6): the most recent conversations kept on the device. */
+export const MAX_CONVERSATIONS = 30;
+/** Writes wait this long, so a burst of changes is one write (never one per key press). */
+const WRITE_DELAY_MS = 400;
 
 function read(): Conversation[] {
   try {
@@ -74,12 +78,34 @@ export class Conversations {
     this.save(this.list().filter((t) => t.id !== id));
   }
 
-  private save(list: Conversation[]): void {
-    this.list.set(list);
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    // Leaving the page writes at once what is waiting.
+    globalThis.addEventListener?.('pagehide', () => this.flush());
+  }
+
+  /** Writes now what is waiting (also used by tests). */
+  flush(): void {
+    if (this.timer === null) return;
+    clearTimeout(this.timer);
+    this.timer = null;
     try {
-      localStorage.setItem(key, JSON.stringify(list));
+      localStorage.setItem(key, JSON.stringify(this.list()));
     } catch {
       this.failed.set(true);
     }
+  }
+
+  /** « Delete my data »: nothing waiting may be written back afterwards. */
+  discardPending(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private save(list: Conversation[]): void {
+    this.list.set(list.slice(0, MAX_CONVERSATIONS));
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.flush(), WRITE_DELAY_MS);
   }
 }
