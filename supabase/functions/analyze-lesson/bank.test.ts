@@ -19,7 +19,7 @@ const question = (prompt: string, sourceParagraph = 0, skill = 'definition') => 
     })),
   ],
 });
-function build(more: ReturnType<typeof question>[]) {
+function build(more: ReturnType<typeof question>[], extra = false) {
   const raw = {
     sourceLanguage: 'en',
     title: 'Water',
@@ -30,7 +30,7 @@ function build(more: ReturnType<typeof question>[]) {
         keyTerms: [],
         check: question('What is evaporation?'),
         more,
-        recheck: [question('What happens to the puddle?')],
+        recheck: [question('What happens to the puddle?'), ...(extra ? [question('Why does a shirt dry?')] : [])],
       },
     ],
   };
@@ -57,6 +57,13 @@ describe('adaptive banks', () => {
       skill: 'application',
     });
     expect(ANALYZE_SYSTEM_PROMPT).toContain('density');
+  });
+  it('keeps a fresh recheck when the model puts both extra exercises in recheck', () => {
+    const result = build([], true);
+    expect(result.ok && result.value.sections[0].quiz?.map(q => q.prompt)).toEqual([
+      'What is evaporation?', 'What happens to the puddle?',
+    ]);
+    expect(result.ok && result.value.sections[0].recheck.map(q => q.prompt)).toEqual(['Why does a shirt dry?']);
   });
   it('rejects repeated prompts, missing evidence and ambiguous choices', () => {
     expect(build([question(' WHAT is evaporation !')]).ok).toBe(false);

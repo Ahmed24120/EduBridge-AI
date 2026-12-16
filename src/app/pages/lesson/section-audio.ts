@@ -58,24 +58,48 @@ export class SectionAudio {
   protected readonly section = computed(() =>
     this.compact() ? undefined : this.lesson()?.sections.find((s) => s.id === this.sectionId()),
   );
+  // Only the two public courses have prepared versions. A private lesson never
+  // requests a file by its ID or sends its text to a static host.
+  protected readonly prepared = computed(() => {
+    const lesson = this.lesson();
+    return (
+      !this.local &&
+      this.section() &&
+      lesson?.source === 'demo' &&
+      ['water-cycle', 'adding-fractions'].includes(lesson.id) &&
+      this.mode() === 'original'
+    );
+  });
+  protected readonly edition = signal<LessonLanguage | 'custom'>('en');
+  protected readonly recorded = computed(() => this.prepared() && this.edition() !== 'custom');
   protected readonly simple = computed(
     () => this.section()?.adaptations.VOCABULARY?.paragraphs.join('\n\n') || this.simplified(),
   );
   protected readonly terms = computed(() => this.section()?.keyTerms ?? []);
   protected readonly deviceLanguage = computed(() => {
+    if (this.recorded()) return this.edition() as LessonLanguage;
     const choice = this.player.language();
     return choice === 'auto' ? (this.preview() ? this.previewLanguage() : this.lang()) : choice;
   });
   protected readonly content = computed(() => {
+    if (this.recorded() && this.edition() !== 'en') {
+      return (
+        this.section()?.adaptations.LANGUAGE?.translations.find((t) => t.lang === this.edition())
+          ?.paragraphs ?? []
+      );
+    }
     if (this.preview()) return [SAMPLE[this.deviceLanguage()]];
     if (this.mode() === 'simple') return [this.simple()];
     if (this.mode() === 'ideas') return this.terms();
     return this.texts();
   });
   protected readonly current = computed<Track>(() => ({
-    key: this.block() + '|' + this.mode(),
+    key: this.block() + '|' + this.mode() + (this.recorded() ? '|' + this.edition() : ''),
+    demoAudio: this.recorded()
+      ? [this.lesson()?.id, this.sectionId(), this.edition()].join('-')
+      : undefined,
     text: this.content().join('\n\n'),
-    language: this.preview() ? this.deviceLanguage() : this.lang(),
+    language: this.preview() || this.recorded() ? this.deviceLanguage() : this.lang(),
     documentId: this.lesson()?.documentId ?? this.documentId(),
     lessonId: this.lesson()?.id ?? this.lessonId(),
     sectionId: this.sectionId(),

@@ -200,7 +200,7 @@ export class AudioPlaybackService implements OnDestroy {
       );
       if (request.signal.aborted) return;
       const different = !!this.saved && this.saved.audioCacheKey !== asset.key;
-      const fallback = asset.provider !== this.settings().provider;
+      const fallback = !asset.bundled && asset.provider !== this.settings().provider;
       if (different) this.position.set(0);
       this.recording.set(asset);
       if (!asset.stored) this.storageFailed.set(true);
@@ -304,7 +304,7 @@ export class AudioPlaybackService implements OnDestroy {
       audioCacheKey: asset.key,
       providerId: asset.provider,
       voiceId: this.voices(),
-      language: this.language(),
+      language: asset.bundled ? track.language : this.language(),
       currentTime,
       duration: this.duration(),
       playbackRate: this.rate(),

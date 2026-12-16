@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ClaudeLlm, type ClaudeMessages } from './claude.ts';
 import { clientHash, corsHeaders, intSetting, deploymentOrigins, serveAllowed } from './http.ts';
-import { lessonDraftSchema } from '../analyze-lesson/prompt.ts';
-import { GeminiLlm } from './gemini.ts';
+import { bankDraftSchema, lessonDraftSchema } from '../analyze-lesson/prompt.ts';
+import { GeminiLlm, toGeminiSchema } from './gemini.ts';
 import { SupabaseUsageStore } from './usage.ts';
 
 describe('shared copies of front-end files', () => {
@@ -164,6 +164,15 @@ describe('GeminiLlm', () => {
     expect(text).not.toContain('$defs');
     expect(text).not.toContain('$ref');
     expect(text).not.toContain('additionalProperties');
+  });
+
+  it('keeps sizing checks local and strips provider error bodies for the adaptive bank', async () => {
+    const schema = JSON.stringify(toGeminiSchema(bankDraftSchema));
+    expect(schema).not.toMatch(/minLength|maxLength|minItems|maxItems|9007199254740991/);
+    expect(schema).toContain('"sourceParagraph"');
+    const { llm } = make([new Response('private diagnostic', { status: 400 })]);
+    const result = await llm.generate({ ...request, schema: bankDraftSchema });
+    expect(result).toMatchObject({ ok: false, detail: 'm1: HTTP 400' });
   });
 
   it('sends a file in the same turn: [text, { type, data, mime_type }]', async () => {

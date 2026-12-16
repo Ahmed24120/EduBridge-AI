@@ -13,3 +13,4 @@ for attempt in {1..40}; do
 done
 node scripts/smoke.mjs "$EDUBRIDGE_URL"
 node tests/learning-engine.cjs
+node tests/public-recordings.mjs

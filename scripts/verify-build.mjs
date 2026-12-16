@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { join, relative } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = 'dist/edubridge-ai/browser';
@@ -20,12 +21,41 @@ for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
 }
 const files = readdirSync(root, { recursive: true, withFileTypes: true });
 assert(files.length < 20000);
+const manifest = JSON.parse(readFileSync('src/app/core/demo-audio.json', 'utf8'));
+const recordings = new Map();
+for (const id of ['water-cycle', 'adding-fractions']) {
+  const lesson = JSON.parse(readFileSync('src/assets/demo/' + id + '.json', 'utf8'));
+  assert.equal(lesson.source, 'demo');
+  for (const section of lesson.sections) {
+    for (const version of [
+      { lang: 'en', paragraphs: section.paragraphs },
+      ...section.adaptations.LANGUAGE.translations,
+    ]) {
+      const key = [id, section.id, version.lang].join('-');
+      assert.equal(
+        createHash('sha256').update(version.paragraphs.join('\n\n')).digest('hex'),
+        manifest[key].source,
+      );
+      recordings.set(join('demo-audio', key + '.mp3'), manifest[key].digest);
+    }
+  }
+}
+assert.equal(recordings.size, 21);
 let api = false;
 for (const item of files) {
   assert(!item.isSymbolicLink());
   if (item.isDirectory()) continue;
   const path = join(item.parentPath, item.name);
   assert(statSync(path).size <= 25 * 1024 * 1024, 'Oversized Pages asset');
+  const name = relative(root, path);
+  if (recordings.has(name)) {
+    assert.equal(
+      createHash('sha256').update(readFileSync(path)).digest('hex'),
+      recordings.get(name),
+    );
+    recordings.delete(name);
+    continue;
+  }
   assert(
     !item.name.startsWith('.') &&
       !/^_worker|\.map$|\.pdf$|\.log$|\.wav$|\.mp3$|\.onnx$|\.pem$/i.test(item.name),
@@ -41,6 +71,7 @@ for (const item of files) {
   );
   api ||= code.includes('https://gtmxwdoscijeurysabpe.supabase.co/functions/v1');
 }
+assert.equal(recordings.size, 0, 'Missing public demo recording');
 assert(api, 'Missing production function endpoint');
 writeFileSync(join(root, 'version.json'), JSON.stringify({ commit }) + '\n');
 console.log('Verified Angular production output', commit);

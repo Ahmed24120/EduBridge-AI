@@ -76,7 +76,7 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps): Promis
   const split = parts[part];
   const partInfo = { index: part, count: parts.length };
   const cacheKey = await sha256Hex(
-    `${bankVersion ? "analyze-v5" : CACHE_VERSION}|${hint}|${split.title ?? ''}|${split.paragraphs.map((p, i) => `${split.headings[i] ?? ''}#${p}`).join('\n')}`,
+    `${bankVersion ? "analyze-v5.1" : CACHE_VERSION}|${hint}|${split.title ?? ''}|${split.paragraphs.map((p, i) => `${split.headings[i] ?? ''}#${p}`).join('\n')}`,
   );
   const lessonId = `pasted-${cacheKey.slice(0, 12)}`;
 

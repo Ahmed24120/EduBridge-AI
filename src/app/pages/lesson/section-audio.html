@@ -83,7 +83,24 @@
       }
       <p [attr.lang]="deviceLanguage()" dir="auto">{{ content()[0] }}</p>
     }
-    @if (prefs().provider === 'edge') {
+    @if (prepared()) {
+      <label
+        >Demo recording
+        <select
+          class="study-select"
+          [value]="edition()"
+          (change)="edition.set($any($event.target).value)"
+        >
+          <option value="en">English · original</option>
+          <option value="fr">Français · traduction</option>
+          <option value="ar">العربية · ترجمة</option>
+          <option value="custom">Custom voice · original text</option>
+        </select>
+      </label>
+    }
+    @if (recorded()) {
+      <p class="text-body-md">Prepared with Piper · no text sent for synthesis.</p>
+    } @else if (prefs().provider === 'edge') {
       <p class="text-body-md">
         Edge sends this passage to Microsoft. Choose Piper to avoid online speech.
       </p>
@@ -216,155 +233,171 @@
         />
       </label>
     </div>
-    <details
-      [open]="preview()"
-      (toggle)="expanded.set($any($event.target).open); expanded() && discover()"
-    >
-      <summary>Voice settings</summary>
-      @if (expanded()) {
-        <div class="study-stack">
-          <div class="study-actions">
-            <label
-              >Speech provider
-              <select
-                class="study-select"
-                [value]="prefs().provider"
-                (change)="setProvider($any($event.target).value)"
-              >
-                <option value="edge">Edge · online</option>
-                <option value="piper">Piper · {{ local ? 'this computer' : 'server CPU' }}</option>
-              </select>
-            </label>
-            <label
-              >Voice language
-              <select
-                class="study-select"
-                [value]="player.language()"
-                (change)="player.switchLanguage($any($event.target).value)"
-              >
-                <option value="auto">Automatic</option>
-                @for (l of languages; track l) {
-                  <option [value]="l" [selected]="player.language() === l">
-                    {{ languageNames[l] }}
-                  </option>
-                }
-              </select>
-            </label>
-          </div>
-          <div role="status">
-            @if (checking()) {
-              Checking voices…
-            } @else if (source.unavailable()[prefs().provider]) {
-              {{
-                prefs().provider === 'edge'
-                  ? 'Online provider unavailable.'
-                  : 'Local provider unavailable or missing models.'
-              }}
-            } @else if (catalog()) {
-              {{ catalog()?.voices?.length }} voices available
-            }
-          </div>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            (click)="discover(true)"
-            [disabled]="checking()"
-          >
-            Refresh voices
-          </button>
-          @if (catalog(); as provider) {
-            @for (group of choices(); track group.language) {
+    @if (recorded()) {
+      <label class="study-choice">
+        <input
+          type="checkbox"
+          [checked]="prefs().highlight"
+          (change)="player.configure({ highlight: !prefs().highlight })"
+        />
+        Highlight the current sentence
+      </label>
+    } @else {
+      <details
+        [open]="preview()"
+        (toggle)="expanded.set($any($event.target).open); expanded() && discover()"
+      >
+        <summary>Voice settings</summary>
+        @if (expanded()) {
+          <div class="study-stack">
+            <div class="study-actions">
               <label
-                >Voice · {{ languageNames[group.language] }}
+                >Speech provider
                 <select
                   class="study-select"
-                  [value]="group.selected"
-                  [disabled]="!group.choices.length"
-                  (change)="voice(group.language, $any($event.target).value)"
+                  [value]="prefs().provider"
+                  (change)="setProvider($any($event.target).value)"
                 >
-                  <option value="">
-                    {{ group.choices.length ? 'Automatic voice' : 'No voice available' }}
+                  <option value="edge">Edge · online</option>
+                  <option value="piper">
+                    Piper · {{ local ? 'this computer' : 'server CPU' }}
                   </option>
-                  @for (v of group.choices; track v.id) {
-                    <option [value]="v.id" [selected]="v.id === group.selected">
-                      {{ v.id }}{{ v.gender ? ' · ' + v.gender : '' }}
+                </select>
+              </label>
+              <label
+                >Voice language
+                <select
+                  class="study-select"
+                  [value]="player.language()"
+                  (change)="player.switchLanguage($any($event.target).value)"
+                >
+                  <option value="auto">Automatic</option>
+                  @for (l of languages; track l) {
+                    <option [value]="l" [selected]="player.language() === l">
+                      {{ languageNames[l] }}
                     </option>
                   }
                 </select>
               </label>
-            }
-            <p>
-              Changing the voice or synthesis settings prepares a new recording. Playback speed and
-              volume work immediately.
-            </p>
-            @if (provider.rate) {
-              <label
-                >Speaking rate · {{ prefs().rate }}%
-                <input
-                  type="range"
-                  min="70"
-                  max="140"
-                  step="5"
-                  [value]="prefs().rate"
-                  (change)="player.configure({ rate: +$any($event.target).value })"
-                />
-              </label>
-            }
-            @if (provider.pitch) {
-              <label
-                >Pitch · {{ prefs().pitch }} Hz
-                <input
-                  type="range"
-                  min="-30"
-                  max="30"
-                  step="5"
-                  [value]="prefs().pitch"
-                  (change)="player.configure({ pitch: +$any($event.target).value })"
-                />
-              </label>
-            } @else {
-              <p>Pitch adjustment is unavailable for Piper.</p>
-            }
-            @if (provider.gain) {
-              <label
-                >Recording volume · {{ prefs().gain + 100 }}%
-                <input
-                  type="range"
-                  min="-50"
-                  max="0"
-                  step="5"
-                  [value]="prefs().gain"
-                  (change)="player.configure({ gain: +$any($event.target).value })"
-                />
-              </label>
-            }
-          }
-          <label class="study-choice"
-            ><input
-              type="checkbox"
-              [checked]="prefs().highlight"
-              (change)="player.configure({ highlight: !prefs().highlight })"
-            />
-            Highlight the current sentence</label
-          >
-          <div class="study-actions">
-            <button type="button" class="btn btn--secondary" (click)="defaults()">
-              Reset voice settings
+            </div>
+            <div role="status">
+              @if (checking()) {
+                Checking voices…
+              } @else if (source.unavailable()[prefs().provider]) {
+                {{
+                  prefs().provider === 'edge'
+                    ? 'Online provider unavailable.'
+                    : 'Local provider unavailable or missing models.'
+                }}
+              } @else if (catalog()) {
+                {{ catalog()?.voices?.length }} voices available
+              }
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary"
+              (click)="discover(true)"
+              [disabled]="checking()"
+            >
+              Refresh voices
             </button>
-            @if (preview()) {
-              <button type="button" class="btn btn--secondary" (click)="clear()">
-                Clear saved audio and positions
+            @if (catalog(); as provider) {
+              @for (group of choices(); track group.language) {
+                <label
+                  >Voice · {{ languageNames[group.language] }}
+                  <select
+                    class="study-select"
+                    [value]="group.selected"
+                    [disabled]="!group.choices.length"
+                    (change)="voice(group.language, $any($event.target).value)"
+                  >
+                    <option value="">
+                      {{ group.choices.length ? 'Automatic voice' : 'No voice available' }}
+                    </option>
+                    @for (v of group.choices; track v.id) {
+                      <option [value]="v.id" [selected]="v.id === group.selected">
+                        {{ v.id }}{{ v.gender ? ' · ' + v.gender : '' }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
+              <p>
+                Changing the voice or synthesis settings prepares a new recording. Playback speed
+                and volume work immediately.
+              </p>
+              @if (provider.rate) {
+                <label
+                  >Speaking rate · {{ prefs().rate }}%
+                  <input
+                    type="range"
+                    min="70"
+                    max="140"
+                    step="5"
+                    [value]="prefs().rate"
+                    (change)="player.configure({ rate: +$any($event.target).value })"
+                  />
+                </label>
+              }
+              @if (provider.pitch) {
+                <label
+                  >Pitch · {{ prefs().pitch }} Hz
+                  <input
+                    type="range"
+                    min="-30"
+                    max="30"
+                    step="5"
+                    [value]="prefs().pitch"
+                    (change)="player.configure({ pitch: +$any($event.target).value })"
+                  />
+                </label>
+              } @else {
+                <p>Pitch adjustment is unavailable for Piper.</p>
+              }
+              @if (provider.gain) {
+                <label
+                  >Recording volume · {{ prefs().gain + 100 }}%
+                  <input
+                    type="range"
+                    min="-50"
+                    max="0"
+                    step="5"
+                    [value]="prefs().gain"
+                    (change)="player.configure({ gain: +$any($event.target).value })"
+                  />
+                </label>
+              }
+            }
+            <label class="study-choice"
+              ><input
+                type="checkbox"
+                [checked]="prefs().highlight"
+                (change)="player.configure({ highlight: !prefs().highlight })"
+              />
+              Highlight the current sentence</label
+            >
+            <div class="study-actions">
+              <button type="button" class="btn btn--secondary" (click)="defaults()">
+                Reset voice settings
               </button>
+              @if (preview()) {
+                <button type="button" class="btn btn--secondary" (click)="clear()">
+                  Clear saved audio and positions
+                </button>
+              }
+            </div>
+            @if (status()) {
+              <p role="status">{{ status() }}</p>
             }
           </div>
-          @if (status()) {
-            <p role="status">{{ status() }}</p>
-          }
-        </div>
-      }
-    </details>
+        }
+      </details>
+    }
     @if (!preview()) {
-      <p class="text-body-md">Device voice depends on your browser. Seeking and saved playback positions require generated audio.</p>
+      <p class="text-body-md">
+        Device voice depends on your browser. Seeking and saved playback positions require generated
+        audio.
+      </p>
       <app-read-aloud
         [key]="block()"
         [texts]="content()"

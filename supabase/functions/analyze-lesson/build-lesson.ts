@@ -98,7 +98,11 @@ export function draftToLesson(
   }
 
   const sections = starts.map((start, index) => {
-    const draftSection = byStart.get(start)!;
+    const original = byStart.get(start)!;
+    // A validated second exercise can fill a sparse bank. Always keep a separate recheck.
+    const draftSection = original.check.sourceParagraph !== undefined && !original.more?.length && original.recheck.length === 2
+      ? { ...original, more: original.recheck.slice(0, 1), recheck: original.recheck.slice(1) }
+      : original;
     const end = starts[index + 1] ?? paragraphs.length;
     const sectionParagraphs = paragraphs.slice(start, end);
     const sectionId = `s${index + 1}`;
