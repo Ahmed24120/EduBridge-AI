@@ -1,5 +1,8 @@
 import { WordBubbleHost } from '../../shared/words/word-bubble-host';
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { map } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { LessonParts } from '../../core/lesson-parts';
 import { BitesProgress } from '../../shared/bites-progress';
@@ -40,6 +43,18 @@ export class LessonPage {
     const section = this.flow.section();
     return section ? estimateMinutes(section.paragraphs) : null;
   });
+  /** From 1024px the lesson plan is a column, always open; below, a closed « Lesson plan » panel. */
+  protected readonly wide = toSignal(
+    inject(BreakpointObserver).observe('(min-width: 1024px)').pipe(map((s) => s.matches)),
+    { initialValue: false },
+  );
+  /** State of a bite in the plan: finished, the one being studied, or still to do. */
+  protected biteState(index: number): 'done' | 'current' | 'todo' {
+    const progress = this.flow.progress();
+    if (!progress || this.flow.phase() === 'map') return 'done';
+    const current = progress.current - 1;
+    return index < current ? 'done' : index === current ? 'current' : 'todo';
+  }
   /** One question component for check, re-check and the success feedback (keeps the chosen answer). */
   protected readonly showsQuestion = computed(() => {
     const phase = this.flow.phase();

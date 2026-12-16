@@ -39,7 +39,8 @@
   --space-6: 40px; // v2: gap between big blocks of a screen
   --page-margin: 20px;
   --touch-min: 44px;
-  --nav-h: 64px; // v2: bottom navigation bar (mobile)
+  --nav-h: 56px; // v3: bottom tab bar (phones < 640px)
+  --shell-max: 1600px; // v3: widest the app gets, centred
   --bar-h: 80px; // v2: sticky action bar
   --page-max: 720px; // v2: reading width (loop, forms); 960px on Learn / Words / Map
 

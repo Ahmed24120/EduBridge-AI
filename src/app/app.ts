@@ -15,9 +15,12 @@ import { currentPath } from './layout/route-path';
 export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly path = currentPath(inject(Router));
-  /** The lesson loop and the word review hide the navigation bar: one thing to do at a time. */
+  /**
+   * Word review and question practice hide the navigation bar: one thing to do at a time.
+   * v3: the lesson keeps it, so the student can always leave (DESIGN.md « Shell adaptatif »).
+   */
   protected readonly focusMode = computed(
-    () => this.path().startsWith('/lesson') || this.path() === '/words/review' || this.path() === '/review/questions',
+    () => this.path() === '/words/review' || this.path() === '/review/questions',
   );
 
   constructor() {

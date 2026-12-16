@@ -1,5 +1,5 @@
 .app-shell {
-  // Where a sticky action bar rests: above the bottom navigation bar on phones.
+  // Where a sticky action bar rests: above the bottom tab bar on phones.
   --action-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   position: relative;
   display: flex;
@@ -9,8 +9,9 @@
 
 .app-main {
   flex: 1;
+  min-width: 0;
   padding-top: var(--space-4);
-  // Room for the bottom navigation bar on phones (it is fixed over the page).
+  // Room for the bottom tab bar on phones (it is fixed over the page).
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--space-4));
 
   // Programmatic focus target of the skip link: no ring on the whole page.
@@ -18,13 +19,13 @@
     outline: none;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     padding-top: var(--space-5);
     padding-bottom: var(--space-6);
   }
 }
 
-// Lesson loop: no navigation bar, so no room to keep for it.
+// Word review and question practice: no navigation bar, so no room to keep for it.
 .app-shell--focus {
   --action-bottom: env(safe-area-inset-bottom);
 
@@ -33,7 +34,7 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .app-shell {
     --action-bottom: 0px;
   }

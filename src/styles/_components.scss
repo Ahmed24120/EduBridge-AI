@@ -14,6 +14,21 @@
   max-width: 960px;
 }
 
+// v3: Insights and Settings, from 1024px: a grid of cards in 2 columns under the page header.
+@media (min-width: 1024px) {
+  .page--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-width: 1200px;
+
+    > .page-header,
+    > .page--grid__full {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 // One h1 per page, same place and size everywhere. The focus moves here after navigation.
 .page-header {
   display: flex;

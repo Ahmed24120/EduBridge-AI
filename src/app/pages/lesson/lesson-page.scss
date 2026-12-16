@@ -1,12 +1,142 @@
+// v3 (DESIGN.md « Shell adaptatif »): one column on phones and tablets; from 1024px a grid with
+// the plan on the reading side's start (left in LTR, right in RTL: logical order, nothing flipped
+// by hand) and the reading column. The Ask column joins it in V3-4.
+.lesson-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+}
+
 .lesson {
   // The sections stack in one column; their action bars stick to the bottom of the screen.
   gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+
+  @media (min-width: 1024px) {
+    max-width: 800px;
+    margin-inline: 0 auto;
+  }
 }
 
-.lesson__header {
+.lesson-plan {
+  min-width: 0;
+  max-width: var(--page-max);
+  width: 100%;
+  margin-inline: auto;
+  // Phones and tablets: under the page header, in reading order (the plan is above in the DOM).
+  order: 0;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: calc(64px + var(--space-4));
+    max-height: calc(100dvh - 64px - var(--space-6));
+    overflow-y: auto;
+    margin-inline: 0;
+  }
+}
+
+.lesson-plan__box {
+  padding: var(--space-1) var(--space-4);
+
+  &[open] {
+    padding-bottom: var(--space-3);
+  }
+
+  @media (min-width: 1024px) {
+    padding: var(--space-3) var(--space-4);
+  }
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-reading);
+}
+
+.lesson-plan__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--touch-min);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.lesson-plan__chevron {
+  margin-inline-start: auto;
+
+  [open] > .lesson-plan__summary & {
+    transform: rotate(180deg);
+  }
+}
+
+.lesson-plan__heading {
+  display: none;
+  margin: 0 0 var(--space-2);
+
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
+.lesson-plan__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-plan__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+
+  // The current bite: a bar on the start side + bold title (a shape, not only a colour).
+  &.is-current {
+    border-inline-start: 4px solid var(--on-surface);
+    background: var(--surface-container);
+    font-weight: 700;
+  }
+}
+
+.lesson-plan__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-weight: 700;
+}
+
+.is-done .lesson-plan__mark {
+  color: var(--success);
+}
+
+.lesson-plan__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .lesson__close {

@@ -1,11 +1,7 @@
-// Mobile first: fixed bar at the bottom. Wide screens: sticky bar at the top (see the media query).
+// v3 (DESIGN.md « Shell adaptatif »). Phones (< 640px): a small top bar with the brand, and the
+// 4 tabs in a bar fixed at the bottom (thumb reach). 640px and up: one sticky top bar, brand + tabs.
 .app-bar {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 40;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--outline-variant);
+  border-bottom: 1px solid var(--outline-variant);
   background: var(--surface-container);
   color: var(--on-surface);
 }
@@ -13,17 +9,18 @@
 .app-bar__inner {
   display: flex;
   align-items: center;
-  max-width: 960px;
+  gap: var(--space-4);
+  max-width: var(--shell-max);
   margin-inline: auto;
-  padding-inline: var(--space-2);
+  padding-inline: var(--page-margin);
 }
 
 .app-bar__brand {
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding-inline: var(--space-2);
+  min-height: 52px;
+  padding-inline: var(--space-1);
   border-radius: var(--radius-pill);
   color: var(--on-surface);
   text-decoration: none;
@@ -38,12 +35,22 @@
   flex: none;
 }
 
+// Phones: the tab bar is fixed at the bottom, above the iOS home indicator.
+.app-bar__nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+}
+
 .app-bar__list {
   display: flex;
-  flex: 1;
   gap: var(--space-1);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-2);
   list-style: none;
 
   li {
@@ -59,7 +66,7 @@
   justify-content: center;
   gap: 2px;
   min-height: var(--nav-h);
-  padding-block: var(--space-2);
+  padding-block: 3px;
   border-radius: var(--radius);
   color: var(--on-surface);
   font-size: 14px;
@@ -74,7 +81,7 @@
   align-items: center;
   justify-content: center;
   width: 56px;
-  height: 32px;
+  height: 28px;
   border-radius: var(--radius-pill);
 }
 
@@ -87,37 +94,37 @@
   }
 }
 
-:host-context([data-theme='high-contrast']) .app-bar {
-  border-top: 2px solid #000000;
-}
-
-@media (min-width: 768px) {
+:host-context([data-theme='high-contrast']) {
   .app-bar {
-    position: sticky;
-    top: 0;
-    bottom: auto;
-    padding-bottom: 0;
-    border-top: 0;
-    border-bottom: 1px solid var(--outline-variant);
-  }
-
-  :host-context([data-theme='high-contrast']) .app-bar {
-    border-top: 0;
     border-bottom: 2px solid #000000;
   }
 
-  .app-bar__inner {
-    padding-inline: var(--page-margin);
-    gap: var(--space-4);
+  .app-bar__nav {
+    border-top: 2px solid #000000;
+  }
+}
+
+@media (min-width: 640px) {
+  .app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
 
-  .app-bar__brand {
-    display: inline-flex;
+  .app-bar__nav {
+    position: static;
+    margin-inline-start: auto;
+    padding-bottom: 0;
+    border-top: 0;
+    background: transparent;
+  }
+
+  :host-context([data-theme='high-contrast']) .app-bar__nav {
+    border-top: 0;
   }
 
   .app-bar__list {
-    flex: 0 0 auto;
-    margin-inline-start: auto;
+    padding: 0;
 
     li {
       flex: 0 0 auto;
@@ -147,5 +154,21 @@
       background: transparent;
       color: inherit;
     }
+  }
+}
+
+// Tablets: keep the four tabs on one line next to the brand.
+@media (min-width: 640px) and (max-width: 819px) {
+  .app-bar__inner {
+    gap: var(--space-2);
+  }
+
+  .app-bar__brand .text-title-lg {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .app-bar__link {
+    padding-inline: var(--space-2);
   }
 }

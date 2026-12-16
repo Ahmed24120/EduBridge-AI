@@ -62,7 +62,7 @@ describe('App shell', () => {
     expect(Array.from(el.querySelectorAll('.app-bar__list a[aria-current="page"]')).map((a) => a.textContent?.trim())).toEqual(['Insights']);
   });
 
-  it('focus mode: the lesson loop has no navigation bar', async () => {
+  it('v3: the lesson keeps the navigation bar (the student can always leave)', async () => {
     const { el } = await render('/start');
     expect(el.querySelector('nav[aria-label="Primary"]')).not.toBeNull();
     // /lesson without a lesson goes back to /start (guard), so check the flag on a real lesson path.
@@ -71,7 +71,7 @@ describe('App shell', () => {
     await TestBed.inject(Router).navigateByUrl('/lesson');
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('nav[aria-label="Primary"]')).toBeNull();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.app-shell--focus')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav[aria-label="Primary"]')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.app-shell--focus')).toBeNull();
   });
 });

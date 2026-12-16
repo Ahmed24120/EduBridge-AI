@@ -1,11 +1,11 @@
-<div class="page">
+<div class="page page--grid">
   <header class="page-header">
     <h1 id="insights-title" class="text-headline-lg" tabindex="-1">Insights</h1>
     <p class="text-body-lg">What was hard, and what you got past. It stays on this device.</p>
   </header>
 
   @if (!hasHistory) {
-    <section class="card" aria-labelledby="insights-title">
+    <section class="card page--grid__full" aria-labelledby="insights-title">
       <div class="empty-state">
         <p class="text-body-lg">Finish a lesson to see here what was hard and what you got past.</p>
         <a routerLink="/" class="btn skeuo-amber">Back to Learn</a>
