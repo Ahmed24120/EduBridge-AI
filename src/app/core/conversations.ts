@@ -9,6 +9,8 @@ const turnSchema = z.object({
   language: lessonLanguageSchema,
   offline: z.boolean(),
   at: z.number(),
+  /** v3: name of the photo or PDF attached to this question (its text is not kept). */
+  attachment: z.string().max(200).optional(),
 });
 const threadSchema = z.object({
   id: z.string().max(64),

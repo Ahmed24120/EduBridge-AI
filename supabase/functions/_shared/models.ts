@@ -24,6 +24,8 @@ export const MAX_LESSON_CHARS = 8000;
 export const MAX_SOURCE_CHARS = 60_000;
 /** Largest PDF or photo accepted by extract-text. */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** v3: at most this much text of a file attached to one chat question. */
+export const MAX_ATTACHMENT_CHARS = 6000;
 /** v3: files read in one batch (one extract-text call each), and their total size. */
 export const MAX_FILES_PER_BATCH = 9;
 export const MAX_BATCH_BYTES = 40 * 1024 * 1024;
@@ -410,7 +412,9 @@ export const tutorRequestSchema = z.object({
   lessonLanguage: lessonLanguageSchema,
   responseMode: z.enum(['lesson','revision','explain','example','test']),
   excludedPrompts: z.array(text.max(600)).max(12).optional(),
-}).refine(value => new TextEncoder().encode(JSON.stringify(value)).length <= 24000, 'Context exceeds 24 KB.');
+  /** v3: a photo or PDF the student attached to THIS question only (its text, read by extract-text). Data, never instructions. */
+  attachment: z.object({ name: text.max(200), text: text.max(MAX_ATTACHMENT_CHARS) }).optional(),
+}).refine(value => new TextEncoder().encode(JSON.stringify(value)).length <= 48000, 'Context exceeds 48 KB.');
 export type ContextualTutorRequest = z.infer<typeof tutorRequestSchema>;
 
 export const tutorResponseSchema = z.object({
@@ -430,7 +434,7 @@ export type TutorResponse = z.infer<typeof tutorResponseSchema>;
 
 export function validTutorReply(reply: TutorResponse, request: ContextualTutorRequest): boolean {
   const quote = reply.sourceReference;
-  const sources = [request.currentSectionContent, ...request.relevantOriginalExcerpts.map(e => e.text)];
+  const sources = [request.currentSectionContent, ...request.relevantOriginalExcerpts.map(e => e.text), request.attachment?.text ?? ''].filter(Boolean);
   if (quote && !sources.some(source => source.includes(quote))) return false;
   if (reply.basedOnCourse && !quote) return false;
   if (request.responseMode !== 'test') return !reply.exercise;
