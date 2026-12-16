@@ -17,6 +17,7 @@ export type Attempt = z.infer<typeof attemptSchema>;
 export const savedMistakeSchema = z.object({
   /** lessonId|questionId: the same question again is one entry. */
   id: z.string().min(1).max(200),
+  documentId: z.string().max(128).optional(),
   lessonId: z.string().min(1).max(64),
   lessonTitle: z.string().max(300),
   sectionId: z.string().max(64).optional(),

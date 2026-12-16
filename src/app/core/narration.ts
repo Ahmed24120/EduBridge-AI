@@ -109,7 +109,7 @@ export function sentences(track: Track, override: AudioLanguage) {
 
 const preferred: Record<ProviderId, Record<LessonLanguage, string>> = {
   edge: { en: 'en-US-JennyNeural', fr: 'fr-FR-YvetteNeural', ar: 'ar-SA-HamedNeural' },
-  piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-low', ar: 'ar_JO-clartts-medium' },
+  piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-medium', ar: 'ar_JO-clartts-medium' },
 };
 
 export function prepare(track: Track, settings: VoiceSettings, catalog: Catalog) {

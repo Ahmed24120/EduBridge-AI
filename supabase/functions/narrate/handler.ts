@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { clientHash, corsHeaders, errorResponse, json } from '../_shared/http.ts';
-import { readJsonBody, type GuardDeps } from '../_shared/guarded.ts';
+import { type GuardDeps } from '../_shared/guarded.ts';
 import {
   catalogSchema,
   cuesSchema,
@@ -63,6 +63,28 @@ async function recording(response: Response, input: SpeechRequest, cors: Record<
   });
 }
 
+async function boundedBody(request: Request): Promise<unknown> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const buffer = new Uint8Array(48000);
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (size + value.length > buffer.length) {
+        await reader.cancel();
+        return null;
+      }
+      buffer.set(value, size);
+      size += value.length;
+    }
+    return JSON.parse(new TextDecoder().decode(buffer.subarray(0, size)));
+  } catch {
+    return null;
+  }
+}
+
 export async function handleNarrate(request: Request, deps: Dependencies): Promise<Response> {
   const cors = corsHeaders(request, deps.allowedOrigins);
   const error = (status: number, code: string, message: string) =>
@@ -71,7 +93,7 @@ export async function handleNarrate(request: Request, deps: Dependencies): Promi
   if (request.method !== 'POST') return error(405, 'method_not_allowed', 'Use POST.');
   if (Number(request.headers.get('content-length')) > 48000)
     return error(413, 'too_large', 'Choose a shorter section.');
-  const input = inputSchema.safeParse(await readJsonBody(request));
+  const input = inputSchema.safeParse(await boundedBody(request));
   if (!input.success)
     return error(400, 'bad_request', 'Choose a supported voice and a shorter section.');
   const limited = () => error(429, 'rate_limited', 'Audio limit reached. Try the device voice.');

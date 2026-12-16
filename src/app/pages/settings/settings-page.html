@@ -96,6 +96,7 @@
     </div>
   </section>
 
+  <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
   <section class="card settings__card" aria-labelledby="about-title">
     <h2 id="about-title" class="text-title-lg">About</h2>
     <p class="text-body-md">EduBridge AI · Built by students for Ryze Hacks 2026</p>
@@ -105,7 +106,7 @@
     </p>
     <p class="text-body-md text-muted">
       Pasted or imported lessons are sent to a free AI service: do not send faces, names or personal information.
-      Lesson text, attempts, conversations and playback positions are saved on this device. Asking the tutor sends relevant excerpts and recent messages. Neural playback sends section text to Azure Speech.
+      Lesson text, attempts, conversations and playback positions are saved on this device. Asking the tutor sends relevant excerpts and recent messages. Edge online sends the selected passage to Microsoft. Piper processes text on the machine hosting the voice. Generated audio is cached in this browser profile.
     </p>
   </section>
 </div>

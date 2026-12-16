@@ -1,3 +1,4 @@
+import { SectionAudio } from '../lesson/section-audio';
 import { Component, computed, inject } from '@angular/core';
 import { HelpLanguageService } from '../../core/help-language.service';
 import { READING_LIMITS, ReadingSettingsService } from '../../core/reading-settings.service';
@@ -14,7 +15,7 @@ const LANGUAGE_LABELS: Record<LessonLanguage, { label: string; dir: 'ltr' | 'rtl
 /** /settings: how the text looks (size, spacing, theme), "My language", and a short About. */
 @Component({
   selector: 'app-settings-page',
-  imports: [ThemeSwitch],
+  imports: [ThemeSwitch, SectionAudio],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })

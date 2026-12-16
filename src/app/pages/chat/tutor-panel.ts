@@ -1,3 +1,4 @@
+import { SectionAudio } from '../lesson/section-audio';
 import {
   Component,
   computed,
@@ -22,6 +23,7 @@ type Mode = ContextualTutorRequest['responseMode'];
 
 @Component({
   selector: 'app-tutor-panel',
+  imports: [SectionAudio],
   templateUrl: './tutor-panel.html',
 })
 export class TutorPanel {

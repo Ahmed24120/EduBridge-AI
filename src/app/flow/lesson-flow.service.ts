@@ -149,6 +149,7 @@ export class LessonFlowService {
       if (question) {
         const section = currentSection(state);
         this.mistakes.add({
+          documentId: state.lesson.documentId,
           lessonId: state.lesson.id,
           lessonTitle: state.lesson.title,
           sectionId: section.id,
