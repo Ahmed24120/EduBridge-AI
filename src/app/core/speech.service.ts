@@ -36,6 +36,7 @@ export class SpeechService {
   /** Increases at each start/stop so callbacks of an old reading are ignored. */
   private run = 0;
 
+  readonly paused = signal(false);
   readonly supported = this.synth !== null;
   readonly position = this.positionSignal.asReadonly();
   readonly speaking = computed(() => this.positionSignal() !== null);
@@ -115,10 +116,25 @@ export class SpeechService {
     }
   }
 
+  pause(): void {
+    if (!this.synth || !this.speaking() || this.paused()) return;
+    this.synth.pause();
+    this.paused.set(true);
+  }
+
+  resume(): void {
+    if (!this.synth || !this.paused()) return;
+    this.synth.resume();
+    this.paused.set(false);
+  }
+
   stop(): void {
+    const wasPaused = this.paused();
+    this.paused.set(false);
     this.run++;
     this.positionSignal.set(null);
     this.synth?.cancel();
+    if (wasPaused) this.synth?.resume();
   }
 
   isReading(key: string, index?: number): boolean {

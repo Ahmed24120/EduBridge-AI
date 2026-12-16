@@ -30,7 +30,7 @@ export const savedMistakeSchema = z.object({
   addedAt: z.number(),
   dueAt: z.number(),
   /** Right answers in a row when practising. */
-  streak: z.number().int().min(0).max(1000),
+  streak: z.number().int().min(0),
 });
 export type SavedMistake = z.infer<typeof savedMistakeSchema>;
 export type NewMistake = Omit<SavedMistake, 'id' | 'addedAt' | 'dueAt' | 'streak'>;
@@ -43,7 +43,11 @@ export function practised(mistake: SavedMistake, right: boolean, now: number): S
 }
 
 export function historyOf(item: SavedMistake): Attempt[] {
-  return item.attempts ?? [{at:item.addedAt,optionId:item.chosenOptionId,right:false,activity:'lesson'}];
+  return (
+    item.attempts ?? [
+      { at: item.addedAt, optionId: item.chosenOptionId, right: false, activity: 'lesson' },
+    ]
+  );
 }
 
 export function revisionStatus(item: SavedMistake) {
@@ -62,27 +66,43 @@ export class MistakeNotebook {
 
   readonly storageFailed = signal(false);
   readonly records = this.list.asReadonly();
-  readonly mistakes = computed(() => this.list()
-    .filter(item => historyOf(item).some(a => !a.right))
-    .sort((a, b) => b.addedAt - a.addedAt));
+  readonly mistakes = computed(() =>
+    this.list()
+      .filter((item) => historyOf(item).some((a) => !a.right))
+      .sort((a, b) => b.addedAt - a.addedAt),
+  );
   readonly count = computed(() => this.mistakes().length);
 
   add(mistake: NewMistake, now = Date.now()): void {
-    const {question, chosenOptionId} = mistake;
-    if (!question.options.some(o => o.id === chosenOptionId)) return;
+    const { question, chosenOptionId } = mistake;
+    if (!question.options.some((o) => o.id === chosenOptionId)) return;
     const base = `${mistake.lessonId}|${question.id}`;
-    const previous = this.list().find(m => m.lessonId === mistake.lessonId && m.question.id === question.id &&
-      (!mistake.sectionId || !m.sectionId || m.sectionId === mistake.sectionId) && m.question.prompt === question.prompt);
-    const id = previous?.id ?? (this.list().some(m => m.id === base) ? crypto.randomUUID() : base);
+    const previous = this.list().find(
+      (m) =>
+        m.lessonId === mistake.lessonId &&
+        m.question.id === question.id &&
+        (!mistake.sectionId || !m.sectionId || m.sectionId === mistake.sectionId) &&
+        m.question.prompt === question.prompt &&
+        m.question.correctOptionId === question.correctOptionId &&
+        m.question.options.every((option) =>
+          question.options.some((o) => o.id === option.id && o.text === option.text),
+        ),
+    );
+    const id =
+      previous?.id ?? (this.list().some((m) => m.id === base) ? crypto.randomUUID() : base);
     const right = chosenOptionId === question.correctOptionId;
     const attempts = previous ? historyOf(previous) : [];
     const entry: SavedMistake = {
-      ...mistake, id, addedAt: previous?.addedAt ?? now, dueAt: now, streak: 0,
+      ...mistake,
+      id,
+      addedAt: previous?.addedAt ?? now,
+      dueAt: now,
+      streak: 0,
       chosenOptionId: right && previous ? previous.chosenOptionId : chosenOptionId,
-      attempts: [...attempts, {at:now,optionId:chosenOptionId,right,activity:'lesson'}],
+      attempts: [...attempts, { at: now, optionId: chosenOptionId, right, activity: 'lesson' }],
     };
-    const next = right ? practised({...entry, streak:previous?.streak ?? 0},true,now) : entry;
-    this.set([next,...this.list().filter(m => m.id !== id)]);
+    const next = right ? practised({ ...entry, streak: previous?.streak ?? 0 }, true, now) : entry;
+    this.set([next, ...this.list().filter((m) => m.id !== id)]);
   }
 
   remove(id: string): void {
@@ -100,21 +120,32 @@ export class MistakeNotebook {
     return this.due(now).length;
   }
 
-  answer(id: string, right: boolean, now = Date.now(), selected?: string, variant?: Question): void {
-    this.set(this.list().map(m => {
-      if (m.id !== id) return m;
-      const question = variant ?? m.question;
-      const optionId = selected ?? (right ? question.correctOptionId : null);
-      if (optionId !== null && !question.options.some(o => o.id === optionId)) return m;
-      const attempt: Attempt = {
-        at: now, optionId, right: optionId === question.correctOptionId,
-        activity: variant ? 'variant' : 'practice', variant,
-      };
-      return {
-        ...practised(m, attempt.right, now),
-        attempts: [...historyOf(m),attempt],
-      };
-    }));
+  answer(
+    id: string,
+    right: boolean,
+    now = Date.now(),
+    selected?: string,
+    variant?: Question,
+  ): void {
+    this.set(
+      this.list().map((m) => {
+        if (m.id !== id) return m;
+        const question = variant ?? m.question;
+        const optionId = selected ?? (right ? question.correctOptionId : null);
+        if (optionId !== null && !question.options.some((o) => o.id === optionId)) return m;
+        const attempt: Attempt = {
+          at: now,
+          optionId,
+          right: optionId === question.correctOptionId,
+          activity: variant ? 'variant' : 'practice',
+          variant,
+        };
+        return {
+          ...practised(m, attempt.right, now),
+          attempts: [...historyOf(m), attempt],
+        };
+      }),
+    );
   }
 
   private set(list: SavedMistake[]): void {

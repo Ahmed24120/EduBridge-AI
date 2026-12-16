@@ -87,7 +87,8 @@ export class LessonFlowService {
   resume(point: ResumePoint): void {
     this.requestId++;
     this.loadStatus.set('idle');
-    const state = { ...initialState(point.lesson), sectionIndex: point.sectionIndex, entries: point.entries };
+    const initial: FlowState = { ...initialState(point.lesson), sectionIndex: point.sectionIndex, entries: point.entries };
+    const state = restoreQuiz(initial,point.quiz);
     this.stateSignal.set(state);
     this.rememberPlace(state);
   }
@@ -169,7 +170,8 @@ export class LessonFlowService {
       });
       this.mapStore.save({ lessonId: next.lesson.id, lessonTitle: next.lesson.title, entries });
     }
-    if (next.sectionIndex !== state.sectionIndex || next.phase === 'map') {
+    if (next.sectionIndex !== state.sectionIndex || next.phase === 'map' ||
+        next.phase === 'answered' || next.phase === 'check') {
       this.rememberPlace(next);
     }
     if (next.phase !== state.phase || next.tried !== state.tried) {
@@ -182,7 +184,7 @@ export class LessonFlowService {
     if (state.phase === 'map') {
       this.resumeStore.clear();
     } else {
-      this.resumeStore.save(state.lesson, state.sectionIndex, state.entries);
+      this.resumeStore.save(state.lesson, state.sectionIndex, state.entries, Date.now(), state);
     }
   }
 
@@ -218,4 +220,17 @@ export class LessonFlowService {
     const state = this.stateSignal();
     return state ? selector(state) : null;
   }
+}
+
+// Replay only validated quiz transitions. This does not write duplicate attempts.
+function restoreQuiz(initial:FlowState, quiz:ResumePoint['quiz']):FlowState {
+  if (!quiz) return initial;
+  let state = transition({...initial,lookups:quiz.lookups},{type:'START_CHECK'});
+  for (const [index,answer] of quiz.answers.entries()) {
+    if (state.phase !== 'check' || currentQuestion(state)?.id !== answer.questionId) return initial;
+    state = transition(state,{type:'ANSWER', optionId:answer.optionId});
+    if (state.phase !== 'answered') return initial;
+    if (quiz.phase === 'check' || index+1 < quiz.answers.length) state=transition(state,{type:'NEXT_QUESTION'});
+  }
+  return state.phase === quiz.phase ? state : initial;
 }

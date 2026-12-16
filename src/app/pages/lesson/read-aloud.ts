@@ -16,13 +16,21 @@ import { LessonLanguage } from '../../shared/models';
         </p>
       } @else {
         @if (reading()) {
+          @if (speech.paused()) {
+            <button type="button" class="btn btn--secondary" (click)="speech.resume()">Resume voice</button>
+          } @else {
+            <button type="button" class="btn btn--secondary" (click)="speech.pause()">Pause voice</button>
+          }
+          <button type="button" class="btn btn--secondary" (click)="read()">Restart voice</button>
           <button type="button" class="btn skeuo-surface" (click)="speech.stop()">
             <app-icon name="stop" />
             Stop reading
           </button>
           <p class="text-label-lg read-aloud__status" role="status">
-            <span class="wave" aria-hidden="true"><span></span><span></span><span></span></span>
-            Reading aloud
+            @if (speech.paused()) { Paused } @else {
+              <span class="wave" aria-hidden="true"><span></span><span></span><span></span></span>
+              Reading aloud
+            }
           </p>
         } @else {
           <button type="button" class="btn skeuo-surface" (click)="read()">

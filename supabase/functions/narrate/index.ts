@@ -4,7 +4,10 @@ import { AzureVoice, FUNCTION_NAME, handleNarrate } from './handler.ts';
 
 const deps = {
   ...depsFromEnv(FUNCTION_NAME),
-  voice: new AzureVoice(Deno.env.get('AZURE_SPEECH_REGION') ?? '', Deno.env.get('AZURE_SPEECH_KEY') ?? ''),
+  voice: new AzureVoice(
+    Deno.env.get('AZURE_SPEECH_REGION') ?? '',
+    Deno.env.get('AZURE_SPEECH_KEY') ?? '',
+  ),
 };
 
 Deno.serve((request) => handleNarrate(request, deps));

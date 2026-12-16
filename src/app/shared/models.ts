@@ -188,6 +188,10 @@ export const sectionSchema = z
         ctx.addIssue({ code: 'custom', message: `Key term "${term}" is not in the section text.`, path: ['keyTerms', i] });
       }
     });
+    if (s.quiz && s.quiz.length >= 3 && s.quiz.every(q => q.skill) &&
+        new Set(s.quiz.map(q => q.skill)).size < 2) {
+      ctx.addIssue({ code: 'custom', message: 'Vary the skill across the quiz.' });
+    }
     const questionIds = [s.check.id, ...s.recheck.map((q) => q.id)];
     if (new Set(questionIds).size !== questionIds.length) {
       ctx.addIssue({ code: 'custom', message: 'Question ids must be unique in a section.', path: ['recheck'] });

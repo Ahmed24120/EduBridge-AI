@@ -16,6 +16,8 @@ function installFakeSpeech(voiceLangs: string[]) {
     getVoices: () => voiceLangs.map((lang) => ({ lang, name: lang })),
     speak: (u: FakeUtterance) => spoken.push(u),
     cancel: vi.fn(),
+    pause: vi.fn(),
+    resume: vi.fn(),
     addEventListener: vi.fn(),
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
@@ -62,6 +64,20 @@ describe('SpeechService', () => {
     spoken[1].onend?.(); // a late event from the stopped reading is ignored
     expect(spoken.length).toBe(2);
     expect(speech.speaking()).toBe(false);
+  });
+
+  it('pauses the same device utterance without cancelling or starting over', () => {
+    const { spoken, synth } = installFakeSpeech(['fr-FR']);
+    const speech=TestBed.inject(SpeechService);
+    speech.speak('part',['Le soleil chauffe la mer.'],'fr');
+    synth.cancel.mockClear();
+    speech.pause();
+    expect(speech.paused()).toBe(true);
+    speech.resume();
+    expect(synth.pause).toHaveBeenCalledOnce();
+    expect(synth.resume).toHaveBeenCalledOnce();
+    expect(synth.cancel).not.toHaveBeenCalled();
+    expect(spoken).toHaveLength(1);
   });
 
   it('does not speak when the voice is missing', () => {

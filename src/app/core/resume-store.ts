@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import * as z from 'zod';
+import type { FlowState } from '../flow/lesson-flow';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { BarrierMapEntry, Lesson, barrierMapEntrySchema, parseLesson } from '../shared/models';
 
@@ -12,7 +13,15 @@ export interface ResumePoint {
   sectionIndex: number;
   entries: BarrierMapEntry[];
   savedAt: number;
+  quiz?: z.infer<typeof quizCheckpoint>;
+
 }
+
+const quizCheckpoint = z.object({
+  phase: z.enum(['check', 'answered']),
+  answers: z.array(z.object({questionId:z.string(),optionId:z.string()})).max(7),
+  lookups: z.array(z.object({term:z.string(),kind:z.enum(['translation','meaning','sentence'])})),
+});
 
 const storedSchema = z.object({
   version: z.literal(1),
@@ -23,6 +32,7 @@ const storedSchema = z.object({
   sectionIndex: z.number().int().min(0),
   entries: z.array(barrierMapEntrySchema),
   savedAt: z.number(),
+  quiz: quizCheckpoint.optional().catch(undefined),
 });
 
 /**
@@ -34,7 +44,7 @@ const storedSchema = z.object({
 export class ResumeStore {
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
 
-  save(lesson: Lesson, sectionIndex: number, entries: readonly BarrierMapEntry[], now = Date.now()): void {
+  save(lesson: Lesson, sectionIndex: number, entries: readonly BarrierMapEntry[], now = Date.now(), state?:FlowState): void {
     try {
       this.storage?.setItem(
         RESUME_STORAGE_KEY,
@@ -46,6 +56,9 @@ export class ResumeStore {
           sectionIndex,
           entries,
           savedAt: now,
+          quiz: state && (state.phase === 'check' || state.phase === 'answered') ? {
+            phase: state.phase, answers: state.quizAnswers, lookups: state.lookups,
+          } : undefined,
         }),
       );
     } catch {
@@ -71,7 +84,7 @@ export class ResumeStore {
       if (!lesson || lesson.id !== lessonId) return null;
       // One barrier-map entry per finished bite, and the bite must exist.
       if (sectionIndex >= lesson.sections.length || entries.length !== sectionIndex) return null;
-      return { lesson, sectionIndex, entries, savedAt };
+      return { lesson, sectionIndex, entries, savedAt, quiz:stored.data.quiz };
     } catch {
       return null;
     }
