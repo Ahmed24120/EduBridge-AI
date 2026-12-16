@@ -76,6 +76,10 @@ Ajout du 2026-12-15 soir (nouvelle demande de refonte, v2.1) : étapes 31 à 37.
 
 Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45, plan détaillé dans `docs/plan-v2.2.md`. Ordre de coupe : 43 (voix), puis la fenêtre à part de 42 ; jamais le QCM, la révision des erreurs, l'assistant sous le texte, ni le Demo mode.
 
+## Moteur pédagogique · extension approuvée le 16 décembre
+
+Branche `mohameden`. Le périmètre recoupe les étapes 42 et 43. La réservation de Vatimetou reste inscrite dans le tableau pour coordonner l'intégration. La fenêtre de chat repose sur une route dédiée. Les contrôles du lecteur à horloge média concernent les pistes générées.
+
 - **Phase 1 · mohameden · 2026-12-16** — Audit de 4765365 dans docs/learning-engine-audit.md. 360 tests, lint et build verts. Extension du moteur réservée sur mohameden, intégration de la contribution en cours de Vatimetou à coordonner.
 
 - **Phase 2 · mohameden · 2026-12-16** — Banques adaptatives v5, sources, explications et récapitulatif. 276 tests Angular et 86 serveur, lint et build verts après mise à jour de deux attentes du contrat réseau. Déploiement à faire.
@@ -93,6 +97,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 - **Phase 8 · mohameden · 2026-12-16** — Cartes, historique, lecteur, sources et tutorat harmonisés avec les tokens existants. 288 tests Angular, lint et build verts. Vérification Chrome à suivre.
 
 - **Phase 9 · mohameden · 2026-12-16** — 290 tests Angular et 92 serveur réussis, lint et build verts. Chrome et axe ont vérifié 42 états (360 et 1280 px, trois thèmes), sans violation détectée ni débordement. PDF réel avec transcription de test, réponses simulées et MP3 silencieux. Reprise du quiz et du lecteur vérifiée après actualisation. Écoute Azure et lecteur d’écran à vérifier.
+
+- **Phase 10 · mohameden · 2026-12-16** — Guide de configuration et scénarios dans docs/CONTEXTUAL-AI-ARCHITECTURE.md, comparatif et passages d’écoute dans docs/TTS-COMPARISON.md. 382 tests, lint et production verts. Restent le déploiement des fonctions, les secrets Azure et la validation en conditions réelles.
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
