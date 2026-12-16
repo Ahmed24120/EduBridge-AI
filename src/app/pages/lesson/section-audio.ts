@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { AudioPlaybackService, Track } from '../../core/audio-player';
 import { LOCAL_SPEECH, SAMPLE, SpeechSource } from '../../core/narration';
 import { Lesson, LessonLanguage, LESSON_LANGUAGES } from '../../shared/models';
@@ -15,7 +16,7 @@ export type ReadingView = 'original' | 'simple' | 'ideas';
  */
 @Component({
   selector: 'app-section-audio',
-  imports: [ReadAloud, Icon],
+  imports: [ReadAloud, Icon, NgTemplateOutlet],
   templateUrl: './section-audio.html',
   styleUrl: './section-audio.scss',
   host: { '(keydown.escape)': 'closeMenu()' },
@@ -102,6 +103,10 @@ export class SectionAudio {
   protected readonly selectedVoice = computed(
     () => this.prefs().voices[this.prefs().provider + '-' + this.deviceLanguage()] ?? '',
   );
+  /** « Soft (Achernar) »: Google's word for the voice, then its name. */
+  protected voiceName(v: { id: string; style?: string }) {
+    return v.style ? `${v.style} (${v.id})` : v.id;
+  }
   protected readonly playLabel = computed(() => {
     const state = this.player.state();
     if (state === 'playing') return 'Pause';
@@ -165,6 +170,10 @@ export class SectionAudio {
     if (id) voices[key] = id;
     else delete voices[key];
     this.player.configure({ voices });
+  }
+  /** Gemini only: a short calm style (default) or none, so the voices can be compared both ways. */
+  protected style(expressive: boolean) {
+    this.player.configure({ expressive });
   }
   protected time(seconds: number) {
     return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

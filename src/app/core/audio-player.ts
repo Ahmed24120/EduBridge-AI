@@ -66,6 +66,7 @@ function index(track: Track, settings: VoiceSettings) {
     settings.rate,
     settings.gain,
     settings.provider === 'edge' ? settings.pitch : 0,
+    settings.provider === 'gemini' ? settings.expressive : true,
   ])) {
     hash = Math.imul(hash ^ ch.codePointAt(0)!, 16777619);
   }

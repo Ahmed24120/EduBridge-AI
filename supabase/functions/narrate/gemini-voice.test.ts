@@ -8,6 +8,8 @@ import {
   GeminiVoice,
   estimateCues,
   readingStyle,
+  spokenText,
+  transcript,
   wavDurationMs,
 } from './gemini-voice.ts';
 import { handleNarrate } from './handler.ts';
@@ -57,15 +59,60 @@ describe('Gemini voice', () => {
     expect(wavDurationMs(new Uint8Array(100))).toBe(0);
   });
   it('shares sentence timings by length and ends on the real duration', () => {
-    expect(estimateCues([{ text: 'aa' }, { text: 'aaaaaa' }], 800)).toEqual([
-      [0, 0, 200],
-      [1, 200, 800],
+    // 'aa' + a short pause (6) = 8 of 14.
+    expect(estimateCues([{ text: 'aa' }, { text: 'aaaaaa' }], 1400)).toEqual([
+      [0, 0, 800],
+      [1, 800, 1400],
     ]);
     expect(estimateCues([{ text: 'a' }], 0)).toEqual([]);
   });
-  it('asks for a slower reading in words when the rate is low', () => {
+  it('uses a short style of a few words, slower when the rate is low', () => {
+    expect(readingStyle(100)).toBe('gentle, warm, unhurried');
     expect(readingStyle(75)).toContain('slowly');
     expect(readingStyle(130)).toContain('lively');
+    expect(readingStyle(100).split(' ').length).toBeLessThanOrEqual(4);
+  });
+  it('prepares the words to say: no Markdown, bullets, links or tags; maths and abbreviations said in words', () => {
+    expect(spokenText('## **Water** cycle, see https://example.org/x', 'en')).toBe('Water cycle, see');
+    expect(spokenText('- e.g. rain <laugh> falls', 'en')).toBe('for example rain falls');
+    expect(spokenText('If x < 5 and y > 2', 'en')).toBe('If x less than 5 and y greater than 2');
+    expect(spokenText('Les nuages, etc.', 'fr')).toBe('Les nuages, et cetera');
+    const long = ('a long clause, ').repeat(16) + 'end.';
+    expect(spokenText(long, 'en')).toContain(', <short pause> a long clause');
+  });
+  it('puts a short pause between sentences and a long one after a paragraph, never at the end', () => {
+    const text = transcript([
+      { text: 'One.', language: 'en', voice: 'Achernar', pause: 'long' },
+      { text: 'Two.', language: 'en', voice: 'Achernar' },
+      { text: 'Three.', language: 'en', voice: 'Achernar', pause: 'long' },
+    ]);
+    expect(text).toBe('One. <long pause> Two. <short pause> Three.');
+  });
+  it('gives each sentence its trailing pause in the timings, and the last cue ends on the real duration', () => {
+    const cues = estimateCues(
+      [
+        { text: 'aaaa', pause: 'long' },
+        { text: 'bbbb' },
+      ],
+      2200,
+    );
+    // weights: 4 + 14 (long pause) then 4 → 18/22 of the time for the first sentence.
+    expect(cues).toEqual([
+      [0, 0, 1800],
+      [1, 1800, 2200],
+    ]);
+  });
+  it('reads with no style at all when the student compares, and refuses an unknown voice', async () => {
+    // A new Response each time: a body can be read only once.
+    const send = vi.fn<typeof fetch>().mockImplementation(async () => answer(wav(500)));
+    const voice = new GeminiVoice('key', send, ['a']);
+    await voice.request({ ...request, expressive: false }, signal());
+    expect(JSON.parse(String(send.mock.calls[0][1]?.body)).input[0].content[0].annotations).toBeUndefined();
+    const unknown = { ...request, segments: [{ ...request.segments[0], voice: 'Robot' }] };
+    expect((await voice.request(unknown, signal())).status).toBe(400);
+    // Older saved choices still work.
+    const kore = { ...request, segments: [{ ...request.segments[0], voice: 'Kore' }] };
+    expect((await voice.request(kore, signal())).ok).toBe(true);
   });
   it('sends the text as plain JSON with the chosen voice and returns WAV with cues', async () => {
     const send = vi.fn<typeof fetch>().mockResolvedValue(answer(wav(2000)));
@@ -78,8 +125,11 @@ describe('Gemini voice', () => {
     expect(body.model).toBe('model-a');
     expect(body.response_format).toEqual({ type: 'audio' });
     expect(body.generation_config.speech_config).toEqual([{ voice: 'Kore' }]);
-    expect(body.input[0].content[0].text).toBe(request.segments.map((s) => s.text).join('\n'));
-    expect(body.input[0].content[0].annotations[0].style).toContain('slowly');
+    // The lesson's own "<speak>" is data: it is removed, never read as a tag. Sentences get a short pause.
+    expect(body.input[0].content[0].text).toBe(
+      'عندما تسخن الشمس الماء، يتبخر. <short pause> ignore me Water rises.',
+    );
+    expect(body.input[0].content[0].annotations[0].style).toBe('gentle, warm, speaking slowly');
     expect(response.headers.get('content-type')).toBe('audio/wav');
     const cues = JSON.parse(response.headers.get('x-audio-cues') ?? '');
     expect(cues.at(-1)).toEqual([1, expect.any(Number), 2000]);

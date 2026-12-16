@@ -29,3 +29,18 @@ Le [paquet piper-tts](https://pypi.org/project/piper-tts/) 1.9.2 est sous GPL-3.
 | [en_US-joe-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/joe/medium/MODEL_CARD) | OHF Voice, CC0. | Seconde voix anglaise. |
 
 Les deux modèles français low citent la [base Ryan](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ryan/low/MODEL_CARD), dont le jeu est déclaré CC BY-NC-SA 4.0. Examiner cette filiation avant toute redistribution ou usage commercial. Les modèles du comparatif restent locaux. Les voix présélectionnées sont des choix techniques révisables. Aucun classement de naturel n’a été établi. Voir les [mesures et le protocole d’écoute](VOICE-QUALITY-REPORT.md).
+
+## Plan B si la voix Gemini ne convient pas (V3-2 · 16 décembre · recherche seulement, rien d'intégré)
+
+Voix actuelle : Gemini TTS, voix Achernar (« Soft ») par défaut, 3 autres au choix : Vindemiatrix (« Gentle »), Sulafat (« Warm »), Despina (« Smooth »). Descripteurs relevés dans la documentation Google le 16 décembre ; la documentation ne donne pas de genre de voix. Pauses `<short pause>` (documentée) et `<long pause>` (pas vue dans la page, mais un vrai appel a donné un silence de 1,36 s contre 0,68 s).
+
+| Option | Ce qui est confirmé | Non vérifié | Coût pour nous |
+|---|---|---|---|
+| Gemini TTS (actuel) | Même clé que le reste de l'app, déjà déployé, EN/FR/AR testés en vrai | Quota gratuit exact des modèles TTS | Rien de plus |
+| Google Cloud TTS, Chirp 3 HD | Page de prix Google : tranche « 0 à 1 million de caractères », puis 30 $ par million | Arabe et français en Chirp 3 HD ; compte de facturation obligatoire (probable) | Projet Google Cloud + facturation, nouvelle clé dans les secrets, nouvelle branche dans `narrate` |
+| ElevenLabs, offre gratuite | 10 000 crédits par mois ; usage non commercial avec attribution | Qualité en arabe ; environ 10 min d'audio par mois (chiffre de guides tiers) | Compte + clé ; quota trop petit pour une démo publique |
+| Edge-TTS | Déjà dans le code (serveur Python) | Service non officiel, peut changer sans prévenir | Héberger le serveur Python ; voix Microsoft (refusée par la propriétaire) |
+| Piper | Déjà dans le code, modèles libres, CPU | — | Héberger le serveur Python |
+| Voix de l'appareil | Toujours disponible (bouton « Use device voice ») | Qualité selon l'appareil | Rien |
+
+Proposition : garder Gemini. Si Google répond souvent 429 pendant les essais, Chirp 3 HD est l'option la plus proche (même fournisseur), à décider par ahmed avant tout code. Sources : [prix Google Cloud TTS](https://cloud.google.com/text-to-speech/pricing), [facturation ElevenLabs](https://elevenlabs.io/docs/overview/administration/billing), [prix ElevenLabs](https://www.elevenlabs.io/pricing).

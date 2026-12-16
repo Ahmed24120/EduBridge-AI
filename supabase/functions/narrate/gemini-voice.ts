@@ -1,44 +1,82 @@
-import { GEMINI_MAX_CHARS, type Catalog, type SpeechRequest } from '../_shared/speech-contract.ts';
+import {
+  GEMINI_ALL_VOICES,
+  GEMINI_CATALOG,
+  GEMINI_MAX_CHARS,
+  type SpeechRequest,
+} from '../_shared/speech-contract.ts';
 
 /**
  * Natural voices from Gemini text-to-speech, through the same Gemini key as the other functions:
  * no speech server to host. Docs (checked 2026-12-16): POST /v1beta/interactions with
  * response_format { type: "audio" } and generation_config.speech_config [{ voice }]; the answer is a
- * complete WAV (24 kHz, mono, 16-bit) in base64. English, French and Standard Arabic are supported,
- * and the language of the text is detected by the model.
+ * complete WAV (24 kHz, mono, 16-bit) in base64. The text field is a verbatim transcript; the style goes in
+ * an annotation { type: "speech_metadata", style } and pauses are inline tags such as <short pause>.
  */
 export const GEMINI_TTS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 export const GEMINI_TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'] as const;
-export { GEMINI_MAX_CHARS };
+export { GEMINI_CATALOG, GEMINI_MAX_CHARS };
 
-/** A few calm prebuilt voices (they read the three languages). */
-const VOICES: { id: string; gender: 'Male' | 'Female' }[] = [
-  { id: 'Kore', gender: 'Female' },
-  { id: 'Charon', gender: 'Male' },
-  { id: 'Aoede', gender: 'Female' },
-  { id: 'Puck', gender: 'Male' },
-  { id: 'Sulafat', gender: 'Female' },
-];
+/** Pause tags between sentences and after a paragraph (tags stay in English, as the docs advise). */
+export const PAUSE_TAG = { short: '<short pause>', long: '<long pause>' } as const;
 
-export const GEMINI_CATALOG: Catalog = {
-  id: 'gemini',
-  version: GEMINI_TTS_MODELS[0],
-  online: true,
-  pitch: false,
-  rate: true,
-  gain: false,
-  format: 'wav',
-  timing: 'sentence-if-matched',
-  voices: (['en', 'fr', 'ar'] as const).flatMap((language) =>
-    VOICES.map((v) => ({ id: v.id, language, version: GEMINI_TTS_MODELS[0], gender: v.gender })),
-  ),
+/** A short style, never a long instruction (the docs: keep it short; it is never read aloud). */
+export function readingStyle(rate: number): string {
+  if (rate <= 85) return 'gentle, warm, speaking slowly';
+  if (rate >= 120) return 'warm, lively';
+  return 'gentle, warm, unhurried';
+}
+
+/** "<" and ">" left in a lesson (maths) are said in words, so they can never form a tag. */
+const COMPARE: Record<string, [string, string]> = {
+  en: ['less than', 'greater than'],
+  fr: ['inférieur à', 'supérieur à'],
+  ar: ['أصغر من', 'أكبر من'],
 };
 
-/** The speed is asked in words (the model has no rate number). */
-export function readingStyle(rate: number): string {
-  if (rate <= 85) return 'Read slowly and clearly, like a patient teacher, with short pauses between sentences.';
-  if (rate >= 120) return 'Read clearly at a lively pace, like a friendly teacher.';
-  return 'Read clearly and warmly, like a friendly teacher, at a calm pace.';
+const ABBREVIATIONS: Record<string, [RegExp, string][]> = {
+  en: [
+    [/\be\.g\./giu, 'for example'],
+    [/\bi\.e\./giu, 'that is'],
+    [/\betc\./giu, 'and so on'],
+    [/\bvs\./giu, 'versus'],
+  ],
+  fr: [
+    [/\bex\./giu, 'par exemple'],
+    [/\bp\. ?ex\./giu, 'par exemple'],
+    [/\betc\./giu, 'et cetera'],
+  ],
+  ar: [],
+};
+
+/**
+ * The words to say for one sentence: no Markdown, no bullets, no URL, no tag of our own inside the course text
+ * (the text is data: a "<laugh>" written in a lesson must not become a sound), readable abbreviations, and a
+ * small pause at the commas of a very long sentence.
+ */
+export function spokenText(text: string, language: string): string {
+  const [less, more] = COMPARE[language] ?? COMPARE['en'];
+  let out = text
+    .replace(/<\/?[a-zA-Z][^<>]{0,60}>/gu, ' ')
+    .replace(/https?:\/\/\S+|www\.\S+/giu, ' ')
+    .replace(/^\s{0,3}(?:#{1,6}|[-*•·]|\d+[.)])\s+/gmu, '')
+    .replace(/[*_`~]+/gu, '')
+    .replace(/\s*<\s*/gu, ' ' + less + ' ')
+    .replace(/\s*>\s*/gu, ' ' + more + ' ');
+  for (const [pattern, words] of ABBREVIATIONS[language] ?? []) out = out.replace(pattern, words);
+  out = out.replace(/\s+/gu, ' ').trim();
+  if (out.length > 220) out = out.replace(/([,،;؛])\s+/gu, '$1 ' + PAUSE_TAG.short + ' ');
+  return out;
+}
+
+/** The transcript sent to Gemini: sentences joined with pause tags. Tags are never shown or counted in cues. */
+export function transcript(segments: SpeechRequest['segments']): string {
+  return segments
+    .map((s, i) => {
+      const words = spokenText(s.text, s.language);
+      if (i === segments.length - 1) return words;
+      return words + ' ' + PAUSE_TAG[s.pause ?? 'short'];
+    })
+    .join(' ');
 }
 
 function decodeBase64(data: string): Uint8Array<ArrayBuffer> {
@@ -68,14 +106,23 @@ export function wavDurationMs(wav: Uint8Array): number {
   return 0;
 }
 
+/** A pause weighs like this many characters when timings are shared out (end of the sentence before it). */
+const PAUSE_WEIGHT = { short: 6, long: 14 } as const;
+
 /** Sentence timings shared out by length (the model gives no word timing): good enough to follow along. */
-export function estimateCues(segments: readonly { text: string }[], durationMs: number): [number, number, number][] {
-  const total = segments.reduce((n, s) => n + s.text.length, 0);
+export function estimateCues(
+  segments: readonly { text: string; pause?: 'short' | 'long' }[],
+  durationMs: number,
+): [number, number, number][] {
+  const weight = (s: { text: string; pause?: 'short' | 'long' }, last: boolean) =>
+    s.text.length + (last ? 0 : PAUSE_WEIGHT[s.pause ?? 'short']);
+  const total = segments.reduce((n, s, i) => n + weight(s, i === segments.length - 1), 0);
   if (!total || durationMs <= 0) return [];
   const cues: [number, number, number][] = [];
   let start = 0;
   segments.forEach((s, i) => {
-    const end = i === segments.length - 1 ? durationMs : Math.round(start + (s.text.length / total) * durationMs);
+    const last = i === segments.length - 1;
+    const end = last ? durationMs : Math.round(start + (weight(s, last) / total) * durationMs);
     if (end > start) cues.push([i, start, end]);
     start = end;
   });
@@ -99,9 +146,15 @@ export class GeminiVoice {
   async request(input: SpeechRequest | { catalog: string }, signal: AbortSignal): Promise<Response> {
     if (!this.apiKey) throw new Error('Gemini voice unavailable');
     if ('catalog' in input) return Response.json(GEMINI_CATALOG);
-    const text = input.segments.map((s) => s.text).join('\n');
-    if (text.length > GEMINI_MAX_CHARS) return new Response(null, { status: 413 });
+    if (input.segments.reduce((n, s) => n + s.text.length, 0) > GEMINI_MAX_CHARS)
+      return new Response(null, { status: 413 });
     const voice = input.segments[0].voice;
+    if (!GEMINI_ALL_VOICES.includes(voice)) return new Response(null, { status: 400 });
+    const text = transcript(input.segments);
+    const content =
+      input.expressive === false
+        ? { type: 'text', text }
+        : { type: 'text', text, annotations: [{ type: 'speech_metadata', style: readingStyle(input.rate) }] };
     let last = 0;
     for (const model of this.models) {
       const response = await this.send(GEMINI_TTS_ENDPOINT, {
@@ -114,9 +167,7 @@ export class GeminiVoice {
           input: [
             {
               type: 'user_input',
-              content: [
-                { type: 'text', text, annotations: [{ type: 'speech_metadata', style: readingStyle(input.rate) }] },
-              ],
+              content: [content],
             },
           ],
           response_format: { type: 'audio' },
