@@ -1,9 +1,8 @@
 import { SectionAudio } from '../lesson/section-audio';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { TutorPanel } from '../chat/tutor-panel';
+import { AskDock } from '../chat/ask-dock';
 import { ContextBuilderService, TutorFocus } from '../../core/context-builder.service';
-import { Conversations } from '../../core/conversations';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { historyOf, MistakeNotebook, revisionStatus, SavedMistake } from '../../core/mistake-notebook';
 import { WordNotebook } from '../../core/word-notebook';
@@ -14,7 +13,7 @@ import { textLangDir } from '../../shared/language-ui';
 /** /review (v2.2): what to practise again — the questions answered wrongly, and the words looked up. */
 @Component({
   selector: 'app-review-hub',
-  imports: [RouterLink, Icon, TutorPanel, SectionAudio],
+  imports: [RouterLink, Icon, AskDock, SectionAudio],
   templateUrl: './review-hub.html',
   styleUrl: './review-hub.scss',
 })
@@ -29,12 +28,13 @@ export class ReviewHub {
   protected readonly mistakes = this.mistakesStore.mistakes;
   protected readonly dueQuestions = computed(() => this.mistakesStore.dueCount(this.now));
   private readonly context = inject(ContextBuilderService);
-  private readonly conversations = inject(Conversations);
   protected readonly focus = signal<TutorFocus | null>(null);
-  protected readonly previous = computed(() => this.conversations.all().find(t=>t.itemId===this.focus()?.item?.id));
+  protected readonly dock = viewChild.required(AskDock);
 
+  /** v3: the card becomes what the assistant is about: in the column (wide) or in the sheet. */
   protected openTutor(m: SavedMistake): void {
-    this.focus.set(this.focus()?.item?.id === m.id ? null : this.context.revision(m));
+    if (this.focus()?.item?.id !== m.id) this.focus.set(this.context.revision(m));
+    if (!this.dock().besidePage()) this.dock().openSheet();
   }
 
   protected readonly storageFailed = this.mistakesStore.storageFailed;

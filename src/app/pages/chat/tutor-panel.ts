@@ -1,13 +1,17 @@
 import { SectionAudio } from '../lesson/section-audio';
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
+  Injector,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ContextBuilderService, TutorFocus } from '../../core/context-builder.service';
 import { Conversation, Conversations } from '../../core/conversations';
@@ -58,6 +62,17 @@ export class TutorPanel {
     );
   });
   protected readonly choice = signal('');
+  private readonly injector = inject(Injector);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+
+  /** Enter sends; Shift + Enter keeps the normal new line. */
+  protected enter(event: Event): void {
+    const key = event as KeyboardEvent;
+    if (key.shiftKey || key.isComposing) return;
+    event.preventDefault();
+    void this.ask(this.focus().item ? 'revision' : 'lesson', this.message());
+  }
   protected readonly actions = [
     { mode: 'explain', label: 'Explain differently' },
     { mode: 'example', label: 'Give me an example' },
@@ -97,6 +112,16 @@ export class TutorPanel {
       this.updated.emit(saved);
       this.message.set('');
       this.choice.set('');
+      // Show the new answer and keep the cursor in the field for the next question.
+      afterNextRender(
+        () => {
+          const last = (this.host.nativeElement as HTMLElement).querySelector('[data-last]');
+          last?.scrollIntoView?.({ block: 'nearest' });
+          if (this.field() && document.activeElement === this.field()?.nativeElement) return;
+          this.field()?.nativeElement.focus({ preventScroll: true });
+        },
+        { injector: this.injector },
+      );
     } catch (error) {
       this.error.set(
         error instanceof AiError ? error.message : 'The tutor could not answer. Please try again.',

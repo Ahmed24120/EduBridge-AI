@@ -36,10 +36,10 @@
   @if (store.failed()) {
     <p role="alert">This conversation could only be saved for this visit.</p>
   }
-  <div class="study-stack" role="log" aria-label="Conversation">
+  <div class="study-stack" role="log" aria-label="Conversation" [attr.aria-busy]="busy() || null">
     @for (turn of thread().turns; track $index) {
       @let reply = turn.reply;
-      <article class="study-stack tutor-turn">
+      <article class="study-stack tutor-turn" [attr.data-last]="$last || null">
         <strong [attr.lang]="langDir(turn.message).lang" dir="auto">{{ turn.message }}</strong>
         @if (reply.exercise) {
           <span class="text-label-lg">Practice question</span>
@@ -150,15 +150,19 @@
     <label class="study-stack"
       >Ask AI
       <textarea
+        #field
         class="study-select"
         dir="auto"
         rows="3"
         maxlength="500"
+        aria-describedby="ask-keys"
         [value]="message()"
-        [disabled]="busy()"
+        [readOnly]="busy()"
         (input)="message.set($any($event.target).value)"
+        (keydown.enter)="enter($event)"
       ></textarea>
     </label>
+    <p id="ask-keys" class="text-label-sm text-muted">Enter sends. Shift + Enter starts a new line.</p>
     <button
       type="button"
       class="btn skeuo-surface"
@@ -169,7 +173,7 @@
     </button>
   }
   @if (busy()) {
-    <p role="status">Checking the lesson…</p>
+    <p role="status">Thinking…</p>
   }
   @if (error()) {
     <p role="alert" class="inline-error">{{ error() }}</p>

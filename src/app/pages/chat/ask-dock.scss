@@ -1,0 +1,80 @@
+// The assistant column (wide screens): a card that stays in view while the text scrolls.
+:host {
+  display: contents;
+}
+
+.ask-dock {
+  position: sticky;
+  top: calc(64px + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  max-height: calc(100dvh - 64px - var(--space-6));
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-reading);
+  box-shadow: var(--shadow-card);
+  overscroll-behavior: contain;
+}
+
+// The title and « Hide assistant » stay in view while the conversation scrolls in the column.
+.ask-dock > .ask-dock__head {
+  position: sticky;
+  top: calc(-1 * var(--space-4));
+  z-index: 1;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  background: var(--surface-reading);
+}
+
+.ask-dock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.ask-dock__about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-pill);
+  overflow-wrap: anywhere;
+}
+
+.ask-dock__show {
+  position: sticky;
+  top: calc(64px + var(--space-4));
+  align-self: start;
+}
+
+// Sheet (tablets and phones): full screen, the page behind is not reachable (CDK focus trap).
+.ask-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-4) var(--page-margin) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+@media (min-width: 640px) {
+  .ask-sheet {
+    padding-inline: max(var(--page-margin), calc((100vw - 720px) / 2));
+  }
+}

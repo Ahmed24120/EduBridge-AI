@@ -14,6 +14,8 @@ import { LessonMap } from './lesson-map';
 import { QuestionCard } from './question-card';
 import { SectionResult } from './section-result';
 import { SectionReader } from './section-reader';
+import { ASK_COLUMN_QUERY, AskDock } from '../chat/ask-dock';
+import { ContextBuilderService } from '../../core/context-builder.service';
 
 /** /lesson: lesson title, progress, and the screen of the current loop phase. */
 @Component({
@@ -28,6 +30,7 @@ import { SectionReader } from './section-reader';
     RouterLink,
     BitesProgress,
     Icon,
+    AskDock,
   ],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
@@ -48,6 +51,17 @@ export class LessonPage {
     inject(BreakpointObserver).observe('(min-width: 1024px)').pipe(map((s) => s.matches)),
     { initialValue: false },
   );
+  private readonly context = inject(ContextBuilderService);
+  protected readonly dock = viewChild.required(AskDock);
+  /** From 1280px the assistant is a column beside the text (PLAN-V3 §4.3). */
+  protected readonly askColumn = toSignal(
+    inject(BreakpointObserver).observe(ASK_COLUMN_QUERY).pipe(map((s) => s.matches)),
+    { initialValue: false },
+  );
+  /** While a question waits for an answer, the assistant waits too (it must not give the answer). */
+  protected readonly askPaused = computed(() => this.flow.phase() === 'check' || this.flow.phase() === 'recheck');
+  /** What the assistant is about: the current bite, and the last wrong answer if there is one. */
+  protected readonly askFocus = computed(() => (this.flow.lesson() ? this.context.active() : null));
   /** State of a bite in the plan: finished, the one being studied, or still to do. */
   protected biteState(index: number): 'done' | 'current' | 'todo' {
     const progress = this.flow.progress();

@@ -264,12 +264,22 @@ async function run(browser, theme, width) {
   assert.equal(tutorRequests[0].lessonId, 'pdf-water');
   assert.equal(tutorRequests[0].selectedAnswer, water.sections[0].check.options[1].text);
   assert.ok(tutorRequests[0].previousExplanation);
+  // v3: below 1280px the assistant is a full-screen sheet (modal): close it, focus goes back to « Ask AI ».
+  if (width < 1280) {
+    await page.locator('[role=dialog]').waitFor();
+    await scan('ask-sheet');
+    await capture('lab', '.tutor-turn');
+    await button('Close').click();
+    await page.locator('[role=dialog]').waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Ask AI');
+  } else {
+    assert.equal(await page.locator('aside[aria-labelledby=ask-dock-title]').count(), 1);
+  }
   if (record) {
     await button('Listen to correction').click();
     await button('Pause').click();
   }
   await scan('revision');
-  await capture('lab', '.tutor-turn');
   await page.getByText('Previous conversations', { exact: true }).click();
   await page.locator('details > summary').first().click();
   await page.locator('.chat-row button').first().click();
