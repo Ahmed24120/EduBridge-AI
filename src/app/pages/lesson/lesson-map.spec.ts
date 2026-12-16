@@ -201,7 +201,7 @@ describe('Long text studied in parts', () => {
     next!.click();
     await settle(fixture);
     const body = JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string);
-    expect(body).toEqual({ text: LONG.trim(), language: 'en', part: 1 });
+    expect(body).toEqual({ bankVersion: 5, text: LONG.trim(), language: 'en', part: 1 });
     expect(flow.lesson()?.id).toBe('pasted-part-2');
     expect(flow.phase()).toBe('read');
     expect(el.querySelector('.lesson__part')?.textContent).toContain('Part 2 of 2');

@@ -45,7 +45,13 @@
           }
         ],
         "correctOptionId": "a",
-        "hint": "Look at what the Sun does to the water in the first sentences."
+        "hint": "Look at what the Sun does to the water in the first sentences.",
+        "sectionId": "evaporation",
+        "sourceParagraph": 0,
+        "explanation": "Sunlight supplies heat so liquid water can become vapour.",
+        "skill": "relationship",
+        "difficulty": "intermediate",
+        "objective": "Evaporation — What makes water evaporate"
       },
       "recheck": [
         {
@@ -76,7 +82,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Vapour is one of the three states of water: solid, liquid or gas."
+          "hint": "Vapour is one of the three states of water: solid, liquid or gas.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 0,
+          "explanation": "Vapour is the gaseous form of water.",
+          "skill": "example",
+          "difficulty": "intermediate",
+          "objective": "Evaporation — What is water vapour"
         },
         {
           "id": "evaporation-recheck-2",
@@ -106,7 +118,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Think about what is lighter and what is heavier."
+          "hint": "Think about what is lighter and what is heavier.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 1,
+          "explanation": "Warm vapour rises because it is lighter than the surrounding air.",
+          "skill": "reasoning",
+          "difficulty": "intermediate",
+          "objective": "Evaporation — Why does water vapour rise into the sky"
         }
       ],
       "adaptations": {
@@ -199,7 +217,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Look at what the Sun does to the water in the first sentences."
+          "hint": "Look at what the Sun does to the water in the first sentences.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 0,
+          "explanation": "Sunlight supplies heat so liquid water can become vapour.",
+          "skill": "relationship",
+          "difficulty": "intermediate",
+          "objective": "Evaporation — What makes water evaporate"
         },
         {
           "id": "evaporation-quiz-2",
@@ -229,7 +253,13 @@
             }
           ],
           "correctOptionId": "c",
-          "hint": "The first lines name three places with water."
+          "hint": "The first lines name three places with water.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 0,
+          "explanation": "The Sun warms exposed water in rivers, lakes and oceans.",
+          "skill": "understanding",
+          "difficulty": "introductory",
+          "objective": "Evaporation — Where does the water that evaporates come from"
         },
         {
           "id": "evaporation-quiz-3",
@@ -259,37 +289,49 @@
             }
           ],
           "correctOptionId": "b",
-          "hint": "Look at the word used to describe the gas."
+          "hint": "Look at the word used to describe the gas.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 0,
+          "explanation": "Water vapour is an invisible gas, even when the air feels damp.",
+          "skill": "definition",
+          "difficulty": "introductory",
+          "objective": "Evaporation — Can you see water vapour"
         },
         {
           "id": "evaporation-quiz-4",
-          "prompt": "What does the Sun do in this part of the water cycle?",
+          "prompt": "A puddle dries on a warm day. What change took place?",
           "options": [
             {
               "id": "a",
-              "text": "It cools the water.",
-              "barrier": "LANGUAGE",
-              "why": "It is the opposite: the Sun heats the water."
+              "text": "Liquid water became a gas."
             },
             {
               "id": "b",
-              "text": "It makes the rain fall.",
-              "barrier": "DENSITY",
-              "why": "Rain is another step of the cycle; here the Sun heats the water."
+              "text": "Water turned into soil.",
+              "barrier": "VOCABULARY",
+              "why": "The ground holds the puddle, but heat changes the state of the water."
             },
             {
               "id": "c",
-              "text": "It turns vapour into ice.",
-              "barrier": "MISSING_PREREQUISITE",
-              "why": "Heat turns liquid water into a gas, not into ice."
+              "text": "Gas turned into liquid.",
+              "barrier": "DENSITY",
+              "why": "A drying puddle loses liquid to the air, so the change goes the other way."
             },
             {
               "id": "d",
-              "text": "It heats the water."
+              "text": "Liquid water froze.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Warmth promotes evaporation. Freezing needs cooling."
             }
           ],
-          "correctOptionId": "d",
-          "hint": "Find the verb that goes with \"the Sun\"."
+          "correctOptionId": "a",
+          "hint": "Think about what happens when water gets warm.",
+          "sectionId": "evaporation",
+          "sourceParagraph": 1,
+          "explanation": "Evaporation changes a liquid into a gas. The water is still present in the air.",
+          "skill": "application",
+          "difficulty": "intermediate",
+          "objective": "Evaporation — A puddle dries on a warm day. What change took place"
         }
       ]
     },
@@ -333,7 +375,13 @@
           }
         ],
         "correctOptionId": "a",
-        "hint": "What happens to water vapour when it gets colder high in the sky?"
+        "hint": "What happens to water vapour when it gets colder high in the sky?",
+        "sectionId": "condensation",
+        "sourceParagraph": 1,
+        "explanation": "Clouds are groups of droplets formed as vapour cools.",
+        "skill": "relationship",
+        "difficulty": "intermediate",
+        "objective": "Condensation — How do clouds form"
       },
       "recheck": [
         {
@@ -364,7 +412,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "It is the opposite of evaporation."
+          "hint": "It is the opposite of evaporation.",
+          "sectionId": "condensation",
+          "sourceParagraph": 1,
+          "explanation": "Condensation turns gaseous water into liquid droplets.",
+          "skill": "example",
+          "difficulty": "intermediate",
+          "objective": "Condensation — What is condensation"
         },
         {
           "id": "condensation-recheck-2",
@@ -394,7 +448,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Cold air cannot hold as much vapour as warm air."
+          "hint": "Cold air cannot hold as much vapour as warm air.",
+          "sectionId": "condensation",
+          "sourceParagraph": 0,
+          "explanation": "Cooling vapour condenses into tiny liquid droplets.",
+          "skill": "reasoning",
+          "difficulty": "intermediate",
+          "objective": "Condensation — What happens to water vapour when the air gets colder"
         }
       ],
       "adaptations": {
@@ -484,11 +544,17 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "What happens to water vapour when it gets colder high in the sky?"
+          "hint": "What happens to water vapour when it gets colder high in the sky?",
+          "sectionId": "condensation",
+          "sourceParagraph": 1,
+          "explanation": "Clouds are groups of droplets formed as vapour cools.",
+          "skill": "relationship",
+          "difficulty": "intermediate",
+          "objective": "Condensation — How do clouds form"
         },
         {
           "id": "condensation-quiz-2",
-          "prompt": "Why does the air get colder as the vapour rises?",
+          "prompt": "Why does rising water vapour cool down?",
           "options": [
             {
               "id": "a",
@@ -514,7 +580,13 @@
             }
           ],
           "correctOptionId": "b",
-          "hint": "Think about where the vapour is going: up, into the sky."
+          "hint": "Think about where the vapour is going: up, into the sky.",
+          "sectionId": "condensation",
+          "sourceParagraph": 0,
+          "explanation": "Rising vapour meets progressively colder air.",
+          "skill": "understanding",
+          "difficulty": "introductory",
+          "objective": "Condensation — Why does rising water vapour cool down"
         },
         {
           "id": "condensation-quiz-3",
@@ -544,7 +616,13 @@
             }
           ],
           "correctOptionId": "d",
-          "hint": "Look at the last sentence of this part."
+          "hint": "Look at the last sentence of this part.",
+          "sectionId": "condensation",
+          "sourceParagraph": 1,
+          "explanation": "Specks of dust give the tiny droplets a place to gather.",
+          "skill": "definition",
+          "difficulty": "introductory",
+          "objective": "Condensation — What do the tiny droplets gather around to form clouds"
         },
         {
           "id": "condensation-quiz-4",
@@ -574,7 +652,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Compare cold air and warm air in the first paragraph."
+          "hint": "Compare cold air and warm air in the first paragraph.",
+          "sectionId": "condensation",
+          "sourceParagraph": 0,
+          "explanation": "Cooling reduces the amount of vapour the air can hold.",
+          "skill": "application",
+          "difficulty": "intermediate",
+          "objective": "Condensation — Which sentence about cold air is true"
         }
       ]
     },
@@ -619,7 +703,13 @@
           }
         ],
         "correctOptionId": "a",
-        "hint": "What happens when many tiny drops join together?"
+        "hint": "What happens when many tiny drops join together?",
+        "sectionId": "precipitation",
+        "sourceParagraph": 1,
+        "explanation": "As droplets join, their weight eventually makes them fall.",
+        "skill": "relationship",
+        "difficulty": "intermediate",
+        "objective": "Precipitation — Why does rain fall from a cloud"
       },
       "recheck": [
         {
@@ -650,7 +740,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Precipitation is water that falls from clouds."
+          "hint": "Precipitation is water that falls from clouds.",
+          "sectionId": "precipitation",
+          "sourceParagraph": 1,
+          "explanation": "Snow is water falling from clouds as ice crystals.",
+          "skill": "example",
+          "difficulty": "intermediate",
+          "objective": "Precipitation — Which of these is a kind of precipitation"
         },
         {
           "id": "precipitation-recheck-2",
@@ -680,7 +776,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Snow needs cold; rain does not."
+          "hint": "Snow needs cold; rain does not.",
+          "sectionId": "precipitation",
+          "sourceParagraph": 1,
+          "explanation": "Temperature determines the form of the precipitation.",
+          "skill": "reasoning",
+          "difficulty": "intermediate",
+          "objective": "Precipitation — What decides if precipitation falls as rain or as snow"
         }
       ],
       "adaptations": {
@@ -774,7 +876,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "What happens when many tiny drops join together?"
+          "hint": "What happens when many tiny drops join together?",
+          "sectionId": "precipitation",
+          "sourceParagraph": 1,
+          "explanation": "As droplets join, their weight eventually makes them fall.",
+          "skill": "relationship",
+          "difficulty": "intermediate",
+          "objective": "Precipitation — Why does rain fall from a cloud"
         },
         {
           "id": "precipitation-quiz-2",
@@ -804,37 +912,49 @@
             }
           ],
           "correctOptionId": "c",
-          "hint": "The first paragraph says what they do when they meet."
+          "hint": "The first paragraph says what they do when they meet.",
+          "sectionId": "precipitation",
+          "sourceParagraph": 0,
+          "explanation": "Collisions join small droplets into larger ones.",
+          "skill": "understanding",
+          "difficulty": "introductory",
+          "objective": "Precipitation — What happens to the droplets inside a cloud"
         },
         {
           "id": "precipitation-quiz-3",
-          "prompt": "When do the drops fall to the ground?",
+          "prompt": "Two clouds release rain and snow. What could explain the difference?",
           "options": [
             {
               "id": "a",
-              "text": "As soon as they form.",
-              "barrier": "DENSITY",
-              "why": "They first grow; they fall only when they are too heavy."
+              "text": "Different temperatures."
             },
             {
               "id": "b",
-              "text": "When they become too heavy for the air to hold them up."
+              "text": "Different names for the clouds.",
+              "barrier": "VOCABULARY",
+              "why": "The name of the cloud has no effect on the falling water."
             },
             {
               "id": "c",
-              "text": "When the wind stops.",
-              "barrier": "MISSING_PREREQUISITE",
-              "why": "The text links falling to weight, not to wind."
+              "text": "The number of rivers below.",
+              "barrier": "DENSITY",
+              "why": "Rivers collect water after it falls."
             },
             {
               "id": "d",
-              "text": "When they become invisible.",
-              "barrier": "VOCABULARY",
-              "why": "Invisible describes water vapour, not falling drops."
+              "text": "The colour of the ground.",
+              "barrier": "MISSING_PREREQUISITE",
+              "why": "Ground colour is unrelated to whether falling water freezes."
             }
           ],
-          "correctOptionId": "b",
-          "hint": "Think about what the air can or cannot hold up."
+          "correctOptionId": "a",
+          "hint": "Which condition affects the form of falling water?",
+          "sectionId": "precipitation",
+          "sourceParagraph": 1,
+          "explanation": "The temperature influences which form the falling water takes.",
+          "skill": "definition",
+          "difficulty": "introductory",
+          "objective": "Precipitation — Two clouds release rain and snow. What could explain the difference"
         },
         {
           "id": "precipitation-quiz-4",
@@ -864,7 +984,13 @@
             }
           ],
           "correctOptionId": "d",
-          "hint": "The text lists four kinds. Which one is not in the list?"
+          "hint": "The text lists four kinds. Which one is not in the list?",
+          "sectionId": "precipitation",
+          "sourceParagraph": 1,
+          "explanation": "The list names rain, snow, sleet and hail. Fog is suspended near the ground.",
+          "skill": "application",
+          "difficulty": "intermediate",
+          "objective": "Precipitation — Which of these is NOT a kind of precipitation in the text"
         }
       ]
     },
@@ -909,7 +1035,13 @@
           }
         ],
         "correctOptionId": "a",
-        "hint": "Read the word in two parts: ground + water."
+        "hint": "Read the word in two parts: ground + water.",
+        "sectionId": "collection",
+        "sourceParagraph": 1,
+        "explanation": "Water that soaks into the soil can remain underground.",
+        "skill": "relationship",
+        "difficulty": "intermediate",
+        "objective": "Collection — What is groundwater"
       },
       "recheck": [
         {
@@ -940,7 +1072,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "A cycle is something that comes back to where it started."
+          "hint": "A cycle is something that comes back to where it started.",
+          "sectionId": "collection",
+          "sourceParagraph": 1,
+          "explanation": "The same changes repeat as water moves between air and ground.",
+          "skill": "example",
+          "difficulty": "intermediate",
+          "objective": "Collection — Why is it called the water cycle"
         },
         {
           "id": "collection-recheck-2",
@@ -970,7 +1108,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Runoff runs off the land."
+          "hint": "Runoff runs off the land.",
+          "sectionId": "collection",
+          "sourceParagraph": 0,
+          "explanation": "Runoff travels over the surface of the land.",
+          "skill": "reasoning",
+          "difficulty": "intermediate",
+          "objective": "Collection — What is runoff"
         }
       ],
       "adaptations": {
@@ -1064,7 +1208,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Read the word in two parts: ground + water."
+          "hint": "Read the word in two parts: ground + water.",
+          "sectionId": "collection",
+          "sourceParagraph": 1,
+          "explanation": "Water that soaks into the soil can remain underground.",
+          "skill": "relationship",
+          "difficulty": "intermediate",
+          "objective": "Collection — What is groundwater"
         },
         {
           "id": "collection-quiz-2",
@@ -1094,7 +1244,13 @@
             }
           ],
           "correctOptionId": "a",
-          "hint": "Read the sentence that ends with \"this is called runoff\"."
+          "hint": "Read the sentence that ends with \"this is called runoff\".",
+          "sectionId": "collection",
+          "sourceParagraph": 0,
+          "explanation": "Runoff flows over land towards rivers, lakes and oceans.",
+          "skill": "understanding",
+          "difficulty": "introductory",
+          "objective": "Collection — Where does runoff go"
         },
         {
           "id": "collection-quiz-3",
@@ -1124,7 +1280,13 @@
             }
           ],
           "correctOptionId": "c",
-          "hint": "Look for a time expression in the second paragraph."
+          "hint": "Look for a time expression in the second paragraph.",
+          "sectionId": "collection",
+          "sourceParagraph": 1,
+          "explanation": "Water can stay in the soil for a long time before rejoining the cycle.",
+          "skill": "definition",
+          "difficulty": "introductory",
+          "objective": "Collection — How long can groundwater stay underground"
         },
         {
           "id": "collection-quiz-4",
@@ -1154,7 +1316,13 @@
             }
           ],
           "correctOptionId": "b",
-          "hint": "Who heats the water again?"
+          "hint": "Who heats the water again?",
+          "sectionId": "collection",
+          "sourceParagraph": 1,
+          "explanation": "Heat from the Sun starts evaporation again.",
+          "skill": "application",
+          "difficulty": "intermediate",
+          "objective": "Collection — What makes the cycle start over"
         }
       ]
     }

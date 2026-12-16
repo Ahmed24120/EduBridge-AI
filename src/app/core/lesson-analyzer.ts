@@ -45,7 +45,7 @@ export class LessonAnalyzer {
     }
     return this.api.post(
       'analyze-lesson',
-      { text: trimmed, language, part },
+      { text: trimmed, language, part, bankVersion: 5 },
       (data) => {
         const body = data as { lesson?: unknown; part?: unknown } | null;
         // The answer is checked again here, with the same schema as the demo lessons.

@@ -53,7 +53,7 @@ export class Home {
 
   protected readonly steps = [
     { title: 'Read', text: 'Paste a lesson or pick a demo. Choose any word you want to understand.' },
-    { title: 'Check', text: 'Answer one short question per bite. A wrong answer is a clue, not a grade.' },
+    { title: 'Check', text: 'Check each idea with a short quiz. A wrong answer is a clue, not a grade.' },
     {
       title: 'Adapt',
       text: 'EduBridge guesses what got in the way (the words, the language, a missing step or too much at once) and shows that part again in another way.',

@@ -78,6 +78,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 1 · mohameden · 2026-12-16** — Audit de 4765365 dans docs/learning-engine-audit.md. 360 tests, lint et build verts. Extension du moteur réservée sur mohameden, intégration de la contribution en cours de Vatimetou à coordonner.
 
+- **Phase 2 · mohameden · 2026-12-16** — Banques adaptatives v5, sources, explications et récapitulatif. 276 tests Angular et 86 serveur, lint et build verts après mise à jour de deux attentes du contrat réseau. Déploiement à faire.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
