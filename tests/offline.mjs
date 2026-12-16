@@ -34,7 +34,13 @@ async function check(label, fn) {
 }
 
 const launchOptions = {
-  chromium: () => chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--autoplay-policy=no-user-gesture-required'] }),
+  // The AI host cannot be resolved (only in this test browser): no step can reach the real AI by accident, and the
+  // step F1 is a real network failure of the AI alone while our own site answers (a route would be bypassed by the worker).
+  chromium: () =>
+    chromium.launch({
+      executablePath: process.env.CHROME_PATH || undefined,
+      args: ['--autoplay-policy=no-user-gesture-required', '--host-resolver-rules=MAP gtmxwdoscijeurysabpe.supabase.co ~NOTFOUND'],
+    }),
   webkit: () => webkit.launch(),
 };
 
@@ -249,7 +255,6 @@ async function run(name) {
       const cutPage = await cut.newPage();
       await t('F1 the AI cannot be reached while the site can: calm message, the text is kept', async () => {
         await installed(cutPage);
-        await cutPage.route('**/*.supabase.co/**', (route) => route.abort('internetdisconnected'));
         await cutPage.goto(base + '/start');
         const text = 'Plants make their own food through photosynthesis. '.repeat(4);
         await cutPage.locator('textarea').fill(text);
