@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MistakeNotebook, SavedMistake } from '../../core/mistake-notebook';
 import { Icon } from '../../shared/icon/icon';
 import { dirOf } from '../../shared/language';
@@ -50,7 +50,9 @@ export class PracticePage {
 
   constructor() {
     const due = this.notebook.due();
-    const list = due.length ? due : this.notebook.mistakes();
+    const requested = inject(ActivatedRoute).snapshot.queryParamMap.get('item');
+    const list = requested ? this.notebook.mistakes().filter(m => m.id === requested)
+      : due.length ? due : this.notebook.mistakes();
     if (list.length === 0) {
       void this.router.navigate(['/review']);
       return;

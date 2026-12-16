@@ -82,6 +82,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 3 · mohameden · 2026-12-16** — Journal local des réponses, reprise des anciennes erreurs et trois états de révision. 278 tests Angular, lint et build verts. La persistance dépend de la place disponible.
 
+- **Phase 4 · mohameden · 2026-12-16** — My Revision Lab, correction, partage par état et accès individuel validés. 279 tests Angular, lint et build verts. Actions du tuteur à raccorder en phase 5.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
