@@ -52,3 +52,11 @@ Thumbs.db
 supabase/.temp/
 supabase/.branches/
 supabase/functions/node_modules/
+
+# Local neural speech runtime, licensed voices and private samples
+/tts/.venv/
+/tts/models/
+/tts/test-output/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

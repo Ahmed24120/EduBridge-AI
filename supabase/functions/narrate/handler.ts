@@ -1,80 +1,42 @@
 import * as z from 'zod';
-import { clientHash, corsHeaders, errorResponse } from '../_shared/http.ts';
+import { clientHash, corsHeaders, errorResponse, json } from '../_shared/http.ts';
 import { readJsonBody, type GuardDeps } from '../_shared/guarded.ts';
-import { detectLanguage } from '../_shared/language.ts';
-import { lessonLanguageSchema, type LessonLanguage } from '../_shared/models.ts';
+import {
+  catalogSchema,
+  cuesSchema,
+  providerId,
+  speechRequest,
+  type SpeechRequest,
+} from '../_shared/speech-contract.ts';
 
 export const FUNCTION_NAME = 'narrate';
-export const voices = {
-  ar: 'ar-SA-HamedNeural',
-  fr: 'fr-FR-DeniseNeural',
-  en: 'en-US-JennyNeural',
-};
-const payload = z.object({
-  text: z.string().trim().min(1).max(8000),
-  language: lessonLanguageSchema,
-  auto: z.boolean(),
-});
-type Narration = z.infer<typeof payload>;
+const inputSchema = z.union([z.strictObject({ catalog: providerId }), speechRequest]);
+type Input = z.infer<typeof inputSchema>;
 
 export interface VoiceProvider {
-  synthesize(input: Narration): Promise<Blob>;
+  request(input: Input, signal: AbortSignal): Promise<Response>;
 }
 
-function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-export function ssml(input: Narration): string {
-  const groups: { language: LessonLanguage; text: string }[] = [];
-  for (const sentence of input.text.split(/(?<=[.!?؟])\s+|\n+/u)) {
-    if (!sentence.trim()) continue;
-    const language = input.auto ? (detectLanguage(sentence) ?? input.language) : input.language;
-    const last = groups.at(-1);
-    if (last && last.language === language) last.text += ' ' + sentence;
-    else groups.push({ language, text: sentence });
-  }
-  const body = groups
-    .map(
-      (group) =>
-        '<voice name="' + voices[group.language] + '">' + escapeXml(group.text) + '</voice>',
-    )
-    .join('');
-  return (
-    '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="' +
-    voices[input.language].slice(0, 5) +
-    '">' +
-    body +
-    '</speak>'
-  );
-}
-
-export class AzureVoice implements VoiceProvider {
+/** No caller-supplied URL, cookies or credentials cross the boundary. */
+export class SpeechGateway implements VoiceProvider {
   constructor(
-    private readonly region: string,
-    private readonly key: string,
+    private readonly url: string,
+    private readonly token: string,
     private readonly send: typeof fetch = fetch,
   ) {}
-
-  async synthesize(input: Narration): Promise<Blob> {
-    if (!this.key || !/^[a-z0-9]+$/.test(this.region)) throw new Error('Speech unavailable');
-    const response = await this.send(
-      'https://' + this.region + '.tts.speech.microsoft.com/cognitiveservices/v1',
-      {
-        method: 'POST',
-        signal: AbortSignal.timeout(45000),
-        headers: {
-          'Ocp-Apim-Subscription-Key': this.key,
-          'Content-Type': 'application/ssml+xml',
-          'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-          'User-Agent': 'EduBridge',
-        },
-        body: ssml(input),
-      },
-    );
-    if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/'))
-      throw new Error('Speech unavailable');
-    return response.blob();
+  request(input: Input, signal: AbortSignal) {
+    const base = new URL(this.url);
+    if (base.protocol !== 'https:' || base.username || base.password || this.token.length < 32)
+      throw new Error('Speech gateway unavailable');
+    const catalog = 'catalog' in input;
+    const path = catalog ? '/voices?provider=' + input.catalog : '/synthesize';
+    return this.send(new URL(path, base), {
+      method: catalog ? 'GET' : 'POST',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(catalog ? 10000 : 57000)]),
+      redirect: 'error',
+      headers: { Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' },
+      body: catalog ? undefined : JSON.stringify(input),
+    });
   }
 }
 
@@ -83,40 +45,55 @@ interface Dependencies extends GuardDeps {
   allowedOrigins: readonly string[];
 }
 
+async function recording(response: Response, input: SpeechRequest, cors: Record<string, string>) {
+  const type = input.provider === 'edge' ? 'audio/mpeg' : 'audio/wav';
+  if (response.headers.get('content-type')?.split(';')[0] !== type) throw new Error();
+  const timing = cuesSchema.safeParse(JSON.parse(response.headers.get('x-audio-cues') || '[]'));
+  const blob = await response.blob();
+  if (blob.size < 45 || blob.size > 24 * 1024 * 1024) throw new Error();
+  return new Response(blob, {
+    headers: {
+      ...cors,
+      'Content-Type': type,
+      'X-Audio-Cues': JSON.stringify(timing.success ? timing.data : []),
+      'Access-Control-Expose-Headers': 'X-Audio-Cues',
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export async function handleNarrate(request: Request, deps: Dependencies): Promise<Response> {
   const cors = corsHeaders(request, deps.allowedOrigins);
+  const error = (status: number, code: string, message: string) =>
+    errorResponse(status, { code, message }, cors);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (request.method !== 'POST')
-    return errorResponse(405, { code: 'method_not_allowed', message: 'Use POST.' }, cors);
-  const input = payload.safeParse(await readJsonBody(request));
+  if (request.method !== 'POST') return error(405, 'method_not_allowed', 'Use POST.');
+  if (Number(request.headers.get('content-length')) > 48000)
+    return error(413, 'too_large', 'Choose a shorter section.');
+  const input = inputSchema.safeParse(await readJsonBody(request));
   if (!input.success)
-    return errorResponse(
-      400,
-      { code: 'bad_request', message: 'Choose a section up to 8,000 characters.' },
-      cors,
-    );
+    return error(400, 'bad_request', 'Choose a supported voice and a shorter section.');
+  const limited = () => error(429, 'rate_limited', 'Audio limit reached. Try the device voice.');
   try {
-    const result = await deps.store.consume(
-      await clientHash(request, deps.salt),
-      FUNCTION_NAME,
-      deps.limits,
-    );
-    if (result !== 'ok')
-      return errorResponse(
-        429,
-        { code: 'rate_limited', message: 'Audio limit reached. Try the device voice.' },
-        cors,
-      );
-    const audio = await deps.voice.synthesize(input.data);
-    if (!audio.size) throw new Error('Empty recording');
-    return new Response(audio, {
-      headers: { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' },
-    });
+    if (
+      (await deps.store.consume(
+        await clientHash(request, deps.salt),
+        FUNCTION_NAME,
+        deps.limits,
+      )) !== 'ok'
+    )
+      return limited();
+    const response = await deps.voice.request(input.data, request.signal);
+    if (response.status === 429) return limited();
+    if (!response.ok) throw new Error();
+    if ('catalog' in input.data) {
+      const data = catalogSchema.parse(await response.json());
+      if (data.id !== input.data.catalog) throw new Error();
+      return json(data, 200, { ...cors, 'Cache-Control': 'no-store' });
+    }
+    return await recording(response, input.data, cors);
   } catch {
-    return errorResponse(
-      503,
-      { code: 'unavailable', message: 'Neural audio is unavailable. Try the device voice.' },
-      cors,
-    );
+    return error(503, 'unavailable', 'Neural audio is unavailable. Retry or use the device voice.');
   }
 }
