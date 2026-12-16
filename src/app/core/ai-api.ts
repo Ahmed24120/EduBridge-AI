@@ -32,6 +32,7 @@ export class AiError extends Error {
 }
 
 const UNAVAILABLE = 'The AI service is not available right now. You can still use a demo lesson.';
+export const CANCELLED = 'Stopped.';
 
 /** Calls one Edge Function, with a time limit, and turns every failure into an AiError. */
 @Injectable({ providedIn: 'root' })
@@ -39,16 +40,24 @@ export class AiApi {
   private readonly baseUrl = inject(AI_FUNCTIONS_URL);
   private readonly fetchFn = inject(AI_FETCH);
 
-  async post<T>(fn: string, body: unknown, read: (data: unknown) => T | null, timeoutMs: number): Promise<T> {
+  async post<T>(
+    fn: string,
+    body: unknown,
+    read: (data: unknown) => T | null,
+    timeoutMs: number,
+    cancel?: AbortSignal,
+  ): Promise<T> {
     let response: Response;
     try {
+      const timeout = AbortSignal.timeout(timeoutMs);
       response = await this.fetchFn(`${this.baseUrl}/${fn}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: cancel ? AbortSignal.any([timeout, cancel]) : timeout,
       });
     } catch {
+      if (cancel?.aborted) throw new AiError('refused', CANCELLED);
       // Offline, blocked, or too slow.
       throw new AiError('unavailable', UNAVAILABLE);
     }

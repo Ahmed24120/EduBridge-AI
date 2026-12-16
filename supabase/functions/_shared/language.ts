@@ -53,6 +53,24 @@ export function detectLanguage(text: string): TextLanguage | null {
   return fr > en ? 'fr' : 'en';
 }
 
+/**
+ * French or English when the common words leave no doubt (at least 4, and 4 times more than the
+ * other language), else null. Used to correct a wrong guess of the AI on a read file.
+ */
+export function clearWordLanguage(text: string): 'en' | 'fr' | null {
+  const shares = scriptShares(text);
+  if (shares.letters === 0 || shares.arabic > shares.latin) return null;
+  let fr = 0;
+  let en = 0;
+  for (const word of words(text)) {
+    if (FRENCH_WORDS.has(word) || /^[ldjnmsc]'/.test(word)) fr++;
+    if (ENGLISH_WORDS.has(word)) en++;
+  }
+  if (fr >= 4 && fr >= en * 4) return 'fr';
+  if (en >= 4 && en >= fr * 4) return 'en';
+  return null;
+}
+
 /** True when most letters of the text are in the script of this language (Arabic for ar, Latin for en/fr). */
 export function isInScriptOf(text: string, language: TextLanguage): boolean {
   const shares = scriptShares(text);

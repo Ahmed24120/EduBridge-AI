@@ -38,10 +38,10 @@
             <app-icon name="photo-camera" />
             Take a photo
           </button>
-          <input #fileInput type="file" hidden accept="application/pdf,image/jpeg,image/png" (change)="onFileChosen($event)" />
+          <input #fileInput type="file" hidden multiple accept="application/pdf,image/jpeg,image/png" (change)="onFileChosen($event)" />
           <input #cameraInput type="file" hidden accept="image/*" capture="environment" (change)="onFileChosen($event)" />
         </div>
-        <p id="import-drop" class="text-label-sm text-muted import__drop">PDF, JPG or PNG, up to 10 MB. You can also drop a file on this box.</p>
+        <p id="import-drop" class="text-label-sm text-muted import__drop">PDF, JPG or PNG, up to 10 MB each. Up to 9 files at a time. You can also drop files on this box.</p>
         @if (importing()) {
           <p class="text-body-md import__status">Reading your file… This can take up to a minute.</p>
         }
@@ -50,6 +50,107 @@
             <app-icon name="error" size="24px" />
             {{ message }}
           </p>
+        }
+        @if (queue.items().length || queue.leftOut().length || queue.notice()) {
+          <div class="queue" role="group" aria-labelledby="queue-title">
+            <h2 id="queue-title" class="text-title-md">Files to read</h2>
+            @if (queue.notice(); as notice) {
+              <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />{{ notice }}</p>
+            }
+            @if (queue.leftOut().length) {
+              <div class="queue__left-out text-body-md">
+                <p><app-icon name="help" size="24px" /><span>{{ tooMany }} Not added:</span></p>
+                <ul>
+                  @for (name of queue.leftOut(); track $index) {
+                    <li dir="auto">{{ name }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (queue.items().length) {
+              <div class="queue__progress">
+                <p id="queue-progress" class="text-label-lg">{{ progressText() }}</p>
+                <div
+                  class="queue__bar"
+                  role="progressbar"
+                  aria-labelledby="queue-progress"
+                  aria-valuemin="0"
+                  [attr.aria-valuemax]="queue.items().length"
+                  [attr.aria-valuenow]="queue.readyCount()"
+                  [attr.aria-valuetext]="progressText()"
+                >
+                  <span [style.width.%]="(queue.readyCount() / queue.items().length) * 100"></span>
+                </div>
+              </div>
+              <ul class="queue__list" [attr.aria-busy]="queue.running()">
+                @for (item of queue.items(); track item.id) {
+                  <li class="queue__row" [attr.data-state]="item.state">
+                    <div class="queue__file">
+                      <span class="queue__name text-label-lg" dir="auto">{{ item.file.name }}</span>
+                      <span class="text-label-sm text-muted">{{ size(item.file.size) }}</span>
+                    </div>
+                    <label class="queue__type text-label-sm">
+                      <span>Type</span>
+                      <select
+                        class="study-select"
+                        [attr.aria-label]="'Type of ' + item.file.name"
+                        (change)="queue.setType(item.id, typeOf($event))"
+                      >
+                        @for (type of docTypes; track type) {
+                          <option [value]="type" [selected]="type === item.type">{{ typeLabels[type] }}</option>
+                        }
+                      </select>
+                    </label>
+                    <p class="queue__state text-label-lg">
+                      @switch (item.state) {
+                        @case ('ready') { <app-icon name="check-circle" size="24px" /> }
+                        @case ('error') { <app-icon name="error" size="24px" /> }
+                      }
+                      <span>{{ stateLabel(item) }}</span>
+                      @if (item.message) {
+                        <span class="text-body-md queue__message">{{ item.message }}</span>
+                      }
+                    </p>
+                    <div class="queue__actions">
+                      @if (item.state === 'ready') {
+                        <button type="button" class="btn btn--secondary" (click)="openDoc(docById(item.docId))">
+                          Open<span class="sr-only"> {{ item.file.name }}</span>
+                        </button>
+                      }
+                      @if (item.state === 'error') {
+                        <button type="button" class="btn btn--secondary" (click)="queue.retry(item.id)">
+                          Retry<span class="sr-only"> {{ item.file.name }}</span>
+                        </button>
+                      }
+                      @if (item.state !== 'reading') {
+                        <button type="button" class="btn btn--text" (click)="queue.remove(item.id)">
+                          Remove<span class="sr-only"> {{ item.file.name }}</span>
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+            @if (queue.paused(); as paused) {
+              <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />{{ paused }} Your files stay in this list: continue later.</p>
+            }
+            <div class="queue__buttons">
+              @if (queue.running()) {
+                <button type="button" class="btn btn--secondary" (click)="queue.cancel()">Cancel</button>
+              } @else if (queue.waitingCount()) {
+                <p class="text-body-md text-muted queue__quota">
+                  This will use {{ queue.waitingCount() }} of your hourly AI uses.
+                </p>
+                <button type="button" class="btn btn--secondary" (click)="readFiles()">
+                  {{ queue.paused() ? 'Continue' : 'Read ' + queue.waitingCount() + (queue.waitingCount() === 1 ? ' file' : ' files') }}
+                </button>
+              }
+              @if (!queue.running() && queue.readyCount()) {
+                <button type="button" class="btn btn--text" (click)="queue.clearDone()">Clear finished files</button>
+              }
+            </div>
+          </div>
         }
         <textarea
           #lessonText
@@ -166,4 +267,63 @@
       </div>
     }
   </section>
+  @if (courses.current(); as course) {
+    <section class="card course" aria-labelledby="course-title">
+      <h2 id="course-title" class="text-title-lg">Your course</h2>
+      @if (courses.courses().length > 1) {
+        <label for="course-choice" class="text-label-lg">Course</label>
+        <select id="course-choice" class="study-select" (change)="chooseCourse($event)">
+          @for (c of courses.courses(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === course.id" dir="auto">{{ c.title }} · {{ c.documents.length }} {{ c.documents.length === 1 ? 'document' : 'documents' }}</option>
+          }
+        </select>
+      } @else {
+        <p class="text-body-md" dir="auto">{{ course.title }}</p>
+      }
+      @if (courses.storageFailed()) {
+        <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />Progress will not be saved on this device.</p>
+      }
+      <p class="text-body-md text-muted">Kept on this device. Open a document to put its text in the box above. The lesson helper can search every document of this course.</p>
+      @for (group of courseGroups(); track group.type) {
+        <h3 class="text-label-lg course__group">{{ typeLabels[group.type] }}</h3>
+        <ul class="course__list">
+          @for (doc of group.docs; track doc.id) {
+            <li class="queue__row">
+              <div class="queue__file">
+                <span class="queue__name text-label-lg" dir="auto">{{ doc.name }}</span>
+                <span class="text-label-sm text-muted">{{ doc.text.length.toLocaleString('en') }} characters</span>
+              </div>
+              <label class="queue__type text-label-sm">
+                <span>Type</span>
+                <select
+                  class="study-select"
+                  [attr.aria-label]="'Type of ' + doc.name"
+                  (change)="courses.setType(doc.id, typeOf($event))"
+                >
+                  @for (type of docTypes; track type) {
+                    <option [value]="type" [selected]="type === doc.type">{{ typeLabels[type] }}</option>
+                  }
+                </select>
+              </label>
+              <div class="queue__actions">
+                <button type="button" class="btn btn--secondary" (click)="openDoc(doc)">
+                  Open<span class="sr-only"> {{ doc.name }}</span>
+                </button>
+                <button type="button" class="btn btn--text" (click)="removeDoc(doc)">
+                  Remove<span class="sr-only"> {{ doc.name }}</span>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+      <div class="queue__buttons">
+        <button type="button" class="btn btn--secondary" (click)="pick(fileInput)">
+          <app-icon name="upload-file" />
+          Add more files
+        </button>
+        <button type="button" class="btn btn--text" (click)="newCourse()">Start a new course</button>
+      </div>
+    </section>
+  }
 </div>

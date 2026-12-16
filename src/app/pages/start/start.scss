@@ -86,3 +86,145 @@
   height: 24px;
 }
 
+
+// ---------- v3: files to read (up to 9) and the course that keeps them ----------
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--outline-variant);
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.queue__left-out {
+  p {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  ul {
+    margin: var(--space-1) 0 0;
+    padding-inline-start: var(--space-6);
+  }
+}
+
+.queue__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.queue__bar {
+  height: 6px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--on-surface);
+    transition: width 300ms var(--ease-standard);
+  }
+}
+
+.queue__list,
+.course__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-reading);
+}
+
+.queue__file {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.queue__name {
+  overflow-wrap: anywhere;
+}
+
+.queue__type {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.queue__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.queue__row[data-state='ready'] .queue__state {
+  color: var(--success);
+}
+
+.queue__row[data-state='error'] .queue__state {
+  color: var(--error);
+}
+
+.queue__message {
+  flex-basis: 100%;
+  color: var(--on-surface);
+}
+
+.queue__actions,
+.queue__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.queue__quota {
+  flex-basis: 100%;
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .queue__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queue__bar span {
+    transition: none;
+  }
+}

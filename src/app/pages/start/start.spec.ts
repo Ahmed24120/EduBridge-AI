@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { routes } from '../../app.routes';
 import { AI_FETCH } from '../../core/ai-api';
+import { CourseStore } from '../../core/course-store';
 import { getDemoLesson } from '../../demo/demo-lessons';
 import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { MAX_FILE_BYTES, MAX_LESSON_CHARS, MAX_SOURCE_CHARS } from '../../shared/models';
@@ -283,6 +284,81 @@ describe('Start screen', () => {
       const message = el.querySelector('#import-error')?.textContent ?? '';
       expect(message).toContain('not available right now');
       expect(message).not.toContain('Failed to fetch');
+    });
+
+    describe('v3: several files at once and the course', () => {
+      // Each file has its own bytes (the same bytes twice = the same file, ignored by the course).
+      const file = (name: string) => new File([`%PDF-1.4 ${name}`], name, { type: 'application/pdf' });
+      const WATER = 'Water evaporates from the sea and rises as vapour into the air. It cools, condenses and falls as rain.';
+
+      function chooseMany(el: HTMLElement, files: File[]): void {
+        const input = el.querySelector<HTMLInputElement>('input[type="file"][accept^="application/pdf"]')!;
+        Object.defineProperty(input, 'files', { value: files, configurable: true });
+        input.dispatchEvent(new Event('change'));
+      }
+
+      const button = (el: HTMLElement, text: string) =>
+        Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim().startsWith(text));
+
+      it('the picker accepts several files; three files wait in a visible list with their type and the AI uses', async () => {
+        const { fixture, el } = await render();
+        expect(el.querySelector('input[type="file"][accept^="application/pdf"]')!.hasAttribute('multiple')).toBe(true);
+        expect(el.querySelector('input[capture="environment"]')!.hasAttribute('multiple')).toBe(false);
+        chooseMany(el, [file('lesson.pdf'), file('exam.pdf'), file('notes.pdf')]);
+        await fixture.whenStable();
+        expect(fetchMock).not.toHaveBeenCalled();
+        const rows = el.querySelectorAll('.queue__row');
+        expect(rows.length).toBe(3);
+        expect(rows[1].querySelector('select')!.getAttribute('aria-label')).toBe('Type of exam.pdf');
+        expect((rows[1].querySelector('select') as HTMLSelectElement).value).toBe('exam');
+        expect(el.querySelector('.queue__quota')?.textContent).toContain('This will use 3 of your hourly AI uses.');
+        expect(el.querySelector('#queue-progress')?.textContent).toContain('0 of 3 ready');
+        expect(button(el, 'Read 3 files')).toBeTruthy();
+      });
+
+      it('more than 9 files: the first 9 are kept and the others are named', async () => {
+        const { fixture, el } = await render();
+        chooseMany(el, Array.from({ length: 10 }, (_, i) => file(`page-${i + 1}.pdf`)));
+        await fixture.whenStable();
+        expect(el.querySelectorAll('.queue__row').length).toBe(9);
+        expect(el.querySelector('.queue__left-out')?.textContent).toContain('You can add up to 9 files at a time.');
+        expect(el.querySelector('.queue__left-out')?.textContent).toContain('page-10.pdf');
+      });
+
+      it('read: each file becomes a document of the course; Open puts its text in the box and the lesson is linked to it', async () => {
+        fetchMock.mockImplementation(async (url, init) => {
+          if (String(url).endsWith('/extract-text')) {
+            const name = atob(JSON.parse(init!.body as string).data);
+            return extracted(`${WATER} (${name})`, 'en');
+          }
+          const lesson = { ...getDemoLesson('water-cycle')!, id: 'from-exam', source: 'pasted' };
+          return new Response(JSON.stringify({ lesson, cached: false, part: { index: 0, count: 1 } }), { status: 200 });
+        });
+        vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const { fixture, el } = await render();
+        chooseMany(el, [file('lesson.pdf'), file('exam.pdf'), file('notes.pdf')]);
+        await fixture.whenStable();
+        button(el, 'Read 3 files')!.click();
+        await settle(fixture);
+        await settle(fixture);
+        expect(el.querySelector('#queue-progress')?.textContent).toContain('3 of 3 ready');
+        expect(announce.mock.calls.map((c) => c[0])).toContain('3 of 3 ready');
+
+        const course = el.querySelector('.course')!;
+        expect(course.querySelector('h2')?.textContent).toContain('Your course');
+        expect(Array.from(course.querySelectorAll('h3')).map((h) => h.textContent?.trim())).toEqual(['Lesson', 'Exam']);
+
+        const examRow = Array.from(course.querySelectorAll('.queue__row')).find((r) => r.textContent?.includes('exam.pdf'))!;
+        (Array.from(examRow.querySelectorAll('button')).find((b) => b.textContent?.includes('Open')) as HTMLButtonElement).click();
+        await fixture.whenStable();
+        const textarea = el.querySelector('textarea')!;
+        expect(textarea.value).toContain('(%PDF-1.4 exam.pdf)');
+        expect(document.activeElement).toBe(textarea);
+
+        await submitAndWait(fixture, el);
+        const docId = TestBed.inject(CourseStore).current()!.documents.find((d) => d.name === 'exam.pdf')!.id;
+        expect(TestBed.inject(LessonFlowService).lesson()?.documentId).toBe(docId);
+      });
     });
 
     it('a long text (over 8,000 characters) is accepted: it will be studied in parts, the first part is asked', async () => {

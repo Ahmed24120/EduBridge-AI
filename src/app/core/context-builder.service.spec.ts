@@ -25,6 +25,21 @@ describe('context retrieval', () => {
     const size = wide.currentSectionContent.length + wide.relevantOriginalExcerpts.reduce((n, e) => n + e.text.length, 0);
     expect(size).toBeLessThanOrEqual(12_000);
   });
+  it('v3: also searches the other documents of the course (an exam about the same lesson)', () => {
+    const water = getDemoLesson('water-cycle')!;
+    const focus = { lesson: water, sectionId: water.sections[0].id };
+    const exam = {
+      name: 'exam.pdf',
+      text: 'Question 1. Explain what an aquifer is and how groundwater reaches it.\n\nQuestion 2. Draw the cycle.',
+    };
+    const body = buildContext(focus, 'c', 'What is an aquifer in the exam?', 'en', 'lesson', [], [exam]);
+    expect(body.relevantOriginalExcerpts[0]).toMatchObject({ sectionId: 'doc exam.pdf', paragraph: 0 });
+    expect(body.relevantOriginalExcerpts[0].text).toContain('aquifer');
+    // Without the course, nothing from the exam.
+    const alone = buildContext(focus, 'c', 'What is an aquifer in the exam?', 'en', 'lesson', []);
+    expect(alone.relevantOriginalExcerpts.some((e) => e.text.includes('aquifer'))).toBe(false);
+  });
+
   it('uses the active bite, preserves the mistake, and only adds relevant excerpts', async () => {
     const service = TestBed.inject(ContextBuilderService);
     const flow = TestBed.inject(LessonFlowService);
