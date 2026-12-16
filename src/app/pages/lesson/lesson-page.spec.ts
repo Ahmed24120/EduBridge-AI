@@ -195,11 +195,18 @@ describe('Lesson page: listen to a bite', () => {
     return { flow, fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  const listen = (el: HTMLElement) => Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Listen'))!;
+  // v3: the device voice is in the compact player's "More audio options" menu.
+  const listen = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Use device voice'))!;
+  async function openMenu(el: HTMLElement, fixture: { whenStable(): Promise<unknown> }) {
+    el.querySelector<HTMLButtonElement>('[aria-label="More audio options"]')!.click();
+    await fixture.whenStable();
+  }
 
   it('every bite has a Listen button: it reads the whole bite, paragraph by paragraph, and highlights the one being read', async () => {
     const { spoken } = installSpeech(['en-GB']);
     const { flow, fixture, el } = await render();
+    await openMenu(el, fixture);
     listen(el).click();
     await fixture.whenStable();
     const paragraphs = flow.section()!.paragraphs;
@@ -218,6 +225,7 @@ describe('Lesson page: listen to a bite', () => {
   it('a Stop button is always there while reading, and the voice stops when the bite changes', async () => {
     const { synth } = installSpeech(['en-GB']);
     const { flow, fixture, el } = await render();
+    await openMenu(el, fixture);
     listen(el).click();
     await fixture.whenStable();
     expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Stop reading'))).toBe(true);
@@ -230,6 +238,7 @@ describe('Lesson page: listen to a bite', () => {
   it('speech fails at once on this device: a message appears and the Listen button stays', async () => {
     const { spoken } = installSpeech(['en-GB']);
     const { fixture, el } = await render();
+    await openMenu(el, fixture);
     listen(el).click();
     (spoken[0].onerror as unknown as (e: { error: string }) => void)({ error: 'synthesis-failed' });
     await fixture.whenStable();
@@ -239,9 +248,10 @@ describe('Lesson page: listen to a bite', () => {
 
   it('no voice for the language, or no speech in the browser: a clear message instead of a silent failure', async () => {
     installSpeech(['fr-FR']);
-    const { el } = await render();
+    const { el, fixture } = await render();
+    await openMenu(el, fixture);
     expect(el.querySelector('.read-aloud__problem')?.textContent).toContain('No English voice on this device.');
-    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Listen'))).toBe(false);
+    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Use device voice'))).toBe(false);
   });
 });
 

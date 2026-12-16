@@ -1,26 +1,24 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { AudioPlaybackService, Track } from '../../core/audio-player';
-import { ContextBuilderService } from '../../core/context-builder.service';
 import { LOCAL_SPEECH, SAMPLE, SpeechSource } from '../../core/narration';
 import { Lesson, LessonLanguage, LESSON_LANGUAGES } from '../../shared/models';
 import { ProviderId } from '../../shared/speech-contract';
 import { ReadAloud } from './read-aloud';
 import { Icon } from '../../shared/icon/icon';
 
+export type ReadingView = 'original' | 'simple' | 'ideas';
+
+/**
+ * Compact player (DESIGN.md v3): one line with Listen/Pause/Resume, a read-only progress bar, the time,
+ * the speed, Start over and a "More" menu (voice, device voice, one privacy note). What is read follows the
+ * bite's "View" (Original / Simple explanation / Key ideas), chosen above the text by the reader.
+ */
 @Component({
   selector: 'app-section-audio',
   imports: [ReadAloud, Icon],
   templateUrl: './section-audio.html',
   styleUrl: './section-audio.scss',
+  host: { '(keydown.escape)': 'closeMenu()' },
 })
 export class SectionAudio {
   readonly block = input.required<string>();
@@ -31,30 +29,22 @@ export class SectionAudio {
   readonly lessonId = input<string>();
   readonly sectionId = input<string>();
   readonly label = input('Section audio');
+  /** A small "Listen" button (chat replies, review cards) that opens the same line when pressed. */
   readonly compact = input(false);
   readonly preview = input(false);
+  readonly mode = input<ReadingView>('original');
+  readonly simplified = input('');
   protected readonly player = inject(AudioPlaybackService);
   protected readonly source = inject(SpeechSource);
   protected readonly local = inject(LOCAL_SPEECH);
-  private readonly tutor = inject(ContextBuilderService);
   protected readonly prefs = this.player.settings;
   protected readonly catalog = computed(() => this.source.catalogs()[this.prefs().provider]);
   protected readonly rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
   protected readonly languages = LESSON_LANGUAGES;
   protected readonly languageNames = { ar: 'العربية', fr: 'Français', en: 'English' };
   protected readonly previewLanguage = signal<LessonLanguage>('en');
-  protected readonly mode = linkedSignal(() => {
-    this.block();
-    return 'original';
-  });
-  protected readonly simplified = linkedSignal(() => {
-    this.block();
-    return '';
-  });
-  protected readonly preparing = signal(false);
-  protected readonly issue = signal('');
-  protected readonly status = signal('');
-  protected readonly expanded = signal(false);
+  protected readonly menuOpen = signal(false);
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected readonly section = computed(() =>
     this.compact() ? undefined : this.lesson()?.sections.find((s) => s.id === this.sectionId()),
   );
@@ -105,17 +95,22 @@ export class SectionAudio {
     sectionId: this.sectionId(),
   }));
   protected readonly active = computed(() => this.player.track()?.key === this.current().key);
-  protected readonly checking = signal(false);
-  protected readonly choices = computed(() => {
-    const lang = this.prefs().language;
-    return this.languages
-      .filter((l) => lang === 'auto' || l === lang)
-      .map((language) => ({
-        language,
-        choices: this.catalog()?.voices.filter((v) => v.language === language) ?? [],
-        selected: this.prefs().voices[this.prefs().provider + '-' + language] ?? '',
-      }));
+  /** Voices of the chosen provider for the language being read (loaded when the menu opens). */
+  protected readonly voiceChoices = computed(
+    () => this.catalog()?.voices.filter((v) => v.language === this.deviceLanguage()) ?? [],
+  );
+  protected readonly selectedVoice = computed(
+    () => this.prefs().voices[this.prefs().provider + '-' + this.deviceLanguage()] ?? '',
+  );
+  protected readonly playLabel = computed(() => {
+    const state = this.player.state();
+    if (state === 'playing') return 'Pause';
+    if (state === 'preparing') return 'Cancel';
+    return this.player.position() > 0 ? 'Resume' : 'Listen';
   });
+  protected readonly percent = computed(() =>
+    this.player.duration() ? Math.min(100, (this.player.position() / this.player.duration()) * 100) : 0,
+  );
 
   constructor() {
     effect((onCleanup) => {
@@ -128,72 +123,48 @@ export class SectionAudio {
       );
     });
   }
-  protected activate() {
+  /** Chat and review: one press opens this text and starts reading (inside the click, for Safari). */
+  protected listenCompact() {
     this.player.open(this.current());
+    void this.player.play();
   }
-  protected async chooseMode(mode: string) {
-    const section = this.section(),
-      lesson = this.lesson();
-    this.issue.set('');
-    if (mode === 'simple' && !this.simple() && section && lesson) {
-      this.preparing.set(true);
-      this.player.pause();
-      try {
-        const reply = await this.tutor.send(
-          { lesson, sectionId: section.id },
-          crypto.randomUUID(),
-          'Explain the main ideas in this section in simpler words.',
-          lesson.language,
-          'explain',
-          [],
-          false,
-        );
-        if (section !== this.section()) return;
-        this.simplified.set(reply.answer);
-      } catch {
-        this.issue.set(
-          'The tutor could not simplify this section. The original is still available.',
-        );
-        return;
-      } finally {
-        this.preparing.set(false);
-      }
-    }
-    this.mode.set(mode);
+  /** One button: Listen → Pause → Resume. Called directly in the click so Safari allows playback. */
+  protected toggle() {
+    if (this.player.playing() || this.player.loading()) this.player.pause();
+    else void this.player.play();
   }
-  protected async discover(refresh = false) {
-    const provider = this.prefs().provider;
-    this.checking.set(true);
+  protected toggleMenu() {
+    const open = !this.menuOpen();
+    this.menuOpen.set(open);
+    // Prepared demo recordings need no voice list: nothing is sent online for them.
+    if (open && !this.recorded()) void this.discover();
+  }
+  protected closeMenu() {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.menuButton()?.nativeElement.focus();
+  }
+  protected async discover() {
     try {
-      await this.source.discover(provider, refresh);
+      await this.source.discover(this.prefs().provider);
     } catch {
-      /* The provider status is shown below the selector. */
-    } finally {
-      if (this.prefs().provider === provider) this.checking.set(false);
+      /* The voice list stays empty; the device voice is still offered. */
     }
+  }
+  protected chooseEdition(edition: LessonLanguage | 'custom') {
+    this.edition.set(edition);
+    if (edition === 'custom') void this.discover();
   }
   protected setProvider(provider: ProviderId) {
     this.player.configure({ provider });
     void this.discover();
   }
-  protected voice(language: LessonLanguage, id: string) {
+  protected voice(id: string) {
     const voices = { ...this.prefs().voices };
-    const key = this.prefs().provider + '-' + language;
+    const key = this.prefs().provider + '-' + this.deviceLanguage();
     if (id) voices[key] = id;
     else delete voices[key];
     this.player.configure({ voices });
-  }
-  protected defaults() {
-    this.player.reset();
-    this.previewLanguage.set('en');
-    void this.discover();
-  }
-  protected async clear() {
-    const cleared = await this.player.clear();
-    this.activate();
-    this.status.set(
-      cleared ? 'Saved audio and positions cleared.' : 'Unable to clear saved audio.',
-    );
   }
   protected time(seconds: number) {
     return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

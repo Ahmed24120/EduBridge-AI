@@ -8,6 +8,15 @@ Play arrête la voix du navigateur, prend le cache ou demande un enregistrement 
 
 Un deuxième clic pendant le chargement ne crée aucune autre demande. Le changement de piste ou de synthèse annule la requête, enregistre la position et révoque l’URL précédente. Les événements retardés sont ignorés par contrôle d’identité de l’élément. Une pause pendant la préparation correspond à une annulation. Les requêtes de catalogue simultanées du même fournisseur sont regroupées. Une erreur de décodage invalide le fichier. Une génération ou une lecture refusée propose de réessayer. Le délai d’attente des métadonnées est de 15 s.
 
+## Lecteur compact et Safari (v3 · 16 décembre)
+
+- **Un seul élément audio** pour toute l'app, créé au premier clic sur Listen et réutilisé pour chaque piste. Un numéro de session (augmenté à chaque nouvelle piste et à chaque arrêt) remplace le contrôle d'identité de l'élément : les événements d'une ancienne piste sont ignorés.
+- **Déverrouillage dans le clic** : avant tout `await`, le lecteur joue 30 ms de silence (WAV en data URI) sur cet élément. Safari autorise ensuite le même élément à lire la vraie piste, arrivée plus tard. Vérifié dans WebKit (Playwright) avec la vraie voix Gemini : l'ancienne version affichait « Playback was interrupted », la nouvelle lit tout de suite.
+- **Refus du navigateur** : ce n'est plus une erreur. L'état devient « Ready · press Play » (`blocked`), et un nouvel appui lit.
+- **États** (`state`) : idle → preparing (« Preparing audio… », `aria-busy`) → ready → playing ↔ paused ; `error` seulement pour une vraie panne (`inline-error`).
+- **Interface** : Listen/Pause/Resume, barre de progression en lecture seule (`role="progressbar"`), temps, vitesse, Start over, menu « ⋯ » (voix, voix de l'appareil, une note de confidentialité, langue de l'enregistrement de démo ; choix du fournisseur seulement avec le serveur vocal de développement). Plus de saut de 10 s, de curseur, de volume ni de nom de voix affiché. Le choix Original / Simple explanation / Key ideas est passé au-dessus du texte de la bite (« View »).
+- La liste des voix n'est chargée qu'à l'ouverture du menu, et jamais pour un enregistrement de démo (aucun envoi en ligne).
+
 ## Persistance sur cet appareil
 
 | Emplacement | Contenu |

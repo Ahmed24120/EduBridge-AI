@@ -96,7 +96,11 @@
     </div>
   </section>
 
-  <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
+  <section class="card settings__card" aria-labelledby="voice-title">
+    <h2 id="voice-title" class="text-title-lg">Voice</h2>
+    <p class="text-body-md text-muted">Listen to a sample. The speed and the voice you choose are used everywhere.</p>
+    <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
+  </section>
   <section class="card settings__card" aria-labelledby="data-title">
     <h2 id="data-title" class="text-title-lg">Your data</h2>
     <p class="text-body-md">

@@ -23,7 +23,6 @@ try {
   });
   const button = (name) => page.getByRole('button', { name, exact: true });
   const edition = page.getByLabel('Demo recording');
-  const position = page.getByLabel('Playback position');
   await page.goto(base);
   await page
     .locator('.demo-card')
@@ -39,35 +38,40 @@ try {
     }
     await button('Next bite').click();
   }
+  // v3 compact player: the demo recording language is in the "More audio options" menu.
+  const progress = async () =>
+    Number(await page.locator('.audio [role=progressbar]').getAttribute('aria-valuenow'));
+  const atLeast = (n) =>
+    page.waitForFunction(
+      (n) => +document.querySelector('.audio [role=progressbar]').getAttribute('aria-valuenow') >= n,
+      n,
+    );
   for (const language of ['en', 'ar', 'fr']) {
+    await button('More audio options').click();
     await edition.selectOption(language);
-    await button('Play').click();
+    await page.getByRole('button', { name: /^(Listen|Resume)$/ }).click();
     await button('Pause').waitFor();
     await page.locator('.audio mark[lang="' + language + '"]').waitFor();
     assert.match(files.at(-1), new RegExp('-' + language + '[.]mp3$'));
-    await page.getByLabel('Playback speed').selectOption('1.25');
-    await button('Forward 10 s').click();
-    await page.waitForFunction(
-      () => +document.querySelector('.audio input[aria-label="Playback position"]').value >= 10,
-    );
-    await button('Back 10 s').click();
-    await page.getByLabel('Playback speed').selectOption('0.5');
-    await position.fill('35');
+    await page.getByLabel('Playback speed').selectOption('2');
+    await atLeast(4);
     await button('Pause').click();
     await button('Resume').waitFor();
-    assert(Number(await position.inputValue()) >= 34.9);
+    const pos = await progress();
+    assert(pos >= 4);
     await page.reload();
+    await button('More audio options').click();
     await edition.selectOption(language);
     await button('Resume').click();
     await button('Pause').waitFor();
-    assert(Number(await position.inputValue()) >= 34.9);
-    await button('Restart').click();
+    assert((await progress()) >= pos - 0.5);
+    await button('Start over').click();
     await page.waitForFunction(
-      () => +document.querySelector('.audio input[aria-label="Playback position"]').value < 2,
+      () => +document.querySelector('.audio [role=progressbar]').getAttribute('aria-valuenow') < 2,
     );
     await button('Pause').click();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    console.log(language, 'recording, seeking, pause, reload, resume and restart verified');
+    console.log(language, 'recording, pause, reload, resume and start over verified');
   }
   assert.equal(files.length, 3);
   assert.deepEqual(errors, []);

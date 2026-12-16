@@ -82,3 +82,13 @@
     background: var(--surface-container);
   }
 }
+
+// "View" above the text (v3): Original / Simple explanation / Key ideas.
+.reader__view {
+  margin: 0;
+}
+
+.reader__ideas {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
