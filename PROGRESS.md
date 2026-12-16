@@ -80,6 +80,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 2 · mohameden · 2026-12-16** — Banques adaptatives v5, sources, explications et récapitulatif. 276 tests Angular et 86 serveur, lint et build verts après mise à jour de deux attentes du contrat réseau. Déploiement à faire.
 
+- **Phase 3 · mohameden · 2026-12-16** — Journal local des réponses, reprise des anciennes erreurs et trois états de révision. 278 tests Angular, lint et build verts. La persistance dépend de la place disponible.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
