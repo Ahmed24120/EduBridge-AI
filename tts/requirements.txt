@@ -1,0 +1,7 @@
+edge-tts==7.4.2
+piper-tts==1.9.2
+onnxruntime==1.32.0
+numpy==2.5.5
+fastapi==0.168.1
+uvicorn==0.57.0
+pydantic==2.14.4
