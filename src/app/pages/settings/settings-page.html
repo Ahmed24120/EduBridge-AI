@@ -112,6 +112,21 @@
       Everything is saved in this browser only: your lessons, words, questions to fix, conversations, audio and
       settings. There is no account.
     </p>
+    <p id="offline-state" class="text-body-md">
+      @switch (offlineReady.state()) {
+        @case ('ready') {
+          <strong>Offline ready.</strong> You can open EduBridge and review what is saved here without a connection.
+          New lessons, questions to the AI and new audio still need internet.
+        }
+        @case ('not-yet') {
+          Open the site once with internet to use it offline. Then you can review what is saved here without a connection.
+        }
+      }
+    </p>
+    <p class="text-body-md text-muted">
+      Some browsers, like Safari, can clear saved data after a week without use. Add EduBridge to your Home Screen
+      to keep it longer.
+    </p>
     @if (deleted()) {
       <p class="text-body-md" role="status">Your data was deleted from this device.</p>
     }

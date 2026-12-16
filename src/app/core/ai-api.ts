@@ -77,6 +77,14 @@ export class AiApi {
       throw new AiError('unavailable', NETWORK_MESSAGE);
     }
 
+    // With the service worker, a request that cannot reach the network comes back as 504 (Gateway
+    // Timeout) instead of an error: same meaning as a failed fetch.
+    if (response.status === 504) {
+      this.connectivity.networkFailed();
+      if (this.connectivity.browserOffline()) throw new AiError('offline', OFFLINE_MESSAGE);
+      throw new AiError('unavailable', NETWORK_MESSAGE);
+    }
+
     // Not JSON (a gateway page, a cut connection): treated like an empty answer.
     const data: unknown = await response.json().catch(() => null);
 

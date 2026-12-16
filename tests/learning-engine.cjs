@@ -94,7 +94,8 @@ async function audit(page, label, theme, width) {
   checks++;
 }
 async function run(browser, theme, width) {
-  const page = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: 'reduce' });
+  // The service worker (offline mode) is tested by tests/offline.mjs; here the network is simulated with page.route, which a worker would bypass.
+  const page = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   page.setDefaultTimeout(15000);
   page.on('pageerror', (e) => errors.push(e.message));
   const tutorRequests = [];

@@ -17,6 +17,8 @@ Préparer avant d'enregistrer : le site déployé ouvert sur Learn (`/`), thème
 | 2:25–2:40 | Fin de leçon : « This lesson in 3 lines » ; Insights ; Learn : « Continue where you left off » | "At the end, a short summary. Insights shows what was hard and what the student got past, with no score. Tomorrow, Learn shows one next step." |
 | 2:40–2:55 | Retour à Learn | "EduBridge AI: find the exact point where a lesson stops making sense, and remove the barrier." |
 
+**Option : le mode hors ligne (≈ 20 s, à glisser avant la fin).** Avoir ouvert le site **une fois avec internet** avant (sinon le mode hors ligne n'existe pas). Montrer : Settings → « Offline ready » ; puis **mode avion** (ou Chrome → onglet Network → Offline) ; recharger : le site s'ouvre ; bandeau « You're offline. You can review what's saved on this device. » ; ouvrir Review : les questions à revoir et les mots sont là ; ouvrir Start : le bouton est grisé avec la raison « Needs internet. You can open a saved lesson or a demo lesson instead. » ; rouvrir le Wi-Fi : « You're back online. ». Texte à dire : "Without internet, a student can still review what is saved on the device. What needs the AI says so, and nothing is lost." Ne pas dire que tout marche hors ligne : nouveaux cours, questions à l'IA et nouvelle voix demandent internet.
+
 Si l'IA est lente pendant l'enregistrement : couper l'attente au montage, ou montrer seulement le Demo mode (il ne dépend d'aucun réseau). Ne pas montrer « Listen » si l'appareil n'a pas de voix arabe : l'app l'indique honnêtement, mais ce n'est pas un bon plan de vidéo.
 
 ## Checklist Devpost
@@ -29,6 +31,13 @@ Si l'IA est lente pendant l'enregistrement : couper l'attente au montage, ou mon
 - [ ] Traductions FR/AR des cours de démo et glossaire relus par un membre arabophone / francophone.
 - [ ] Test avec un vrai lecteur d'écran (VoiceOver : Cmd + F5 sur Mac) : Learn → cours de démo → question (avec indices) → adaptation (« Why not this answer ») → fin → Insights → Words → révision.
 - [ ] Écouter « Listen » sur un téléphone, en anglais, français et arabe (voix de l'appareil) ; noter ce qui manque.
+- [ ] Mode hors ligne (voir `docs/PLAN-OFFLINE.md`) : ouvrir le site en ligne, puis mode avion sur un iPhone avec Safari (recharger, Review, Start), « Ajouter à l'écran d'accueil », VoiceOver sur le bandeau « You're offline », et une vraie mise à jour (déployer un commit pendant qu'un onglet est ouvert : bandeau « A new version is ready. »).
 - [ ] Ancienne clé Gemini supprimée dans AI Studio.
 - [ ] Submission ID `RYZE-MZBVGB`, piste Accessible Education, catégorie Undergraduate.
 - [ ] Soumettre avant le **vendredi 18 décembre 07:45 (heure de Nouakchott)** ; objectif : jeudi 17 au soir.
+
+## Outils et fonctions à citer (mise à jour du mode hors ligne)
+
+- Angular Service Worker (`@angular/service-worker`) : cache des fichiers de l'application et des enregistrements de démo, jamais des réponses de l'IA ni des données de l'élève ; manifeste `manifest.webmanifest` ; mises à jour avec bandeau « Reload » ; sortie de secours `/?reset-offline=1`.
+- Mode hors ligne limité à la révision (PROJECT.md §4 ligne 28) : bandeau de connexion, actions qui demandent l'IA désactivées avec la raison, lot de fichiers qui se met en pause et reprend tout seul.
+- Tests : `npm run test:offline` et `npm run test:offline-update` (vrais Chromium et WebKit sur un build de production avec les en-têtes Cloudflare).

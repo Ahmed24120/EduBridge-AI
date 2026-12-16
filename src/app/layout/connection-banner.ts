@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AppUpdateService } from '../core/app-update.service';
 import { ConnectivityService } from '../core/connectivity.service';
 import { Icon } from '../shared/icon/icon';
 
@@ -16,4 +17,5 @@ import { Icon } from '../shared/icon/icon';
 })
 export class ConnectionBanner {
   protected readonly connection = inject(ConnectivityService);
+  protected readonly update = inject(AppUpdateService);
 }

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { AppUpdateService } from '../core/app-update.service';
 import { BACK_ONLINE_MS, ConnectivityService, PROBE_FETCH } from '../core/connectivity.service';
 import { ConnectionBanner } from './connection-banner';
 
@@ -50,6 +52,25 @@ describe('ConnectionBanner', () => {
     expect(region.querySelector('a')).toBeNull();
 
     vi.advanceTimersByTime(BACK_ONLINE_MS);
+    fixture.detectChanges();
+    expect(region.textContent?.trim()).toBe('');
+  });
+
+  it('a new version: « A new version is ready. » with a Reload button (the page is not reloaded by itself); a broken page says so', () => {
+    const status = signal<'ready' | 'broken' | null>('ready');
+    const reload = vi.fn();
+    TestBed.overrideProvider(AppUpdateService, { useValue: { status, reload } });
+    const fixture = TestBed.createComponent(ConnectionBanner);
+    fixture.detectChanges();
+    const region = (fixture.nativeElement as HTMLElement).querySelector('[role=status]')!;
+    expect(region.textContent).toContain('A new version is ready.');
+    expect(reload).not.toHaveBeenCalled();
+    region.querySelector('button')!.click();
+    expect(reload).toHaveBeenCalledTimes(1);
+    status.set('broken');
+    fixture.detectChanges();
+    expect(region.textContent).toContain('This page has to reload to keep working.');
+    status.set(null);
     fixture.detectChanges();
     expect(region.textContent?.trim()).toBe('');
   });

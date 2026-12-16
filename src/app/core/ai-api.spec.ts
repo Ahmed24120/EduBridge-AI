@@ -87,6 +87,15 @@ describe('AiApi and AdaptationClient', () => {
     onLine.mockRestore();
   });
 
+  it('offline mode with the service worker: a request that cannot reach the network comes back as 504 → « We couldn\'t reach the AI », and our own site is checked', async () => {
+    const probe = vi.fn(async () => new Response(JSON.stringify({ application: 'EduBridge AI' })));
+    TestBed.overrideProvider(PROBE_FETCH, { useValue: probe as unknown as typeof fetch });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 504, statusText: 'Gateway Timeout' }));
+    expect(await failure()).toMatchObject({ kind: 'unavailable', message: "We couldn't reach the AI. Your text is safe." });
+    await new Promise((r) => setTimeout(r));
+    expect(probe).toHaveBeenCalledTimes(1);
+  });
+
   it('rejects an answer that does not match the schema', async () => {
     fetchMock.mockResolvedValue(reply(200, { adaptation: { type: 'DENSITY', steps: ['only one'] } }));
     const section = getDemoLesson('water-cycle')!.sections[0] as Section;

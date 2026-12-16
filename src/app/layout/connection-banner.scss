@@ -24,6 +24,11 @@
   min-width: 0;
 }
 
+.connection__reload {
+  min-height: var(--touch-min);
+  padding-inline: var(--space-2);
+}
+
 .connection__link {
   margin-inline-start: var(--space-1);
   color: var(--on-surface);
