@@ -21,7 +21,17 @@ describe('section media clock', () => {
   let player: AudioPlayer;
   beforeEach(() => {
     localStorage.clear();
-    generate.mockReset().mockResolvedValue(new Blob(['mp3']));
+    generate
+      .mockReset()
+      .mockResolvedValue({
+        data: new Blob(['mp3']),
+        key: 'mock',
+        provider: 'edge',
+        cached: false,
+        stored: true,
+        cues: [],
+        segments: [],
+      });
     vi.stubGlobal(
       'URL',
       class extends URL {

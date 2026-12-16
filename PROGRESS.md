@@ -6,7 +6,8 @@
 ## Audio neuronal sans abonnement · mohameden · 2026-12-16
 
 - ✅ Service Python et passerelle Supabase. 15 tests Python et 94 tests des fonctions réussis, lint et build verts. 28 échantillons décodés à deux vitesses. Écoute humaine en attente.
-- 🔄 Cache et lecteur partagé en cours.
+- ✅ Lecteur partagé, cache IndexedDB, sélection par phrase et reprise liée au contenu. Les 290 tests Angular existants, le lint et le build passent.
+- 🔄 Réglages, modes de lecture et intégration au laboratoire et au tuteur.
 - ✅ Audit de 51c4bae. Le lecteur HTML et les quotas sont réutilisables. Remplacement du connecteur Azure, vérification des voix, cache privé et intégration en cours. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
 
 ## Légende des états
