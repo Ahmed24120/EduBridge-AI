@@ -309,6 +309,11 @@
                 <button type="button" class="btn btn--secondary" (click)="openDoc(doc)">
                   Open<span class="sr-only"> {{ doc.name }}</span>
                 </button>
+                @if (doc.type === 'exam' || doc.type === 'exercises') {
+                  <button type="button" class="btn btn--secondary" (click)="practice(doc)">
+                    {{ practiceLabel(doc) }}<span class="sr-only">: {{ doc.name }}</span>
+                  </button>
+                }
                 <button type="button" class="btn btn--text" (click)="removeDoc(doc)">
                   Remove<span class="sr-only"> {{ doc.name }}</span>
                 </button>

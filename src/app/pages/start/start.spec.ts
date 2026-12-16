@@ -364,6 +364,25 @@ describe('Start screen', () => {
       });
     });
 
+    it('V3-9: an exam of the course has « Practice this exam »: the usual loop starts on it, linked to the document', async () => {
+      const EXAM = 'Exam: Volcanoes\n\nQuestion 1. What is the difference between magma and lava?\n\nQuestion 2. Explain why gas pressure causes an eruption.';
+      const courses = TestBed.inject(CourseStore);
+      const { doc } = await courses.add({ name: 'exam.pdf', type: 'exam', hash: 'h-exam', language: 'en', text: EXAM, truncated: false });
+      await courses.add({ name: 'lesson.pdf', type: 'lesson', hash: 'h-lesson', language: 'en', text: 'Volcanoes. ' + EXAM, truncated: false });
+      const lesson = { ...getDemoLesson('water-cycle')!, id: 'from-exam', source: 'pasted' };
+      fetchMock.mockResolvedValue(new Response(JSON.stringify({ lesson, cached: false, part: { index: 0, count: 1 } }), { status: 200 }));
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const { fixture, el } = await render();
+      const practice = Array.from(el.querySelectorAll('.course button')).filter((b) => b.textContent?.includes('Practice'));
+      expect(practice.map((b) => b.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Practice this exam: exam.pdf']);
+      (practice[0] as HTMLButtonElement).click();
+      await submitAndWait(fixture, el);
+      const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
+      expect(body.text).toContain('Explain why gas pressure causes an eruption.');
+      expect(navigate).toHaveBeenCalledWith(['/lesson']);
+      expect(TestBed.inject(LessonFlowService).lesson()?.documentId).toBe(doc.id);
+    });
+
     it('a long text (over 8,000 characters) is accepted: it will be studied in parts, the first part is asked', async () => {
       const lesson = { ...getDemoLesson('water-cycle')!, id: 'pasted-long', source: 'pasted' };
       fetchMock.mockResolvedValue(new Response(JSON.stringify({ lesson, cached: false, part: { index: 0, count: 3 } }), { status: 200 }));
