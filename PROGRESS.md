@@ -90,6 +90,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 7 · mohameden · 2026-12-16** — Lecteur média et adaptateur Azure, reprise par leçon, section et langue. 288 tests Angular, 92 serveur, lint et build verts. Voix réelles et prononciation à vérifier avec une ressource Azure.
 
+- **Phase 8 · mohameden · 2026-12-16** — Cartes, historique, lecteur, sources et tutorat harmonisés avec les tokens existants. 288 tests Angular, lint et build verts. Vérification Chrome à suivre.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |

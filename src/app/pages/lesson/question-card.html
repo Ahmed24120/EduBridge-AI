@@ -125,7 +125,17 @@
     }
 
     @if (locked() && q.explanation) {
-      <p class="text-body-lg" [attr.lang]="language()" [attr.dir]="dir()">{{ q.explanation }}</p>
+      <div class="study-stack">
+        <p class="text-body-lg" [attr.lang]="language()" [attr.dir]="dir()">{{ q.explanation }}</p>
+        @if (q.sourceParagraph !== undefined) {
+          <details>
+            <summary>Source · Paragraph {{ q.sourceParagraph + 1 }}
+              @if (flow.section()?.pages?.[q.sourceParagraph]; as page) { · Page {{ page }} }
+            </summary>
+            <p [attr.lang]="language()" [attr.dir]="dir()">{{ flow.section()?.paragraphs?.[q.sourceParagraph] }}</p>
+          </details>
+        }
+      </div>
     }
     @if (quizMode() && flow.quiz(); as quiz) {
       @if (quiz.answers.length) {
