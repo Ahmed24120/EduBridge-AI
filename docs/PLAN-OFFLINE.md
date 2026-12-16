@@ -112,7 +112,7 @@ Pour chaque étape : SYNC → réserver (🔄) → réfléchir (au moins 2 appro
 
 ---
 
-# Constats vérifiés / corrigés (OFF-0, 16 décembre 2026, 20:30)
+# Constats vérifiés / corrigés (OFF-0, 16 décembre 2026, soir)
 
 1. **Vérifié** : aucun Service Worker, aucun manifeste ; `public/` = `_headers`, icônes, `release.json`, `demo-audio/` (21 MP3, 4,2 Mo). `@angular/service-worker` absent. Angular installé : 22.3.3 ; `@angular/service-worker@22.3.3` existe sur npm (il faut la même version que `@angular/core`).
 2. **Vérifié** : la CSP de `public/_headers` n'a ni `worker-src` ni `manifest-src` (`default-src 'none'`) : à ajouter en OFF-3, sans rien élargir d'autre.
