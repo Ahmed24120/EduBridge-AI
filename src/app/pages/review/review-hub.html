@@ -1,9 +1,12 @@
 <div class="page">
   <header class="page-header">
-    <h1 id="review-title" class="text-headline-lg" tabindex="-1">Review</h1>
-    <p class="text-body-lg">Practise what was hard. Everything stays on this device.</p>
+    <h1 id="review-title" class="text-headline-lg" tabindex="-1">My Revision Lab<span class="sr-only"> · Review</span></h1>
+    <p class="text-body-lg">Review mistakes, try again and keep the words you learned.</p>
   </header>
 
+  @if (storageFailed()) {
+    <p role="alert">Storage is full. Recent answers are available for this visit only.</p>
+  }
   @if (!primary()) {
     <section class="card" aria-labelledby="review-title">
       <div class="empty-state">
@@ -16,7 +19,7 @@
     </section>
   } @else {
     <section class="card review-hub__block" aria-labelledby="questions-title">
-      <h2 id="questions-title" class="text-title-lg">Questions to fix</h2>
+      <h2 id="questions-title" class="text-title-lg">Review my mistakes</h2>
       @if (mistakes().length) {
         <p class="text-body-md">
           {{ mistakes().length }} {{ mistakes().length === 1 ? 'question' : 'questions' }} ·
@@ -25,8 +28,16 @@
         <a routerLink="/review/questions" class="btn" [class.skeuo-amber]="primary() === 'questions'" [class.btn--secondary]="primary() !== 'questions'">
           Practise my questions
         </a>
-        <ul class="list">
-          @for (m of mistakes(); track m.id) {
+        @if (difficult().length) {
+          <p class="text-body-md"><strong>Still difficult</strong> ·
+            @for (concept of difficult(); track concept) { <bdi [attr.lang]="langDir(concept).lang">{{ concept }}</bdi>{{ $last ? '' : ' · ' }} }
+          </p>
+        }
+        @for (group of groups(); track group.title) {
+          @if (group.items.length) {
+          <h3 class="text-title-md">{{ group.title }} · {{ group.items.length }}</h3>
+          <ul class="list">
+          @for (m of group.items; track m.id) {
             <li class="list-row review-hub__row">
               <div class="review-hub__text">
                 <span class="text-body-lg" [attr.lang]="m.language" [attr.dir]="dirOf(m.language)">{{ m.question.prompt }}</span>
@@ -34,6 +45,29 @@
                   <span>{{ status(m) }}</span> ·
                   <span [attr.lang]="langDir(m.sectionTitle).lang" [attr.dir]="langDir(m.sectionTitle).dir">{{ m.sectionTitle }}</span>
                 </span>
+                @if (revisionStatus(m) === 'mastered') { <strong>Mastered</strong> }
+                <details>
+                  <summary>Answer history · {{ attempts(m).length }}</summary>
+                  @for (attempt of attempts(m); track $index) {
+                    <article class="attempt">
+                      <p class="text-label-sm">{{ attempt.date }} · {{ attempt.right ? 'Correct' : 'Revisit' }}</p>
+                      <div [attr.lang]="m.language" [attr.dir]="dirOf(m.language)">
+                        @if (attempt.variant) { <strong>{{ attempt.question.prompt }}</strong> }
+                        <p>{{ attempt.choice?.text }}</p>
+                        @if (attempt.choice?.why) { <p>{{ attempt.choice?.why }}</p> }
+                        @for (option of attempt.question.options; track option.id) {
+                          @if (!attempt.right && option.id === attempt.question.correctOptionId) {
+                            <p><span lang="en" dir="ltr">Right answer</span> · {{ option.text }}</p>
+                          }
+                        }
+                        <p>{{ attempt.question.explanation }}</p>
+                      </div>
+                    </article>
+                  }
+                </details>
+                <div class="review-hub__actions">
+                  <a class="btn btn--secondary" routerLink="/review/questions" [queryParams]="{item:m.id}">Try again</a>
+                </div>
               </div>
               <button type="button" class="btn btn--secondary review-hub__remove" [attr.aria-label]="'Remove this question: ' + m.question.prompt" (click)="remove(m)">
                 <app-icon name="close" />
@@ -41,6 +75,8 @@
             </li>
           }
         </ul>
+          }
+        }
       } @else {
         <p class="text-body-md">No question to fix. Wrong answers from your lessons will come here.</p>
       }

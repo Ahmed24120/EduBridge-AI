@@ -45,6 +45,9 @@
       </form>
 
       @if (checked()) {
+        @if (m.question.explanation) {
+          <p class="text-body-lg" [attr.lang]="m.language" [attr.dir]="dirOf(m.language)">{{ m.question.explanation }}</p>
+        }
         @if (right()) {
           <div class="practice__fixed" role="status">
             <svg class="practice__art" viewBox="0 0 200 90" aria-hidden="true" focusable="false">

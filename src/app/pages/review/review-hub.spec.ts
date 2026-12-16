@@ -58,6 +58,17 @@ describe('Review page', () => {
     expect(Array.from(el.querySelectorAll('a')).some((a) => a.getAttribute('href') === '/words')).toBe(true);
   });
 
+  it('reopens an individual corrected question with its original reasoning', async () => {
+    addMistake();
+    const store = TestBed.inject(MistakeNotebook);
+    const original = store.mistakes()[0];
+    store.answer(original.id, true);
+    const {el} = await render();
+    expect(el.textContent).toContain('Successfully corrected');
+    expect(el.querySelector('details')?.textContent).toContain(original.question.explanation);
+    expect(el.querySelector('a[href*="item="]')?.getAttribute('href')).toContain(encodeURIComponent(original.id));
+  });
+
   it('each question is listed in its language, with a remove button named after it', async () => {
     addMistake();
     const { fixture, el } = await render();
