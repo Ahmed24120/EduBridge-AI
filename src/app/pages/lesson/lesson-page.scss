@@ -13,6 +13,17 @@
     align-items: start;
     gap: var(--space-5);
   }
+
+  // Wide screens: the assistant column (or its « Show assistant » button) on the end side.
+  @media (min-width: 1280px) {
+    &:has(.ask-dock) {
+      grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(340px, 420px);
+    }
+
+    &:has(.ask-dock__show) {
+      grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) auto;
+    }
+  }
 }
 
 .lesson {
@@ -24,6 +35,13 @@
   @media (min-width: 1024px) {
     max-width: 800px;
     margin-inline: 0 auto;
+  }
+
+  // Assistant hidden: the reading column gets wider (DESIGN.md: up to 960px).
+  @media (min-width: 1280px) {
+    .lesson-layout:has(.ask-dock__show) & {
+      max-width: 960px;
+    }
   }
 }
 

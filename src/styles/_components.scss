@@ -593,3 +593,10 @@ app-section-audio, app-tutor-panel {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+// v3: the « Ask » sheet (CDK dialog) fills the screen on tablets and phones.
+.ask-sheet-panel .cdk-dialog-container {
+  display: block;
+  height: 100%;
+  outline: none;
+}

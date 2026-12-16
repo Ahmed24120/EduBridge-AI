@@ -42,8 +42,11 @@
         <app-icon name="close" />
         Close lesson
       </a>
-      @if (flow.phase() !== 'check' && flow.phase() !== 'recheck') {
-        <a class="btn btn--text" routerLink="/chat">Ask about this part</a>
+      @if (!askColumn() && !askPaused()) {
+        <!-- Tablets and phones: the assistant opens as a full-screen sheet. -->
+        <button type="button" class="btn btn--secondary" aria-haspopup="dialog" (click)="dock().openSheet()">
+          <app-icon name="help" />Ask about this part
+        </button>
       }
       </div>
       <div class="page-header">
@@ -75,6 +78,7 @@
       <app-lesson-map />
     }
   </div>
+  <app-ask-dock [focus]="askFocus()" [paused]="askPaused()" />
   </div>
   <app-word-bubble-host />
 }
