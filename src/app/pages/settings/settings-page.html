@@ -97,6 +97,42 @@
   </section>
 
   <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
+  <section class="card settings__card" aria-labelledby="data-title">
+    <h2 id="data-title" class="text-title-lg">Your data</h2>
+    <p class="text-body-md">
+      Everything is saved in this browser only: your lessons, words, questions to fix, conversations, audio and
+      settings. There is no account.
+    </p>
+    @if (deleted()) {
+      <p class="text-body-md" role="status">Your data was deleted from this device.</p>
+    }
+    @if (!confirming()) {
+      <button #deleteButton type="button" class="btn btn--secondary settings__delete" (click)="askDelete()">
+        Delete my data on this device
+      </button>
+    } @else {
+      <div class="settings__confirm" role="group" aria-labelledby="delete-question">
+        <p #deleteQuestion id="delete-question" class="text-body-md" tabindex="-1">
+          Delete everything EduBridge saved in this browser? This cannot be undone.
+        </p>
+        <div class="settings__confirm-actions">
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [attr.aria-disabled]="deleting() || null"
+            (click)="confirmDelete()"
+          >
+            {{ deleting() ? 'Deleting…' : 'Yes, delete my data' }}
+          </button>
+          <button type="button" class="btn btn--secondary" (click)="cancelDelete()">Cancel</button>
+        </div>
+      </div>
+    }
+    @if (deleteFailed()) {
+      <p class="inline-error text-body-md"><app-icon name="error" size="24px" />Some data could not be deleted. Try again.</p>
+    }
+  </section>
+
   <section class="card settings__card" aria-labelledby="about-title">
     <h2 id="about-title" class="text-title-lg">About</h2>
     <p class="text-body-md">EduBridge AI · Built by students for Ryze Hacks 2026</p>

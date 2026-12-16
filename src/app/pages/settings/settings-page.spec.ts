@@ -1,10 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { SettingsPage } from './settings-page';
+import { RELOAD } from '../../core/device-data';
+import { AudioCache } from '../../core/audio-cache';
 
 describe('Settings page', () => {
+  const reload = vi.fn();
+  const removeAudio = vi.fn();
   beforeEach(async () => {
     localStorage.clear();
-    await TestBed.configureTestingModule({ imports: [SettingsPage] }).compileComponents();
+    sessionStorage.clear();
+    reload.mockReset();
+    removeAudio.mockReset().mockResolvedValue(true);
+    await TestBed.configureTestingModule({
+      imports: [SettingsPage],
+      providers: [
+        { provide: RELOAD, useValue: reload },
+        { provide: AudioCache, useValue: { get: async () => undefined, put: async () => true, remove: removeAudio } },
+      ],
+    }).compileComponents();
   });
 
   async function render() {
@@ -89,5 +102,55 @@ describe('Settings page', () => {
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Reset'))!.click();
     await fixture.whenStable();
     expect(size.getAttribute('aria-valuetext')).toBe('20 pixels');
+  });
+
+  it('"Delete my data on this device" asks first, then removes only EduBridge data and reloads', async () => {
+    localStorage.setItem('edubridge.words', '[]');
+    localStorage.setItem('edubridge.mistakes', '[]');
+    localStorage.setItem('edubridge.playback.v2.abc', '{}');
+    localStorage.setItem('another-site', 'keep');
+    const { el, fixture } = await render();
+    const card = el.querySelector('[aria-labelledby="data-title"]')!;
+    expect(card.textContent).toContain('saved in this browser only');
+    const button = () =>
+      Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Delete my data'));
+    button()!.click();
+    await fixture.whenStable();
+    expect(localStorage.getItem('edubridge.words')).toBe('[]');
+    expect(document.activeElement?.id).toBe('delete-question');
+
+    Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Cancel'))!.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button());
+    expect(reload).not.toHaveBeenCalled();
+
+    button()!.click();
+    await fixture.whenStable();
+    Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Yes, delete'))!.click();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('edubridge.'))).toEqual([]);
+    expect(localStorage.getItem('another-site')).toBe('keep');
+    expect(removeAudio).toHaveBeenCalled();
+  });
+
+  it('says the data was deleted after the reload, once', async () => {
+    sessionStorage.setItem('edubridge.deleted', '1');
+    const { el } = await render();
+    expect(el.querySelector('[aria-labelledby="data-title"] [role="status"]')?.textContent).toContain(
+      'Your data was deleted from this device.',
+    );
+    expect(sessionStorage.getItem('edubridge.deleted')).toBeNull();
+  });
+
+  it('says so and does not reload when the recordings cannot be removed', async () => {
+    removeAudio.mockResolvedValue(false);
+    localStorage.setItem('edubridge.words', '[]');
+    const { el, fixture } = await render();
+    const card = el.querySelector('[aria-labelledby="data-title"]')!;
+    Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Delete my data'))!.click();
+    await fixture.whenStable();
+    Array.from(card.querySelectorAll('button')).find((b) => b.textContent?.includes('Yes, delete'))!.click();
+    await vi.waitFor(() => expect(card.querySelector('.inline-error')?.textContent).toContain('could not be deleted'));
+    expect(reload).not.toHaveBeenCalled();
   });
 });

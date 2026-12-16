@@ -30,3 +30,22 @@
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius);
 }
+
+.settings__delete {
+  align-self: flex-start;
+}
+
+.settings__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius);
+}
+
+.settings__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
