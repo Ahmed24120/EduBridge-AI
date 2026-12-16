@@ -88,7 +88,7 @@ describe('AiApi and AdaptationClient', () => {
   });
 
   it('offline mode with the service worker: a request that cannot reach the network comes back as 504 → « We couldn\'t reach the AI », and our own site is checked', async () => {
-    const probe = vi.fn(async () => new Response(JSON.stringify({ application: 'EduBridge AI' })));
+    const probe = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ application: 'EduBridge AI' }) }) as unknown as Response);
     TestBed.overrideProvider(PROBE_FETCH, { useValue: probe as unknown as typeof fetch });
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 504, statusText: 'Gateway Timeout' }));
     expect(await failure()).toMatchObject({ kind: 'unavailable', message: "We couldn't reach the AI. Your text is safe." });
