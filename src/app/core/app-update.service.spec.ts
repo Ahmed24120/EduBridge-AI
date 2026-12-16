@@ -18,7 +18,7 @@ describe('AppUpdateService (offline mode: updates)', () => {
 
   const ready = { type: 'VERSION_READY', currentVersion: { hash: 'a' }, latestVersion: { hash: 'b' } } as VersionEvent;
   const settle = async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
+    for (let i = 0; i < 40; i++) await Promise.resolve();
   };
   function start(enabled = true) {
     TestBed.configureTestingModule({
@@ -30,7 +30,7 @@ describe('AppUpdateService (offline mode: updates)', () => {
         ]),
         { provide: SwUpdate, useValue: { isEnabled: enabled, versionUpdates: versions, unrecoverable, checkForUpdate } },
         { provide: RELOAD_PAGE, useValue: reload },
-        { provide: PROBE_FETCH, useValue: (async () => new Response(JSON.stringify({ application: 'EduBridge AI' }))) as typeof fetch },
+        { provide: PROBE_FETCH, useValue: (async () => ({ ok: true, status: 200, json: async () => ({ application: 'EduBridge AI' }) }) as unknown as Response) as typeof fetch },
       ],
     });
     return TestBed.inject(AppUpdateService);
