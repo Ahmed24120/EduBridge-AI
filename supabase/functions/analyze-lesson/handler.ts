@@ -13,12 +13,12 @@ import {
 } from '../_shared/models.ts';
 import { draftToLesson } from './build-lesson.ts';
 import { splitIntoParts, splitLesson } from './paragraphs.ts';
-import { ANALYZE_SYSTEM_PROMPT, buildRetryMessage, buildUserMessage, lessonDraftSchema } from './prompt.ts';
+import { ANALYZE_SYSTEM_PROMPT, bankDraftSchema, buildRetryMessage, buildUserMessage, lessonDraftSchema } from './prompt.ts';
 
 export const FUNCTION_NAME = 'analyze-lesson';
 /** Bump when the prompt or the output changes, so old cached lessons are not reused. */
 const CACHE_VERSION = 'analyze-v4';
-const MAX_OUTPUT_TOKENS = 16_000;
+const MAX_OUTPUT_TOKENS = 32_000;
 
 export interface AnalyzeDeps extends GuardDeps {
   llm: LlmClient;
@@ -30,6 +30,7 @@ const requestSchema = z.object({
   /** The student's guess of the text language: only a hint, the text itself decides. */
   language: lessonLanguageSchema,
   /** Long texts are split into parts of at most MAX_LESSON_CHARS characters: which one to prepare (0 = first). */
+  bankVersion: z.literal(5).optional(),
   part: z.number().int().min(0).max(100).default(0),
 });
 
@@ -53,7 +54,7 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps): Promis
       cors,
     );
   }
-  const { text, language, part } = parsed.data;
+  const { text, language, part, bankVersion } = parsed.data;
   if (text.length < MIN_LESSON_CHARS) {
     return errorResponse(
       400,
@@ -75,7 +76,7 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps): Promis
   const split = parts[part];
   const partInfo = { index: part, count: parts.length };
   const cacheKey = await sha256Hex(
-    `${CACHE_VERSION}|${hint}|${split.title ?? ''}|${split.paragraphs.map((p, i) => `${split.headings[i] ?? ''}#${p}`).join('\n')}`,
+    `${bankVersion ? "analyze-v5" : CACHE_VERSION}|${hint}|${split.title ?? ''}|${split.paragraphs.map((p, i) => `${split.headings[i] ?? ''}#${p}`).join('\n')}`,
   );
   const lessonId = `pasted-${cacheKey.slice(0, 12)}`;
 
@@ -90,7 +91,7 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps): Promis
       generateWithRetry({
         llm: deps.llm,
         system: ANALYZE_SYSTEM_PROMPT,
-        schema: lessonDraftSchema,
+        schema: bankVersion ? bankDraftSchema : lessonDraftSchema,
         maxTokens: MAX_OUTPUT_TOKENS,
         user: (problem) =>
           problem ? buildRetryMessage(split, hint, problem) : buildUserMessage(split, hint),

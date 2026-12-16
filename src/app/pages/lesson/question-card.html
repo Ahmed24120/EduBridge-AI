@@ -41,7 +41,7 @@
                 type="radio"
                 name="answer"
                 [value]="option.id"
-                [checked]="selected() === option.id"
+                [checked]="(locked() ? flow.state()?.lastOptionId : selected()) === option.id"
                 [disabled]="removedOptionId() === option.id"
                 (change)="choose(option.id)"
               />
@@ -121,6 +121,37 @@
           }
           <p class="text-body-md">The right answer is marked. You can come back to this question in Review.</p>
         </div>
+      }
+    }
+
+    @if (locked() && q.explanation) {
+      <p class="text-body-lg" [attr.lang]="language()" [attr.dir]="dir()">{{ q.explanation }}</p>
+    }
+    @if (quizMode() && flow.quiz(); as quiz) {
+      @if (quiz.answers.length) {
+        <section class="bank-history" aria-label="Completed questions">
+          <h3 class="text-title-md">{{ quiz.answers.length === quiz.questions.length ? 'Assessment summary' : 'Your answers' }}</h3>
+          <p>{{ rightCount() }} understood · {{ quiz.answers.length - rightCount() }} to revisit</p>
+          @for (answer of quiz.answers; track answer.questionId; let i = $index) {
+            @let item = quiz.questions[i];
+            <details>
+              <summary>Question {{ i + 1 }} · {{ answer.correct ? 'Understood' : 'Revisit' }}</summary>
+              <div [attr.lang]="language()" [attr.dir]="dir()">
+                <strong>{{ item.prompt }}</strong>
+                @for (option of item.options; track option.id) {
+                  @if (option.id === answer.optionId) {
+                    <p><span lang="en" dir="ltr">Your answer</span> · {{ option.text }}</p>
+                    @if (option.why) { <p>{{ option.why }}</p> }
+                  }
+                  @if (!answer.correct && option.id === item.correctOptionId) {
+                    <p><span lang="en" dir="ltr">Right answer</span> · {{ option.text }}</p>
+                  }
+                }
+                <p>{{ item.explanation }}</p>
+              </div>
+            </details>
+          }
+        </section>
       }
     }
 

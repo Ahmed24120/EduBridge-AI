@@ -45,16 +45,36 @@ export const optionSchema = z.object({
 });
 export type Option = z.infer<typeof optionSchema>;
 
+export const skillSchema = z.enum(['definition', 'understanding', 'relationship', 'application', 'example', 'reasoning']);
+export const difficultySchema = z.enum(['introductory', 'intermediate', 'advanced']);
+
+export function normalizedPrompt(prompt: string): string {
+  return prompt.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]+/gu, ' ').trim();
+}
+
 export const questionSchema = z
   .object({
     id,
     prompt: text,
+    sectionId: id.optional(),
+    sourceParagraph: z.number().int().nonnegative().optional(),
+    skill: skillSchema.optional(),
+    difficulty: difficultySchema.optional(),
+    explanation: text.max(600).optional(),
+    objective: text.max(240).optional(),
     options: z.array(optionSchema).min(2).max(5),
     correctOptionId: id,
     /** Optional (v2.1): one short sentence that helps without giving the answer. */
     hint: text.max(300).optional(),
   })
   .superRefine((q, ctx) => {
+    if (q.sourceParagraph !== undefined && (
+      !q.sectionId || !q.skill || !q.difficulty || !q.explanation || !q.objective ||
+      q.options.length !== 4 || new Set(q.options.map(o => o.text.toLowerCase())).size !== 4 ||
+      q.options.some(o => o.id !== q.correctOptionId && !o.why)
+    )) {
+      ctx.addIssue({ code: 'custom', message: 'Incomplete sourced question or duplicate choices.' });
+    }
     const ids = q.options.map((o) => o.id);
     if (new Set(ids).size !== ids.length) {
       ctx.addIssue({ code: 'custom', message: 'Option ids must be unique.', path: ['options'] });
@@ -145,13 +165,22 @@ export const sectionSchema = z
     /** New questions on the same section after an adaptation (RE-CHECK), used in order. */
     recheck: z.array(questionSchema).min(1),
     /**
-     * Optional (v2.2): the bite's quiz, 4 to 7 questions, one per important idea. Its first question is
+     * Optional (v2.2): the bite's quiz, up to 7 questions, one per important idea. Its first question is
      * `check`. Without it, the quiz is just [check] and the loop works exactly as before.
      */
     quiz: z.array(questionSchema).min(1).max(7).optional(),
     adaptations: sectionAdaptationsSchema,
   })
   .superRefine((s, ctx) => {
+    const prompts = new Set<string>();
+    for (const q of [...(s.quiz ?? [s.check]), ...s.recheck]) {
+      if (q.sourceParagraph === undefined) continue;
+      const key = normalizedPrompt(q.prompt);
+      if (!key || prompts.has(key) || q.sectionId !== s.id || !s.paragraphs[q.sourceParagraph]) {
+        ctx.addIssue({ code: 'custom', message: 'Duplicate question or missing source paragraph.' });
+      }
+      prompts.add(key);
+    }
     const fullText = s.paragraphs.join(' ').toLowerCase();
     s.keyTerms.forEach((term, i) => {
       if (!fullText.includes(term.toLowerCase())) {

@@ -23,7 +23,7 @@ function inTextScript(value: string | undefined | null, language: LessonLanguage
   return language && !isInScriptOf(text, language) ? '' : text.slice(0, 300);
 }
 
-function toQuestion(draft: DraftQuestion, id: string, shift: number, language?: LessonLanguage): Question {
+export function toQuestion(draft: DraftQuestion, id: string, shift: number, language: LessonLanguage, sectionId: string, start: number): Question {
   const options = rotate(draft.options, shift).map((o, i) => {
     const why = o.barrier ? inTextScript(o.why, language) : '';
     return {
@@ -38,7 +38,13 @@ function toQuestion(draft: DraftQuestion, id: string, shift: number, language?: 
   // Exactly one correct option is required; otherwise the schema check below rejects the lesson.
   const correctOptionId = correct.length === 1 ? correct[0].id : '';
   const hint = inTextScript(draft.hint, language);
-  return { id, prompt: draft.prompt.trim(), options, correctOptionId, ...(hint ? { hint } : {}) };
+  return {
+    id, prompt: draft.prompt.trim(), options, correctOptionId, ...(hint ? { hint } : {}),
+    ...(draft.sourceParagraph !== undefined ? {
+      sectionId, sourceParagraph: draft.sourceParagraph - start,
+      skill: draft.skill, objective: draft.objective, difficulty: draft.difficulty, explanation: draft.explanation,
+    } : {}),
+  };
 }
 
 /** Keeps only key terms that really appear in the section (first spelling wins, no duplicates). */
@@ -101,21 +107,21 @@ export function draftToLesson(
       title: headings[start] ?? draftSection.title.trim(),
       paragraphs: sectionParagraphs,
       keyTerms: keepKeyTerms(draftSection.keyTerms, sectionParagraphs.join(' ')),
-      check: toQuestion(draftSection.check, `${sectionId}-check`, index, language),
+      check: toQuestion(draftSection.check, `${sectionId}-check`, index, language, sectionId, start),
       // v2.2: the quiz is the check question + up to 6 more (only when the model wrote some).
       ...((draftSection.more?.length ?? 0) > 0
         ? {
             quiz: [
-              toQuestion(draftSection.check, `${sectionId}-check`, index, language),
+              toQuestion(draftSection.check, `${sectionId}-check`, index, language, sectionId, start),
               ...draftSection.more!
                 .slice(0, 6)
-                .map((q, i) => toQuestion(q, `${sectionId}-quiz-${i + 2}`, index + i + 2, language)),
+                .map((q, i) => toQuestion(q, `${sectionId}-quiz-${i + 2}`, index + i + 2, language, sectionId, start)),
             ],
           }
         : {}),
       recheck: draftSection.recheck
         .slice(0, RECHECKS_KEPT)
-        .map((q, i) => toQuestion(q, `${sectionId}-recheck-${i + 1}`, index + i + 1, language)),
+        .map((q, i) => toQuestion(q, `${sectionId}-recheck-${i + 1}`, index + i + 1, language, sectionId, start)),
       // Adaptations of pasted lessons come from the adapt-section function (step 15).
       adaptations: {},
     };

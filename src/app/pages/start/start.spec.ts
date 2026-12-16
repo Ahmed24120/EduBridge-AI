@@ -117,7 +117,7 @@ describe('Start screen', () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/functions\/v1\/analyze-lesson$/);
-    expect(JSON.parse(init.body as string)).toEqual({ text: LESSON_TEXT.trim(), language: 'en', part: 0 });
+    expect(JSON.parse(init.body as string)).toEqual({ bankVersion: 5, text: LESSON_TEXT.trim(), language: 'en', part: 0 });
     expect(TestBed.inject(LessonFlowService).lesson()?.id).toBe('pasted-abc');
     expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
