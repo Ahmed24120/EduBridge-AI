@@ -1,10 +1,15 @@
 @if (flow.lesson(); as lesson) {
   <div class="page lesson">
     <header class="lesson__header">
+      <div class="study-actions">
       <a routerLink="/" class="btn btn--text lesson__close">
         <app-icon name="close" />
         Close lesson
       </a>
+      @if (flow.phase() !== 'check' && flow.phase() !== 'recheck') {
+        <a class="btn btn--text" routerLink="/chat">Ask about this part</a>
+      }
+      </div>
       <div class="page-header">
         <h1 #lessonTitle class="text-headline-md" tabindex="-1" [attr.lang]="lesson.language" [attr.dir]="lesson.language === 'ar' ? 'rtl' : 'ltr'">{{ lesson.title }}</h1>
         @if (part(); as p) {
