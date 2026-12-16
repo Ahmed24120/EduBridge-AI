@@ -24,7 +24,7 @@ No account, no profile, no personal data: the app does not ask the student to de
 Read → Check → Adapt → Re-check → Barrier map
 ```
 
-1. **Input.** The student pastes a lesson, imports a PDF or a photo, or picks a demo lesson. The language of the text is detected from its letters and words; the student chooses their own "help language" (Arabic, French or English).
+1. **Input.** The student pastes a lesson, imports a PDF or a photo, or picks a demo lesson. Up to 9 files can be sent at once: they are read two at a time in a visible list (Lesson, Exam, Exercises or Notes; Retry, Remove, Cancel), and become the documents of one **course** kept on the device. A file already in the course is not sent again. The language of the text is detected from its letters and words; the student chooses their own "help language" (Arabic, French or English).
 2. **Split.** The lesson is cut into short sections. Long texts (up to 60,000 characters) are studied in parts of up to 8,000 characters.
 3. **Check.** Each section has an adaptive quiz. New quizzes target three to seven distinct questions where the material supports them. Older lessons can still have a single question. Every wrong answer is linked to a type of barrier. The student can ask for progressive hints: first a short written hint (it never gives the answer), then one wrong answer is removed. A hint is not counted as a mistake.
 4. **Detect.** Three signals only:
@@ -45,7 +45,8 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - **Bites.** A lesson is shown one small card at a time: "Bite 2 of 6 · about 1 min". The time is computed from the number of words (150 words a minute) and always written "about".
 - **Words.** Every word the student looks up is kept with its translation and meaning. A card review asks "Do you remember?" (Yes / Not yet) and brings a word back after 1, 3 and then 7 days. Those numbers are our choice, not a study result.
 - **One next step.** Learn shows one primary action: continue the lesson in progress (with the last finished bite and the time left, computed from the words), else review the words that are due, else start a lesson. No message about time or missed days.
-- **Listen.** Any bite can be read aloud with a natural Gemini voice (Arabic, French and English, same free Gemini key, no speech server to host), with Pause, Resume and Restart and a saved position. Demo lessons use prepared recordings. The device voice stays available as a separate button.
+- **Listen.** Any bite can be read aloud with a Gemini voice (Arabic, French and English, same free Gemini key, no speech server to host) in a compact one-line player: Listen / Pause / Resume, Start over, speed, and a "⋯" menu for the voice (four soft voices, "Soft" by default) and the device voice. Short pauses between sentences, longer ones between paragraphs, and a "Calm teacher style" that can be turned off. Demo lessons use prepared recordings.
+- **Ask about this lesson.** On a computer, an "Ask" column sits on the right of the lesson and of Review; on a tablet or a phone it opens as a sheet. It answers from the lesson (and from the other documents of the same course, for example the exam), says when the answer is not in the lesson, refuses questions that have nothing to do with it, and waits while a quiz question is open so it never gives the answer.
 
 **My Revision Lab** keeps individual attempts and lets students revisit a mistake, see the reasoning, ask for an example and try a new exercise. EduBridge AI Chat can reopen an earlier conversation in its original lesson. Generated audio supports seeking and a saved position per lesson, section and language. The device voice is also available.
 
@@ -60,7 +61,9 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 
 **What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (start, continue, review), new lesson, a bite, word bubble, reasons, the four adaptations, question with hints, "Why not this answer", re-check, barrier cleared, end summary, Words (empty and full), word review, Insights (empty and full), Settings. Each run reads the theme and the width **inside the page**, and we ran light, dark and high contrast at 360 px and 1280 px: no violations (log in `docs/design-review/axe-audit-v2.1.txt`). An earlier version of our audit script passed the theme wrongly and only tested the light theme on desktop; that is fixed and written down in PROGRESS.md. We also walked through Learn, a bite and a question with the keyboard only (visible focus everywhere, no trap), checked that nothing moves when reduced motion is requested, and ran real lessons in Arabic (right to left) and French (left to right) with the AI. Before and after screenshots are in `docs/design-review/`.
 
-**What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver) and a listen to the real Arabic and French voices on a phone are still on our list.
+**v3 checks (16 December).** A grid of 144 automated runs: Chrome and WebKit (Safari's engine), 360, 768, 1280 and 1920 px, light, dark and high contrast, reduced motion, on Learn, New lesson (with a file list and Arabic text), a lesson, Review, Insights and Settings: no horizontal overflow, and axe found nothing except a button partly under the sticky action bar at one scroll position (it passes once scrolled). On the public site we replayed: paste a text, send 3 files (PDF, PDF, photo), listen with Pause, Resume and Start over, answer wrong and read the explanation, ask in the right panel of Review, change the reply language, reload and find the lesson, the course and the chats, and delete the data. Screenshots: `docs/design-review/v3-qa/`.
+
+**What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver), Safari on a real iPhone, and a human listen to the voices are still on our list. In WebKit, links are skipped by Tab unless the Safari setting is on, so the "Skip to content" link is reached with Option+Tab. A photo or PDF attached to one chat question is not built.
 
 ## AI usage
 
@@ -71,13 +74,13 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 | `analyze-lesson` | Chooses where each section starts and writes the questions. The student's text itself is never rewritten. |
 | `adapt-section` | Writes the adaptation for the barrier that was found, when the student gets stuck. |
 | `explain` | Translates a word or sentence into the help language and explains its meaning in context. |
-| `tutor` | Answers in the chosen language using relevant excerpts and recent attempts, or generates a fresh revision exercise. |
+| `tutor` | Answers in the chosen language (every field is checked) using the current section, up to three passages found on the device in the lesson and the other documents of the course (at most 12,000 characters), and recent attempts; or generates a fresh revision exercise. |
 | `narrate` | Reads a passage aloud with a Gemini voice (WAV, sentence timings shared out by length), or proxies the Edge/Piper speech server. Validates requests and applies anonymous quotas. |
 | `extract-text` | Copies the text of a PDF or photo. The file is not stored and the result is not cached. |
 
 - The model is Google Gemini (free tier), behind one small interface, so it can be swapped. The API key exists only in Supabase secrets.
 - Every answer from the model is validated with Zod schemas shared with the front end. We also check that a translation is really in the target script and is not a copy. A bad answer is retried once, then the student sees a clear message and can use a demo lesson.
-- Each visitor has an hourly limit, the whole app has a daily cap, and repeated requests are served from a cache. The visitor's IP is never stored, only a salted hash that changes every day.
+- Each visitor has an hourly limit, the whole app has a daily cap, and repeated requests are served from a cache. When a limit is reached the student reads "You've reached the limit for now. Try again in a few minutes. Demo lessons still work."; when the network fails, "We couldn't reach the AI. Your text is safe." Nothing is generated in the background: every AI call follows a click. The visitor's IP is never stored, only a salted hash that changes every day.
 - With the free tier, Google may read what is sent. The app says this under the text box and asks students not to send faces, names or personal information.
 - AI output can be wrong. Explanations and adaptations are help, not truth, and the student can always check the original text.
 
