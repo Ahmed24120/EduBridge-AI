@@ -73,7 +73,7 @@ export class PracticePage {
       return;
     }
     this.checked.set(true);
-    this.notebook.answer(m.id, this.right());
+    this.notebook.answer(m.id, this.right(), Date.now(), this.chosen()!);
     if (this.right()) {
       this.fixed.update((n) => n + 1);
       void this.announcer.announce('Fixed! That is the right answer.');

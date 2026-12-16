@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { LessonFlowService } from '../flow/lesson-flow.service';
 import { DAY_MS } from './word-notebook';
-import { MISTAKE_STORAGE_KEY, MistakeNotebook, NewMistake, practised, savedMistakeSchema } from './mistake-notebook';
+import { MISTAKE_STORAGE_KEY, MistakeNotebook, NewMistake, historyOf, revisionStatus, practised, savedMistakeSchema } from './mistake-notebook';
 
 const NOW = Date.UTC(2026, 11, 15, 12);
 const lesson = getDemoLesson('water-cycle')!;
@@ -49,6 +49,27 @@ describe('MistakeNotebook (Questions to fix)', () => {
     expect((practised(one, true, NOW).dueAt - NOW) / DAY_MS).toBe(3);
     expect((practised(practised(one, true, NOW), true, NOW).dueAt - NOW) / DAY_MS).toBe(7);
     expect(practised({ ...m, streak: 2 }, false, NOW)).toMatchObject({ streak: 0, dueAt: NOW + DAY_MS });
+  });
+
+  it('keeps every attempt through reload, correction, mastery and a later mistake', () => {
+    store().add(mistake(), NOW);
+    const item = store().mistakes()[0];
+    for (let i = 1; i <= 3; i++) store().answer(item.id, true, NOW + i, item.question.correctOptionId);
+    TestBed.resetTestingModule();
+    const corrected = store().mistakes()[0];
+    expect(revisionStatus(corrected)).toBe('mastered');
+    expect(historyOf(corrected).map(a => a.right)).toEqual([false,true,true,true]);
+    store().add(mistake(), NOW + 5);
+    expect(historyOf(store().mistakes()[0])).toHaveLength(5);
+    expect(revisionStatus(store().mistakes()[0])).toBe('needs_revision');
+  });
+
+  it('records a correct submission without making it due as a mistake', () => {
+    const input = mistake();
+    store().add({...input, chosenOptionId: input.question.correctOptionId});
+    expect(store().records()).toHaveLength(1);
+    expect(store().dueCount()).toBe(0);
+    expect(store().count()).toBe(0);
   });
 
   it('broken storage or broken entries are ignored', () => {

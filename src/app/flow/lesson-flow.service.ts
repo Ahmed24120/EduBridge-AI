@@ -142,14 +142,15 @@ export class LessonFlowService {
     if (!state) return;
     const next = transition(state, event, this.classify);
     this.stateSignal.set(next);
-    // v2.2: every wrong answer goes to "Questions to fix" (this device only), with its bite as context.
+    // Only accepted submissions reach the local attempt journal.
     if (event.type === 'ANSWER' && next !== state) {
       const question = currentQuestion(state);
-      if (question && event.optionId !== question.correctOptionId) {
+      if (question) {
         const section = currentSection(state);
         this.mistakes.add({
           lessonId: state.lesson.id,
           lessonTitle: state.lesson.title,
+          sectionId: section.id,
           sectionTitle: section.title,
           language: state.lesson.language,
           paragraphs: [...section.paragraphs],

@@ -1,11 +1,17 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import * as z from 'zod';
-import { lessonLanguageSchema, questionSchema } from '../shared/models';
+import { lessonLanguageSchema, questionSchema, Question } from '../shared/models';
 import { DAY_MS, REVIEW_DAYS } from './word-notebook';
 
 export const MISTAKE_STORAGE_KEY = 'edubridge.mistakes';
-/** The newest mistakes only (localStorage is small; this is a study aid, not an archive). */
-export const MAX_SAVED_MISTAKES = 100;
+const attemptSchema = z.object({
+  at: z.number(),
+  optionId: z.string().nullable(),
+  right: z.boolean(),
+  activity: z.enum(['lesson', 'practice', 'variant']),
+  variant: questionSchema.optional(),
+});
+export type Attempt = z.infer<typeof attemptSchema>;
 
 /** A question the student answered wrongly, kept to practise again. On this device only. */
 export const savedMistakeSchema = z.object({
@@ -13,10 +19,12 @@ export const savedMistakeSchema = z.object({
   id: z.string().min(1).max(200),
   lessonId: z.string().min(1).max(64),
   lessonTitle: z.string().max(300),
+  sectionId: z.string().max(64).optional(),
+  attempts: z.array(attemptSchema).optional(),
   sectionTitle: z.string().max(300),
   language: lessonLanguageSchema,
   /** The bite's text: context to understand the question again (and for "Ask about this question"). */
-  paragraphs: z.array(z.string()).max(40),
+  paragraphs: z.array(z.string()),
   question: questionSchema,
   chosenOptionId: z.string().max(64),
   addedAt: z.number(),
@@ -34,7 +42,14 @@ export function practised(mistake: SavedMistake, right: boolean, now: number): S
   return { ...mistake, streak, dueAt: now + days * DAY_MS };
 }
 
-const MAX_CONTEXT_CHARS = 8_000;
+export function historyOf(item: SavedMistake): Attempt[] {
+  return item.attempts ?? [{at:item.addedAt,optionId:item.chosenOptionId,right:false,activity:'lesson'}];
+}
+
+export function revisionStatus(item: SavedMistake) {
+  if (item.streak >= 3) return 'mastered';
+  return item.streak ? 'learning' : 'needs_revision';
+}
 
 /**
  * "Questions to fix" (v2.2): every wrong answer, kept in localStorage to practise later.
@@ -45,23 +60,29 @@ export class MistakeNotebook {
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
   private readonly list = signal<SavedMistake[]>(this.load());
 
-  /** Newest first. */
-  readonly mistakes = computed(() => [...this.list()].sort((a, b) => b.addedAt - a.addedAt));
-  readonly count = computed(() => this.list().length);
+  readonly storageFailed = signal(false);
+  readonly records = this.list.asReadonly();
+  readonly mistakes = computed(() => this.list()
+    .filter(item => historyOf(item).some(a => !a.right))
+    .sort((a, b) => b.addedAt - a.addedAt));
+  readonly count = computed(() => this.mistakes().length);
 
   add(mistake: NewMistake, now = Date.now()): void {
-    const id = `${mistake.lessonId}|${mistake.question.id}`;
-    // Keep the context short enough for storage (the beginning of the bite is enough to recognise it).
-    const paragraphs: string[] = [];
-    let size = 0;
-    for (const p of mistake.paragraphs) {
-      if (size + p.length > MAX_CONTEXT_CHARS) break;
-      paragraphs.push(p);
-      size += p.length;
-    }
-    const entry: SavedMistake = { ...mistake, paragraphs, id, addedAt: now, dueAt: now, streak: 0 };
-    const others = this.list().filter((m) => m.id !== id);
-    this.set([entry, ...others].sort((a, b) => b.addedAt - a.addedAt).slice(0, MAX_SAVED_MISTAKES));
+    const {question, chosenOptionId} = mistake;
+    if (!question.options.some(o => o.id === chosenOptionId)) return;
+    const base = `${mistake.lessonId}|${question.id}`;
+    const previous = this.list().find(m => m.lessonId === mistake.lessonId && m.question.id === question.id &&
+      (!mistake.sectionId || !m.sectionId || m.sectionId === mistake.sectionId) && m.question.prompt === question.prompt);
+    const id = previous?.id ?? (this.list().some(m => m.id === base) ? crypto.randomUUID() : base);
+    const right = chosenOptionId === question.correctOptionId;
+    const attempts = previous ? historyOf(previous) : [];
+    const entry: SavedMistake = {
+      ...mistake, id, addedAt: previous?.addedAt ?? now, dueAt: now, streak: 0,
+      chosenOptionId: right && previous ? previous.chosenOptionId : chosenOptionId,
+      attempts: [...attempts, {at:now,optionId:chosenOptionId,right,activity:'lesson'}],
+    };
+    const next = right ? practised({...entry, streak:previous?.streak ?? 0},true,now) : entry;
+    this.set([next,...this.list().filter(m => m.id !== id)]);
   }
 
   remove(id: string): void {
@@ -70,7 +91,7 @@ export class MistakeNotebook {
 
   /** Mistakes due for practice, the longest waiting first. */
   due(now = Date.now()): SavedMistake[] {
-    return this.list()
+    return this.mistakes()
       .filter((m) => m.dueAt <= now)
       .sort((a, b) => a.dueAt - b.dueAt);
   }
@@ -79,8 +100,21 @@ export class MistakeNotebook {
     return this.due(now).length;
   }
 
-  answer(id: string, right: boolean, now = Date.now()): void {
-    this.set(this.list().map((m) => (m.id === id ? practised(m, right, now) : m)));
+  answer(id: string, right: boolean, now = Date.now(), selected?: string, variant?: Question): void {
+    this.set(this.list().map(m => {
+      if (m.id !== id) return m;
+      const question = variant ?? m.question;
+      const optionId = selected ?? (right ? question.correctOptionId : null);
+      if (optionId !== null && !question.options.some(o => o.id === optionId)) return m;
+      const attempt: Attempt = {
+        at: now, optionId, right: optionId === question.correctOptionId,
+        activity: variant ? 'variant' : 'practice', variant,
+      };
+      return {
+        ...practised(m, attempt.right, now),
+        attempts: [...historyOf(m),attempt],
+      };
+    }));
   }
 
   private set(list: SavedMistake[]): void {
@@ -88,6 +122,7 @@ export class MistakeNotebook {
     try {
       this.storage?.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(list));
     } catch {
+      this.storageFailed.set(true);
       // Storage full or blocked: practice still works for this visit.
     }
   }
@@ -100,8 +135,7 @@ export class MistakeNotebook {
       return data
         .map((item) => savedMistakeSchema.safeParse(item))
         .filter((r) => r.success)
-        .map((r) => r.data)
-        .slice(0, MAX_SAVED_MISTAKES);
+        .map((r) => r.data);
     } catch {
       return [];
     }
