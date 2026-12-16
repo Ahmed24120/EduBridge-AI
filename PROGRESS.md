@@ -17,6 +17,11 @@
 - Première publication de b2151be sur https://edubridge-ai.pages.dev après vérification du SHA-256 de l’artefact GitHub 49694379438. Déploiement automatique activé dans GitHub. Le fichier release.json sert à vérifier le prochain cycle.
 - Premier essai réel sur deux cours. Extraction réussie, analyse Gemini en erreur 502 à diagnostiquer.
 
+- Déploiement continu vérifié. Le push de 9d5e2da a déclenché [le workflow 49695426042](https://github.com/Ahmed24120/EduBridge-AI/actions/runs/49695426042), puis une seule publication de production. La même adresse a servi le nouveau SHA et release.json.
+- Correction testée de l’erreur HTTP 400 de Gemini. Les contraintes de longueur et de cardinalité restent contrôlées en Zod après génération. Sur le domaine public, deux cours extraits du PDF, deux sections avec deux questions chacune dans le premier cours, explication de la mauvaise réponse, exemple et relance du tuteur puis rechargement de l’historique réussis.
+- Audio de démo préparé avec Piper CPU pour les sept sections publiques et leurs traductions. Les 21 empreintes de texte et de fichiers sont vérifiées au build. Chrome local a lu les trois langues, testé la reprise à 35 secondes après rechargement, le changement de vitesse et le redémarrage. Pas d’hôte de synthèse Python distant. Aucun fichier d’élève publié.
+- Validation locale du lot. 306 tests Angular, 99 tests de fonctions et 15 tests Python, lint, Ruff, types, build optimisé et 48 contrôles d’interface réussis. Audit npm sans vulnérabilité signalée. Contrôle de la version publiée à suivre.
+
 ## Audio neuronal sans abonnement · mohameden · 2026-12-16
 
 - ✅ Audit de 51c4bae. Conservation de l’horloge HTML et des quotas, retrait du connecteur Azure. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.

@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import demos from './demo-audio.json';
 import { speechHost } from './speech-host';
 import * as z from 'zod';
 import { LessonLanguage } from '../shared/models';
@@ -21,6 +22,7 @@ export interface Track {
   key: string;
   text: string;
   language: LessonLanguage;
+  demoAudio?: string;
   documentId?: string;
   lessonId?: string;
   sectionId?: string;
@@ -140,6 +142,7 @@ export interface Recording extends AudioAsset {
   key: string;
   provider: ProviderId;
   segments: SpeechRequest['segments'];
+  bundled?: boolean;
   cached: boolean;
   stored: boolean;
 }
@@ -283,12 +286,52 @@ export class SpeechSource implements Narrator {
     return { key, data, cues, segments: request.segments, provider, cached: false, stored };
   }
 
+  private async demo(track: Track, id: string, signal: AbortSignal): Promise<Recording> {
+    if (!Object.hasOwn(demos, id)) throw new Error('invalid');
+    const entry = demos[id as keyof typeof demos];
+    if ((await sha256(track.text)) !== entry.source) throw new Error('invalid');
+    const segments = track.text.split(/(?<=[.!?؟])\s+|\n+/u).map((text) => ({
+      text,
+      language: track.language,
+      voice: entry.voice,
+    }));
+    const cues = cuesSchema.parse(entry.cues);
+    if (segments.length !== cues.length) throw new Error('invalid');
+    const key = entry.digest;
+    const cached = await this.cache.get(key);
+    signal.throwIfAborted();
+    let data = cached?.data;
+    if (!data) {
+      const response = await this.send('/demo-audio/' + id + '.mp3?v=' + key, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+        credentials: 'omit',
+        redirect: 'error',
+      });
+      if (!response.ok) throw new Error('offline');
+      data = await response.blob();
+    }
+    if (!(await validAudio(data)) || (await sha256(data)) !== key) throw new Error('invalid');
+    signal.throwIfAborted();
+    const stored = !!cached || (await this.cache.put(key, { data, cues }));
+    return {
+      key,
+      data,
+      cues,
+      segments,
+      provider: 'piper',
+      bundled: true,
+      cached: !!cached,
+      stored,
+    };
+  }
+
   async generate(
     track: Track,
     settings: VoiceSettings,
     signal: AbortSignal,
     lastProvider?: ProviderId,
   ): Promise<Recording> {
+    if (track.demoAudio) return this.demo(track, track.demoAudio, signal);
     const first =
       settings.provider === 'edge' && lastProvider === 'piper' ? 'piper' : settings.provider;
     try {

@@ -37,7 +37,10 @@ export function toGeminiSchema(schema: z.ZodType): Record<string, unknown> {
     if (node && typeof node === 'object') {
       const out: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(node)) {
-        if (key === '$schema' || key === 'additionalProperties') continue;
+        // Keep the full validation in Zod. The constrained decoder accepts a smaller
+        // schema and can reject a large nested question bank before generating any text.
+        if (['$schema', 'additionalProperties', 'minLength', 'maxLength', 'minItems', 'maxItems', 'pattern'].includes(key)) continue;
+        if (key === 'maximum' && value === Number.MAX_SAFE_INTEGER) continue;
         out[key] = clean(value);
       }
       return out;
@@ -131,10 +134,11 @@ export class GeminiLlm implements LlmClient {
     }
     if (!response.ok) {
       // 400/401/403/404: our request or key is wrong, other models will fail the same way.
-      const body = await response.text().catch(() => '');
+      // Do not retain provider error bodies, which can echo parts of the request.
+      await response.body?.cancel().catch(() => undefined);
       return {
         kind: 'done',
-        outcome: { ok: false, reason: 'unavailable', detail: `${model}: HTTP ${response.status} ${body.slice(0, 200)}` },
+        outcome: { ok: false, reason: 'unavailable', detail: `${model}: HTTP ${response.status}` },
       };
     }
 
