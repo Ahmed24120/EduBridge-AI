@@ -79,8 +79,17 @@ export class TutorPanel {
     { mode: 'test', label: 'Test me again' },
   ] as const;
 
+  /** The question that failed, for « Try again » (PLAN-V3 §4.7: an error always leaves an action). */
+  protected readonly failed = signal<{ mode: Mode; message: string } | null>(null);
+
+  protected retry(): void {
+    const failed = this.failed();
+    if (failed) void this.ask(failed.mode, failed.message);
+  }
+
   protected async ask(mode: Mode, message: string): Promise<void> {
     if (this.busy() || !message.trim()) return;
+    this.failed.set(null);
     const thread = this.thread();
     const original = this.focus();
     const item = this.notebook.records().find((m) => m.id === original.item?.id);
@@ -126,6 +135,7 @@ export class TutorPanel {
       this.error.set(
         error instanceof AiError ? error.message : 'The tutor could not answer. Please try again.',
       );
+      this.failed.set({ mode, message });
     } finally {
       this.busy.set(false);
     }

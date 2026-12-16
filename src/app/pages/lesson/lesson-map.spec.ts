@@ -223,7 +223,7 @@ describe('Long text studied in parts', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Continue with part'))!.click();
     await settle(fixture);
-    expect(el.querySelector('#next-error')?.textContent).toContain('not available right now');
+    expect(el.querySelector('#next-error')?.textContent).toContain("We couldn't reach the AI. Your text is safe.");
     expect(el.querySelector('#map-title')).not.toBeNull();
   });
 

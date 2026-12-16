@@ -85,7 +85,7 @@ describe('Start screen', () => {
 
     const card = el.querySelector('.error-card');
     expect(card?.textContent).toContain("We couldn't prepare this lesson right now");
-    expect(card?.textContent).toContain('The AI service is not available right now');
+    expect(card?.textContent).toContain("We couldn't reach the AI. Your text is safe.");
     expect(card?.textContent).not.toContain('Failed to fetch');
     expect(el.querySelector('#lesson-error')).toBeNull();
     expect(announce).toHaveBeenCalled();
@@ -96,7 +96,7 @@ describe('Start screen', () => {
     expect(way.getAttribute('href')).toBe('/#demo-lessons');
   });
 
-  it('shows the message written by the AI function (e.g. rate limit)', async () => {
+  it('rate limit: the calm limit message, with the demo lessons as a way out', async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ error: { code: 'rate_limited', message: 'Please wait a while, or use a demo lesson.' } }), {
         status: 429,
@@ -105,7 +105,10 @@ describe('Start screen', () => {
     const { fixture, el } = await render();
     type(el, LESSON_TEXT);
     await submitAndWait(fixture, el);
-    expect(el.querySelector('.error-card')?.textContent).toContain('Please wait a while');
+    expect(el.querySelector('.error-card')?.textContent).toContain(
+      "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.",
+    );
+    expect(el.querySelector('.error-card a')?.textContent?.trim()).toBe('Use a demo lesson');
   });
 
   it('success: sends the text to analyze-lesson, starts the pasted lesson and opens /lesson', async () => {
@@ -282,7 +285,7 @@ describe('Start screen', () => {
       choose(el, pdf());
       await settle(fixture);
       const message = el.querySelector('#import-error')?.textContent ?? '';
-      expect(message).toContain('not available right now');
+      expect(message).toContain("We couldn't reach the AI.");
       expect(message).not.toContain('Failed to fetch');
     });
 

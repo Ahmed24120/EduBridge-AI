@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { AiError, CANCELLED } from './ai-api';
+import { AiError, CANCELLED, LIMIT_MESSAGE } from './ai-api';
 import { CourseStore, DocType, fileHash } from './course-store';
 import { TextExtractor, fileProblem } from './text-extractor';
 import { MAX_BATCH_BYTES, MAX_FILES_PER_BATCH } from '../shared/models';
@@ -17,7 +17,6 @@ export interface QueueItem {
 
 export const TOO_MANY = `You can add up to ${MAX_FILES_PER_BATCH} files at a time. Add the other files after this batch.`;
 export const BATCH_TOO_BIG = 'These files are too big together (40 MB at most). Send them in two batches.';
-const LIMIT = "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.";
 
 /**
  * v3 (PLAN-V3 §4.6): up to 9 files read two at a time with extract-text. Each file has its own
@@ -142,7 +141,7 @@ export class ImportQueue {
       const message = error instanceof AiError ? error.message : 'We couldn’t read this file. Try again.';
       if (error instanceof AiError && error.kind === 'busy') {
         // The AI limit: stop calmly, this file waits with the others.
-        this.paused.set(LIMIT);
+        this.paused.set(error.kind === 'busy' ? error.message : LIMIT_MESSAGE);
         this.update(item.id, { state: 'waiting', message: '' });
         return;
       }

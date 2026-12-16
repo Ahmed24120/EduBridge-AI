@@ -33,6 +33,9 @@ export class AiError extends Error {
 
 const UNAVAILABLE = 'The AI service is not available right now. You can still use a demo lesson.';
 export const CANCELLED = 'Stopped.';
+/** v3 (PLAN-V3 §4.7): the same calm words everywhere, with the way out. */
+export const LIMIT_MESSAGE = "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.";
+export const NETWORK_MESSAGE = "We couldn't reach the AI. Your text is safe.";
 
 /** Calls one Edge Function, with a time limit, and turns every failure into an AiError. */
 @Injectable({ providedIn: 'root' })
@@ -59,7 +62,7 @@ export class AiApi {
     } catch {
       if (cancel?.aborted) throw new AiError('refused', CANCELLED);
       // Offline, blocked, or too slow.
-      throw new AiError('unavailable', UNAVAILABLE);
+      throw new AiError('unavailable', NETWORK_MESSAGE);
     }
 
     // Not JSON (a gateway page, a cut connection): treated like an empty answer.
@@ -70,7 +73,9 @@ export class AiApi {
       // Our functions write their messages for students; anything else gets a generic one.
       const message = typeof error?.message === 'string' && error.message ? error.message : UNAVAILABLE;
       if (error?.code === 'too_short') throw new AiError('too-short', message);
-      if (response.status === 429) throw new AiError('busy', message);
+      if (response.status === 429) throw new AiError('busy', LIMIT_MESSAGE);
+      // The whole app reached its daily cap: the function says so honestly (« for today »).
+      if (error?.code === 'daily_cap') throw new AiError('busy', message);
       if (response.status === 422) throw new AiError('refused', message);
       throw new AiError('unavailable', message);
     }
