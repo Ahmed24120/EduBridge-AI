@@ -57,7 +57,7 @@ describe('AiApi and AdaptationClient', () => {
   });
 
   it('offline mode: no connection → « offline » at once and no request; a drop during the request is checked, and the AI being down alone stays « unavailable »', async () => {
-    const probe = vi.fn(async () => new Response(JSON.stringify({ application: 'EduBridge AI' }), { status: 200 }));
+    const probe = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ application: 'EduBridge AI' }) }) as unknown as Response);
     TestBed.overrideProvider(PROBE_FETCH, { useValue: probe as unknown as typeof fetch });
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     window.dispatchEvent(new Event('offline')); // the service reads the browser state when it starts
