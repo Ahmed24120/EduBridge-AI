@@ -390,6 +390,8 @@ export const tutorRequestSchema = z.object({
   currentSectionId: id,
   currentSectionContent: text.max(8000),
   relevantOriginalExcerpts: z.array(excerptSchema).max(4),
+  /** v3: titles of the bites (« 1. Evaporation »), for questions about the whole lesson. */
+  lessonPlan: z.array(text.max(200)).max(40).optional(),
   currentQuestion: text.max(600).optional(),
   questionId: id.optional(),
   objective: text.max(240).optional(),
@@ -417,6 +419,8 @@ export const tutorResponseSchema = z.object({
   checkQuestion: text.max(300).nullish(),
   confidence: z.enum(['low','medium','high']),
   basedOnCourse: z.boolean(),
+  /** v3: what the student asked for (display and counts only; never a judgement). */
+  intent: z.enum(['explain_term','explain_again','example','why_wrong','summarize','compare','translate','off_topic','other']).nullish(),
   exercise: questionSchema.optional(),
 });
 export type TutorResponse = z.infer<typeof tutorResponseSchema>;
