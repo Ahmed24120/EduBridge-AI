@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { Section } from '../shared/models';
 import { AdaptationClient } from './adaptation-client';
-import { AI_FETCH, AiApi, AiError } from './ai-api';
+import { AI_FETCH, AiApi, AiError, OFFLINE_MESSAGE } from './ai-api';
+import { ConnectivityService, PROBE_FETCH } from './connectivity.service';
 
 describe('AiApi and AdaptationClient', () => {
   let fetchMock: Mock<typeof fetch>;
@@ -53,6 +54,37 @@ describe('AiApi and AdaptationClient', () => {
     // A gateway page that is not ours: generic message, never the raw body.
     fetchMock.mockResolvedValueOnce(new Response('<html>Bad gateway</html>', { status: 502 }));
     expect((await failure()).message).toBe('The AI service is not available right now. You can still use a demo lesson.');
+  });
+
+  it('offline mode: no connection → « offline » at once and no request; a drop during the request is checked, and the AI being down alone stays « unavailable »', async () => {
+    const probe = vi.fn(async () => new Response(JSON.stringify({ application: 'EduBridge AI' }), { status: 200 }));
+    TestBed.overrideProvider(PROBE_FETCH, { useValue: probe as unknown as typeof fetch });
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    window.dispatchEvent(new Event('offline')); // the service reads the browser state when it starts
+    TestBed.inject(ConnectivityService);
+    window.dispatchEvent(new Event('offline'));
+    expect(await failure()).toMatchObject({ kind: 'offline', message: OFFLINE_MESSAGE });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(OFFLINE_MESSAGE).toBe("You're offline. Try again when you're back online.");
+
+    // The connection drops during the request.
+    onLine.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    await new Promise((r) => setTimeout(r));
+    fetchMock.mockImplementationOnce(async () => {
+      onLine.mockReturnValue(false);
+      window.dispatchEvent(new Event('offline'));
+      throw new TypeError('Failed to fetch');
+    });
+    expect(await failure()).toMatchObject({ kind: 'offline' });
+
+    // Online, only the AI cannot be reached.
+    onLine.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    await new Promise((r) => setTimeout(r));
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(await failure()).toMatchObject({ kind: 'unavailable', message: "We couldn't reach the AI. Your text is safe." });
+    onLine.mockRestore();
   });
 
   it('rejects an answer that does not match the schema', async () => {

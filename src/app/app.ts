@@ -4,10 +4,11 @@ import { filter } from 'rxjs';
 import { ReadingSettingsService } from './core/reading-settings.service';
 import { ThemeService } from './core/theme.service';
 import { AppBar } from './layout/app-bar';
+import { ConnectionBanner } from './layout/connection-banner';
 import { currentPath } from './layout/route-path';
 
 @Component({
-  imports: [RouterOutlet, AppBar],
+  imports: [RouterOutlet, AppBar, ConnectionBanner],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

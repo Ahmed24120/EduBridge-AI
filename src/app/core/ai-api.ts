@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
+import { ConnectivityService } from './connectivity.service';
 
 /**
  * Base URL of the Supabase Edge Functions (analyze-lesson, adapt-section).
@@ -19,7 +20,7 @@ export const AI_FETCH = new InjectionToken<typeof fetch>('AI_FETCH', {
  * What went wrong, in words a student understands. The screens never show raw technical errors:
  * they show `message` and offer the demo lessons.
  */
-export type AiErrorKind = 'too-short' | 'busy' | 'refused' | 'unavailable';
+export type AiErrorKind = 'too-short' | 'busy' | 'refused' | 'unavailable' | 'offline';
 
 export class AiError extends Error {
   constructor(
@@ -35,6 +36,8 @@ const UNAVAILABLE = 'The AI service is not available right now. You can still us
 export const CANCELLED = 'Stopped.';
 /** v3 (PLAN-V3 §4.7): the same calm words everywhere, with the way out. */
 export const LIMIT_MESSAGE = "You've reached the limit for now. Try again in a few minutes. Demo lessons still work.";
+/** The device has no connection (airplane mode, no Wi-Fi): the text typed is kept, nothing is lost. */
+export const OFFLINE_MESSAGE = "You're offline. Try again when you're back online.";
 export const NETWORK_MESSAGE = "We couldn't reach the AI. Your text is safe.";
 
 /** Calls one Edge Function, with a time limit, and turns every failure into an AiError. */
@@ -42,6 +45,7 @@ export const NETWORK_MESSAGE = "We couldn't reach the AI. Your text is safe.";
 export class AiApi {
   private readonly baseUrl = inject(AI_FUNCTIONS_URL);
   private readonly fetchFn = inject(AI_FETCH);
+  private readonly connectivity = inject(ConnectivityService);
 
   async post<T>(
     fn: string,
@@ -51,8 +55,10 @@ export class AiApi {
     cancel?: AbortSignal,
   ): Promise<T> {
     let response: Response;
+    // No connection at all: no request, no waiting for a time limit.
+    if (this.connectivity.browserOffline()) throw new AiError('offline', OFFLINE_MESSAGE);
+    const timeout = AbortSignal.timeout(timeoutMs);
     try {
-      const timeout = AbortSignal.timeout(timeoutMs);
       response = await this.fetchFn(`${this.baseUrl}/${fn}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -61,7 +67,11 @@ export class AiApi {
       });
     } catch {
       if (cancel?.aborted) throw new AiError('refused', CANCELLED);
-      // Offline, blocked, or too slow.
+      // Too slow: the connection exists, the service is slow.
+      if (timeout.aborted) throw new AiError('unavailable', NETWORK_MESSAGE);
+      // The connection dropped during the request, or the AI cannot be reached: check our own site.
+      this.connectivity.networkFailed();
+      if (this.connectivity.browserOffline()) throw new AiError('offline', OFFLINE_MESSAGE);
       throw new AiError('unavailable', NETWORK_MESSAGE);
     }
 

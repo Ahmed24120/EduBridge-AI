@@ -1,0 +1,16 @@
+<div class="connection" role="status">
+  @if (connection.offline()) {
+    <p class="connection__line connection__line--offline text-label-lg">
+      <app-icon name="error" size="24px" />
+      <span>
+        You're offline. You can review what's saved on this device.
+        <a class="connection__link" routerLink="/review">Go to Review</a>
+      </span>
+    </p>
+  } @else if (connection.backOnline()) {
+    <p class="connection__line text-label-lg">
+      <app-icon name="check-circle" size="24px" />
+      <span>You're back online.</span>
+    </p>
+  }
+</div>
