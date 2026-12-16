@@ -5,6 +5,7 @@ import { AiApi, AiError } from './ai-api';
 import { historyOf, MistakeNotebook, SavedMistake } from './mistake-notebook';
 import { ResumeStore } from './resume-store';
 import { documentLessons, documentSchema } from './study-document';
+import { otherScript, rank } from './lesson-search';
 import {
   ContextualTutorRequest,
   Lesson,
@@ -37,58 +38,67 @@ const overflow = () =>
     'This context is too long. Start a new conversation or select a shorter section.',
   );
 
-function tokens(text: string): Set<string> {
-  return new Set(
-    (text.toLowerCase().match(/[\p{L}\d]+/gu) ?? []).filter(
-      (w) =>
-        w.length > 2 &&
-        ![
-          'how',
-          'the',
-          'what',
-          'why',
-          'does',
-          'that',
-          'this',
-          'les',
-          'des',
-          'que',
-          'est',
-          'une',
-          'dans',
-          'pour',
-          'من',
-          'هذا',
-        ].includes(w),
-    ),
-  );
+/** At most this many characters of course text per question (PLAN-V3 §4.5): the request stays small. */
+export const CONTEXT_BUDGET = 12_000;
+const EXCERPT_MAX = 2_000;
+
+interface Passage {
+  sectionId: string;
+  paragraph: number;
+  text: string;
+  page?: number;
 }
+
+const excerptOf = (p: Passage): Excerpt => ({
+  sectionId: p.sectionId,
+  paragraph: p.paragraph,
+  text: p.text.length > EXCERPT_MAX ? p.text.slice(0, EXCERPT_MAX) : p.text,
+  page: p.page,
+});
 
 function retrieve(focus: TutorFocus, message: string): Excerpt[] {
   const { lesson, sectionId } = focus;
   const current = lesson.sections.find((s) => s.id === sectionId);
   if (!current) throw unavailable();
-  const words = tokens(message);
-  const score = (text: string) => [...tokens(text)].filter((w) => words.has(w)).length;
-  const currentScore = score(current.paragraphs.join(' '));
-  const expand =
-    /compare|contrast|other section|previous|next section|autre|précédent|قارن|السابق/iu.test(
-      message,
-    );
-  const ranked: { excerpt: Excerpt; score: number }[] = [];
-  const consider = (id: string, paragraph: number, text: string, page?: number | null) => {
-    if (current.paragraphs.includes(text)) return;
-    const relevance = score(text);
-    if (relevance && (expand || relevance > currentScore)) {
-      ranked.push({
-        score: relevance,
-        excerpt: { sectionId: id, paragraph, text, page: page ?? undefined },
-      });
-    }
+  const index = lesson.sections.indexOf(current);
+  const neighbour = (direction: -1 | 1): Passage | null => {
+    const adjacent = lesson.sections[index + direction];
+    if (!adjacent?.paragraphs.length) return null;
+    const paragraph = direction < 0 ? adjacent.paragraphs.length - 1 : 0;
+    return { sectionId: adjacent.id, paragraph, text: adjacent.paragraphs[paragraph], page: adjacent.pages?.[paragraph] ?? undefined };
   };
+  const results: Excerpt[] = [];
+  const add = (p: Passage | null) => {
+    if (p && results.length < 3 && !results.some((e) => e.text === p.text) && !current.paragraphs.includes(p.text))
+      results.push(excerptOf(p));
+  };
+
+  // An explicit request for a neighbouring section can lack search terms.
+  const direction = /previous|précédent|السابق/iu.test(message)
+    ? -1
+    : /next section|suivant|التالي/iu.test(message)
+      ? 1
+      : 0;
+  if (direction) {
+    const adjacent = neighbour(direction);
+    if (!adjacent) throw unavailable();
+    add(adjacent);
+  }
+
+  // A question in another script than the lesson: word search cannot match. Send the two
+  // neighbouring sections and let the model bridge the languages.
+  if (otherScript(message, current.paragraphs.join(' '))) {
+    add(neighbour(-1));
+    add(neighbour(1));
+    return results;
+  }
+
+  const candidates: Passage[] = [];
   for (const section of lesson.sections) {
     if (section.id !== sectionId)
-      section.paragraphs.forEach((text, i) => consider(section.id, i, text, section.pages?.[i]));
+      section.paragraphs.forEach((text, i) =>
+        candidates.push({ sectionId: section.id, paragraph: i, text, page: section.pages?.[i] ?? undefined }),
+      );
   }
   // Only the chosen lesson of a long document is eligible, even if another lesson uses the same terms.
   if (lesson.documentId && lesson.documentLesson !== undefined) {
@@ -100,39 +110,30 @@ function retrieve(focus: TutorFocus, message: string): Excerpt[] {
         const original = documentLessons(doc.source)[lesson.documentLesson];
         original?.text.split(/\n\s*\n/).forEach((p, i) => {
           const pages = original.pages.filter((page) => page.text.includes(p));
-          consider('source', i, p, pages.length === 1 ? pages[0].number : undefined);
+          candidates.push({ sectionId: 'source', paragraph: i, text: p, page: pages.length === 1 ? pages[0].number : undefined });
         });
       }
     } catch {
       /* The full active section remains available. */
     }
   }
-  // An explicit request for a neighbouring section can lack search terms.
-  const direction = /previous|précédent|السابق/iu.test(message)
-    ? -1
-    : /next section|suivant|التالي/iu.test(message)
-      ? 1
-      : 0;
-  if (direction) {
-    const adjacent = lesson.sections[lesson.sections.indexOf(current) + direction];
-    if (!adjacent) throw unavailable();
-    const paragraph = direction < 0 ? adjacent.paragraphs.length - 1 : 0;
-    ranked.unshift({
-      score: Infinity,
-      excerpt: {
-        sectionId: adjacent.id,
-        paragraph,
-        text: adjacent.paragraphs[paragraph],
-        page: adjacent.pages?.[paragraph] ?? undefined,
-      },
-    });
-  }
-  const results: Excerpt[] = [];
-  for (const candidate of ranked.sort((a, b) => b.score - a.score)) {
-    if (!results.some((e) => e.text === candidate.excerpt.text)) results.push(candidate.excerpt);
-    if (results.length === 3) break;
-  }
+  const expand =
+    /compare|contrast|other section|autre|قارن/iu.test(message);
+  const whole: Passage = { sectionId, paragraph: 0, text: current.paragraphs.join(' ') };
+  const [mine, ...others] = rank(message, [whole, ...candidates], (p) => p.text);
+  others
+    .filter((r) => !current.paragraphs.includes(r.item.text) && r.score >= 0.5 && (expand || r.score > mine.score))
+    .sort((a, b) => b.score - a.score)
+    .forEach((r) => add(r.item));
   return results;
+}
+
+/** Drops the least useful excerpts until section + excerpts + plan fit in the budget. */
+function withinBudget(section: string, excerpts: Excerpt[], plan: string[]): Excerpt[] {
+  const kept = [...excerpts];
+  const size = () => section.length + plan.join('').length + kept.reduce((n, e) => n + e.text.length, 0);
+  while (kept.length && size() > CONTEXT_BUDGET) kept.pop();
+  return kept;
 }
 
 export function buildContext(
@@ -146,6 +147,8 @@ export function buildContext(
   const { lesson, sectionId, item } = focus;
   const section = lesson.sections.find((s) => s.id === sectionId);
   if (!section?.paragraphs.length) throw unavailable();
+  // The titles of the bites, so the tutor can answer « what is this lesson about? » or point to a bite.
+  const plan = lesson.sections.map((s, i) => `${i + 1}. ${s.title}`.slice(0, 200)).slice(0, 40);
   const attempts = item ? historyOf(item) : [];
   const latestVariant = responseMode !== 'test' ? attempts.at(-1)?.variant : undefined;
   const question = latestVariant ?? item?.question;
@@ -171,7 +174,8 @@ export function buildContext(
     documentId: lesson.documentId,
     currentSectionId: sectionId,
     currentSectionContent: section.paragraphs.join('\n\n'),
-    relevantOriginalExcerpts: retrieve(focus, studentMessage),
+    relevantOriginalExcerpts: withinBudget(section.paragraphs.join('\n\n'), retrieve(focus, studentMessage), plan),
+    lessonPlan: plan,
     currentQuestion: question?.prompt,
     questionId: question?.id,
     objective: question?.objective,

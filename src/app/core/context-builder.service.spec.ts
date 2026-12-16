@@ -8,6 +8,23 @@ import { Conversations } from './conversations';
 
 describe('context retrieval', () => {
   beforeEach(() => localStorage.clear());
+  it('v3: sends the plan, falls back to the neighbours for a question in another script, stays in budget', () => {
+    const water = getDemoLesson('water-cycle')!;
+    const ar = water.sections.map((s, i) => ({
+      ...s,
+      paragraphs: s.adaptations.LANGUAGE!.translations.find((t) => t.lang === 'ar')!.paragraphs,
+      title: ['التبخر', 'التكاثف', 'الهطول', 'التجمع'][i],
+    }));
+    const arabic = { ...water, language: 'ar' as const, sections: ar };
+    const focus = { lesson: arabic, sectionId: ar[1].id };
+    const body = buildContext(focus, 'c', "Qu'est-ce que l'évaporation ?", 'fr', 'lesson', []);
+    expect(body.lessonPlan).toEqual(['1. التبخر', '2. التكاثف', '3. الهطول', '4. التجمع']);
+    expect(body.relevantOriginalExcerpts.map((e) => e.sectionId)).toEqual([ar[0].id, ar[2].id]);
+    const big = { ...water, sections: water.sections.map((s) => ({ ...s, paragraphs: s.paragraphs.map((p) => (p + ' ').repeat(15)) })) };
+    const wide = buildContext({ lesson: big, sectionId: big.sections[0].id }, 'c', 'Compare evaporation, condensation, rain and collection', 'en', 'lesson', []);
+    const size = wide.currentSectionContent.length + wide.relevantOriginalExcerpts.reduce((n, e) => n + e.text.length, 0);
+    expect(size).toBeLessThanOrEqual(12_000);
+  });
   it('uses the active bite, preserves the mistake, and only adds relevant excerpts', async () => {
     const service = TestBed.inject(ContextBuilderService);
     const flow = TestBed.inject(LessonFlowService);

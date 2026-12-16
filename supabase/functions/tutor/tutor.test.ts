@@ -46,6 +46,20 @@ describe('tutor', () => {
     expect(JSON.parse(llm.requests[0].user).studentMessage).toBe(input.studentMessage);
     expect(store.cache.size).toBe(0);
   });
+  it('v3: keeps the prompt rules, passes the lesson plan and returns the intent', async () => {
+    const { result, llm } = await run(
+      [{ ...reply, intent: 'explain_again' }],
+      { ...input, lessonPlan: ['1. Evaporation', '2. Condensation'] },
+    );
+    for (const rule of ['at most 90 words', 'concrete example', 'exact short substring', 'say so plainly', 'Decline off-topic', 'different explanation on follow-up', 'gently'])
+      expect(llm.requests[0].system).toContain(rule);
+    expect(JSON.parse(llm.requests[0].user).lessonPlan).toEqual(['1. Evaporation', '2. Condensation']);
+    expect((await result.json()).reply.intent).toBe('explain_again');
+  });
+  it('still accepts an older request without a plan, and an answer without intent', async () => {
+    const { result } = await run([reply]);
+    expect((await result.json()).reply.intent).toBeUndefined();
+  });
   it('bounds malformed outputs and fabricated references', async () => {
     const { result, llm } = await run([
       { ...reply, answer: '' },
