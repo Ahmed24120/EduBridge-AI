@@ -1,10 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { BACK_ONLINE_MS, ConnectivityService, PROBE_DELAYS_S, PROBE_FETCH } from './connectivity.service';
 
+/** A reply of our own site, without a real body stream: how many ticks a real Response needs differs between Node versions. */
+const ourSite = () => ({ ok: true, status: 200, json: async () => ({ application: 'EduBridge AI', channel: 'pages', revision: 1 }) }) as unknown as Response;
+/** What a captive portal answers: 200 with a page that is not ours (not JSON). */
+const portalPage = () =>
+  ({
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw new SyntaxError('Unexpected token < in JSON');
+    },
+  }) as unknown as Response;
+
 describe('ConnectivityService (offline mode)', () => {
   let onLine: boolean;
   let probe: ReturnType<typeof vi.fn>;
-  const ours = () => new Response(JSON.stringify({ application: 'EduBridge AI', channel: 'pages', revision: 1 }), { status: 200 });
+  const ours = ourSite;
 
   const start = () => {
     TestBed.configureTestingModule({ providers: [{ provide: PROBE_FETCH, useValue: probe as unknown as typeof fetch }] });
@@ -12,7 +24,7 @@ describe('ConnectivityService (offline mode)', () => {
   };
   const event = (name: 'online' | 'offline') => window.dispatchEvent(new Event(name));
   const settle = async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
+    for (let i = 0; i < 40; i++) await Promise.resolve();
   };
 
   beforeEach(() => {
@@ -57,7 +69,7 @@ describe('ConnectivityService (offline mode)', () => {
 
   it('« online » that is not real (captive portal, no internet): the check fails, the state is offline, and it tries again with a growing wait', async () => {
     const service = start();
-    probe.mockImplementation(async () => new Response('<html>Sign in to the Wi-Fi</html>', { status: 200 })); // not ours
+    probe.mockImplementation(async () => portalPage()); // not ours
     service.networkFailed();
     await settle();
     expect(service.offline()).toBe(true);
