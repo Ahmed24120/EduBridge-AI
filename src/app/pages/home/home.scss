@@ -125,3 +125,36 @@
     margin: 0;
   }
 }
+
+// v3 (DESIGN.md « Shell adaptatif »): from 1024px, two columns. Start: bring your own lesson and
+// how it works. End: continue, review, demo lessons. Phones keep the DOM order (next action first).
+@media (min-width: 1024px) {
+  .learn {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
+    column-gap: var(--space-5);
+    row-gap: var(--space-4);
+    max-width: 1200px;
+
+    > .page-header {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .learn__start {
+    grid-column: 1;
+    grid-row: span 3;
+  }
+
+  .how {
+    grid-column: 1;
+  }
+
+  .learn__resume,
+  .learn__review,
+  .learn__demos {
+    grid-column: 2;
+  }
+}

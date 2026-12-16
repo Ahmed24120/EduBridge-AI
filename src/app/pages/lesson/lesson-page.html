@@ -1,4 +1,40 @@
 @if (flow.lesson(); as lesson) {
+  <div class="lesson-layout">
+  <!-- v3: plan of the bites. A column from 1024px; a closed « Lesson plan » panel below. -->
+  <aside class="lesson-plan" aria-label="Lesson plan">
+    <details class="lesson-plan__box" [open]="wide()">
+      <summary class="lesson-plan__summary text-label-lg">
+        Lesson plan
+        @if (flow.progress(); as progress) {
+          <span class="text-muted">· Bite {{ progress.current }} of {{ progress.total }}</span>
+        }
+        <span class="lesson-plan__chevron" aria-hidden="true">▾</span>
+      </summary>
+      <p class="lesson-plan__heading text-label-lg">Lesson plan</p>
+      @if (part(); as p) {
+        <p class="text-label-sm text-muted">Part {{ p.index + 1 }} of {{ p.count }}</p>
+      }
+      <ol class="lesson-plan__list">
+        @for (bite of lesson.sections; track bite.id; let i = $index) {
+          <li class="lesson-plan__item" [class.is-done]="biteState(i) === 'done'" [class.is-current]="biteState(i) === 'current'" [attr.aria-current]="biteState(i) === 'current' ? 'step' : null">
+            <span class="lesson-plan__mark" aria-hidden="true">
+              @if (biteState(i) === 'done') {
+                <app-icon name="check-circle" size="20px" />
+              } @else if (biteState(i) === 'current') {
+                <app-icon name="arrow-forward" size="20px" />
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="lesson-plan__text">
+              <span [attr.lang]="lesson.language" dir="auto">{{ bite.title }}</span>
+              <span class="text-label-sm text-muted">{{ biteState(i) === 'done' ? 'Done' : biteState(i) === 'current' ? 'Now' : 'To do' }}</span>
+            </span>
+          </li>
+        }
+      </ol>
+    </details>
+  </aside>
   <div class="page lesson">
     <header class="lesson__header">
       <div class="study-actions">
@@ -38,6 +74,7 @@
     } @else if (flow.phase() === 'map') {
       <app-lesson-map />
     }
+  </div>
   </div>
   <app-word-bubble-host />
 }

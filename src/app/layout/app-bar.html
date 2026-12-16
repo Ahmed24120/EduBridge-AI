@@ -1,4 +1,4 @@
-<nav aria-label="Primary" class="app-bar">
+<header class="app-bar">
   <div class="app-bar__inner">
     <a routerLink="/" class="app-bar__brand">
       <svg class="app-bar__logo" width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
@@ -24,20 +24,22 @@
       <span class="text-title-lg">EduBridge AI</span>
     </a>
 
-    <ul class="app-bar__list">
-      @for (item of items; track item.path) {
-        <li>
-          <a
-            [routerLink]="item.path"
-            class="app-bar__link"
-            [class.is-current]="isCurrent(item)"
-            [attr.aria-current]="isCurrent(item) ? 'page' : null"
-          >
-            <span class="app-bar__icon"><app-icon [name]="item.icon" size="24px" /></span>
-            <span class="app-bar__label">{{ item.label }}</span>
-          </a>
-        </li>
-      }
-    </ul>
+    <nav aria-label="Primary" class="app-bar__nav">
+      <ul class="app-bar__list">
+        @for (item of items; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              class="app-bar__link"
+              [class.is-current]="isCurrent(item)"
+              [attr.aria-current]="isCurrent(item) ? 'page' : null"
+            >
+              <span class="app-bar__icon"><app-icon [name]="item.icon" size="24px" /></span>
+              <span class="app-bar__label">{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
   </div>
-</nav>
+</header>

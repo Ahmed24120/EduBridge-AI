@@ -1,10 +1,11 @@
-<div class="page settings">
+<div class="page page--grid settings">
   <header class="page-header">
     <h1 id="settings-title" class="text-headline-lg" tabindex="-1">Settings</h1>
     <p class="text-body-lg">How the text looks, and your language.</p>
   </header>
 
-  <section class="card settings__card" aria-labelledby="settings-title">
+  <section class="card settings__card" aria-labelledby="reading-title">
+    <h2 id="reading-title" class="text-title-lg">Reading</h2>
 
     <div class="settings__field">
       <div class="settings__label-row">
@@ -51,9 +52,20 @@
       <app-theme-switch />
     </div>
 
+
+
+    <div>
+      <button type="button" class="btn btn--secondary" (click)="reading.reset()">Reset text settings</button>
+    </div>
+  </section>
+
+  <section class="card settings__card" aria-labelledby="voice-title">
+    <h2 id="voice-title" class="text-title-lg">Voice</h2>
+    <p class="text-body-md text-muted">Listen to a sample. The speed and the voice you choose are used everywhere.</p>
+    <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
     <fieldset class="settings__field settings__fieldset">
       <legend class="text-title-md">Reading aloud speed</legend>
-      <p class="text-body-md text-muted">For the Listen buttons. Your browser's voice reads the text.</p>
+      <p class="text-body-md text-muted">For « Use device voice ». The online voice has its own speed in the player.</p>
       <div class="chip-group">
         @for (option of speechRates; track option.value) {
           <label class="chip">
@@ -69,7 +81,10 @@
         }
       </div>
     </fieldset>
+  </section>
 
+  <section class="card settings__card" aria-labelledby="language-title">
+    <h2 id="language-title" class="text-title-lg">Language</h2>
     <fieldset class="settings__field settings__fieldset">
       <legend class="text-title-md">My language</legend>
       <p class="text-body-md text-muted">
@@ -90,16 +105,6 @@
         }
       </div>
     </fieldset>
-
-    <div>
-      <button type="button" class="btn btn--secondary" (click)="reading.reset()">Reset text settings</button>
-    </div>
-  </section>
-
-  <section class="card settings__card" aria-labelledby="voice-title">
-    <h2 id="voice-title" class="text-title-lg">Voice</h2>
-    <p class="text-body-md text-muted">Listen to a sample. The speed and the voice you choose are used everywhere.</p>
-    <app-section-audio [preview]="true" label="Voice preview" block="voice-preview" [texts]="[]" lang="en" />
   </section>
   <section class="card settings__card" aria-labelledby="data-title">
     <h2 id="data-title" class="text-title-lg">Your data</h2>
