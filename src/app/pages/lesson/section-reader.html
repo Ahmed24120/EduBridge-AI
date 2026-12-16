@@ -25,7 +25,7 @@
   </div>
 
   <div class="reader__help">
-    <app-read-aloud [key]="speechKey()" [texts]="plainParagraphs()" [lang]="language()" label="Listen" />
+    <app-section-audio [block]="speechKey()" [texts]="plainParagraphs()" [lang]="language()" />
 
     <button
       type="button"
