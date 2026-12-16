@@ -200,31 +200,32 @@ async function run(browser, theme, width) {
     await target.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: join(work, name + '.png') });
   }
+  // v3 compact player: Listen → Pause → Resume, Start over, speed; read-only progress bar (no seeking).
+  const progress = async () =>
+    Number(await page.locator('.audio [role=progressbar]').getAttribute('aria-valuenow'));
   async function playback(lang) {
-    await button('Play').click();
-    await button('Forward 10 s').click();
-    await button('Back 10 s').click();
-    await page.getByLabel('Playback position').fill('35');
-    await page.locator('.audio mark').waitFor();
-    await button('Pause').click();
-    await button('Resume').waitFor();
-    assert.equal(languages.at(-1), lang);
-    const pos = await page.locator('.audio input[aria-label="Playback position"]').inputValue();
-    assert.ok(Number(pos) >= 34.9);
-    await page.reload();
-    await button('Resume').click();
+    await page.getByLabel('Playback speed').selectOption('2');
+    await page.getByRole('button', { name: /^(Listen|Resume)$/ }).click();
     await button('Pause').waitFor();
-    assert.ok(
-      Number(await page.locator('.audio input[aria-label="Playback position"]').inputValue()) >=
-        34.9,
+    await page.locator('.audio mark').waitFor();
+    await page.waitForFunction(
+      () => Number(document.querySelector('.audio [role=progressbar]').getAttribute('aria-valuenow')) >= 4,
     );
     await button('Pause').click();
     await button('Resume').waitFor();
+    assert.equal(languages.at(-1), lang);
+    const pos = await progress();
+    assert.ok(pos >= 4);
+    await page.reload();
+    await button('Resume').click();
+    await button('Pause').waitFor();
+    assert.ok((await progress()) >= pos - 0.5);
+    await button('Pause').click();
+    await button('Resume').waitFor();
     await capture('audio-' + lang, '.audio');
-    await button('Restart').click();
+    await button('Start over').click();
     await page.waitForFunction(
-      () =>
-        Number(document.querySelector('.audio input[aria-label="Playback position"]').value) < 2,
+      () => Number(document.querySelector('.audio [role=progressbar]').getAttribute('aria-valuenow')) < 2,
     );
     await button('Pause').click();
   }
@@ -265,7 +266,6 @@ async function run(browser, theme, width) {
   assert.ok(tutorRequests[0].previousExplanation);
   if (record) {
     await button('Listen to correction').click();
-    await button('Play').click();
     await button('Pause').click();
   }
   await scan('revision');
@@ -285,7 +285,6 @@ async function run(browser, theme, width) {
   await page.locator('.tutor-turn').nth(1).waitFor();
   if (record) {
     await button('Listen to AI reply').last().click();
-    await button('Play').click();
     await button('Pause').click();
   }
   await scan('chat');
@@ -336,8 +335,8 @@ async function run(browser, theme, width) {
   }
   if (record) assert.deepEqual(languages, ['en', 'en', 'en', 'ar', 'fr']);
   await page.goto(root + '/settings');
-  await page.locator('.audio details select').first().waitFor();
-  await page.getByText('3 voices available').waitFor();
+  await button('More audio options').click();
+  await page.waitForFunction(() => document.querySelectorAll('#audio-menu select option').length >= 2);
   await scan('voice-settings');
   await page.close();
   console.log(theme, width, 'OK');

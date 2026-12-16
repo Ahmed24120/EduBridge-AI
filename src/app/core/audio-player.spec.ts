@@ -4,11 +4,17 @@ import { AUDIO_ELEMENT, AudioPlayer, NARRATOR } from './audio-player';
 describe('section media clock', () => {
   const track = { key: 'water|s1', text: 'Water rises.', language: 'en' as const };
   const generate = vi.fn();
+  /** The player shares one element; its first play() is the silent unlock (data: URI), not a real start. */
   function media() {
+    const real: string[] = [];
     return {
+      real,
       currentTime: 0,
       duration: 65,
-      play: vi.fn().mockResolvedValue(undefined),
+      play: vi.fn(function (this: { src: string }) {
+        if (!this.src.startsWith('data:')) real.push(this.src);
+        return Promise.resolve();
+      }),
       pause: vi.fn(),
       src: '',
       onloadedmetadata: vi.fn(),
@@ -60,7 +66,7 @@ describe('section media clock', () => {
       player.switchLanguage(lang);
       await player.play();
       audio.onloadedmetadata();
-      expect(audio.play).toHaveBeenCalledOnce();
+      expect(audio.real).toHaveLength(1);
       audio.currentTime = 22.25;
       audio.ontimeupdate();
       player.pause();
@@ -127,10 +133,10 @@ describe('section media clock', () => {
     expect(generate.mock.calls[0][2].aborted).toBe(true);
     await start;
     await player.play();
-    const obsolete = audio;
+    const obsolete = audio.onloadedmetadata;
     player.open({ ...track, key: 'other' });
-    obsolete.onloadedmetadata();
-    expect(obsolete.play).not.toHaveBeenCalled();
+    obsolete();
+    expect(audio.real).toHaveLength(0);
   });
 
   it('avoids restoring incompatible text, voices or recording identities', async () => {
@@ -152,10 +158,11 @@ describe('section media clock', () => {
       cues: [],
       stored: true,
     });
+    const plays = audio.real.length;
     await player.play();
     audio.onloadedmetadata();
     expect(audio.currentTime).toBe(0);
-    expect(audio.play).not.toHaveBeenCalled();
+    expect(audio.real).toHaveLength(plays);
   });
 
   it('checks the real duration and tracks only the current measured sentence', async () => {
@@ -172,7 +179,7 @@ describe('section media clock', () => {
     });
     await player.play();
     audio.onloadedmetadata();
-    expect(audio.play).not.toHaveBeenCalled();
+    expect(audio.real).toHaveLength(0);
     expect(player.notice()).toContain('Piper');
     await player.play();
     player.seek(3);
@@ -199,5 +206,48 @@ describe('section media clock', () => {
     audio.duration = 3;
     audio.onloadedmetadata();
     expect(audio.currentTime).toBe(0);
+  });
+  it('unlocks one shared element inside the click, before the recording arrives', async () => {
+    let finish!: (v: unknown) => void;
+    generate.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const pending = player.play();
+    // Synchronous part of the click: the silent sound was started on the shared element.
+    expect(audio.play).toHaveBeenCalledOnce();
+    expect(audio.src).toMatch(/^data:audio\/wav/);
+    expect(player.state()).toBe('preparing');
+    finish({ data: new Blob(['mp3']), key: 'mock', provider: 'gemini', cues: [], segments: [], stored: true });
+    await pending;
+    audio.onloadedmetadata();
+    expect(audio.real).toEqual(['blob:test']);
+    expect(player.state()).toBe('playing');
+  });
+  it('shows "ready" instead of an error when the browser refuses to start on its own', async () => {
+    await player.play();
+    audio.play.mockImplementationOnce(() => Promise.reject(new DOMException('No gesture', 'NotAllowedError')));
+    audio.onloadedmetadata();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(player.error()).toBe('');
+    expect(player.blocked()).toBe(true);
+    expect(player.state()).toBe('ready');
+    await player.play();
+    expect(player.state()).toBe('playing');
+    expect(player.blocked()).toBe(false);
+  });
+  it('Pause then Play resumes at the same second, Start over plays from zero', async () => {
+    await player.play();
+    audio.onloadedmetadata();
+    audio.currentTime = 12.5;
+    audio.ontimeupdate();
+    player.pause();
+    expect(player.state()).toBe('paused');
+    await player.play();
+    expect(audio.currentTime).toBe(12.5);
+    expect(player.state()).toBe('playing');
+    player.pause();
+    player.restart();
+    expect(audio.currentTime).toBe(0);
+    expect(player.playing()).toBe(true);
+    expect(generate).toHaveBeenCalledOnce();
   });
 });

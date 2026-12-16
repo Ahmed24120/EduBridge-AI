@@ -1,414 +1,152 @@
-@if (!active()) {
-  <button type="button" class="btn btn--secondary" (click)="activate()">
+@if (compact() && !active()) {
+  <button type="button" class="btn btn--secondary audio-listen" (click)="listenCompact()">
     <app-icon name="volume-up" />{{ label() }}
   </button>
 } @else {
-  <section class="study-stack audio" [attr.aria-label]="label()">
-    <div class="audio-head">
-      <strong class="text-title-md"><app-icon name="volume-up" />{{ label() }}</strong>
-      <span class="text-label-lg" dir="ltr"
-        >{{ time(player.position()) }} /
-        {{ player.duration() ? time(player.duration()) : '–:–' }}</span
-      >
-    </div>
-    @if (section()) {
-      <div class="study-actions" role="group" aria-label="Reading mode">
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [attr.aria-pressed]="mode() === 'original'"
-          [disabled]="preparing()"
-          (click)="chooseMode('original')"
-        >
-          Original
-        </button>
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [attr.aria-pressed]="mode() === 'simple'"
-          [disabled]="preparing()"
-          (click)="chooseMode('simple')"
-        >
-          {{ simple() ? 'Simple explanation' : 'Ask AI to simplify' }}
-        </button>
-        @if (terms().length) {
-          <button
-            type="button"
-            class="btn btn--secondary"
-            [attr.aria-pressed]="mode() === 'ideas'"
-            [disabled]="preparing()"
-            (click)="chooseMode('ideas')"
-          >
-            Key ideas
-          </button>
-        }
-      </div>
-      @if (!simple() && lesson()?.source !== 'demo') {
-        <p class="text-body-md">
-          Asking AI to simplify shares relevant course passages with the tutor.
-        </p>
-      }
-      @if (preparing()) {
-        <p role="status">Preparing a simpler explanation…</p>
-      }
-      @if (issue()) {
-        <p role="alert">{{ issue() }}</p>
-      }
-      @if (mode() === 'simple') {
-        <strong
-          >{{ simplified() ? 'AI explanation' : 'Prepared explanation' }} · separate from the
-          course</strong
-        >
-        <p dir="auto" [attr.lang]="lang()">{{ simple() }}</p>
-      } @else if (mode() === 'ideas') {
-        <p dir="auto" [attr.lang]="lang()">{{ terms().join(' · ') }}</p>
-      }
-    }
-    @if (preview()) {
-      @if (prefs().language === 'auto') {
-        <label
-          >Preview language
-          <select
-            class="study-select"
-            [value]="previewLanguage()"
-            (change)="previewLanguage.set($any($event.target).value)"
-          >
-            @for (l of languages; track l) {
-              <option [value]="l" [selected]="l === previewLanguage()">
-                {{ languageNames[l] }}
-              </option>
-            }
-          </select>
-        </label>
-      }
-      <p [attr.lang]="deviceLanguage()" dir="auto">{{ content()[0] }}</p>
-    }
-    @if (prepared()) {
-      <label
-        >Demo recording
+  <section class="audio" [attr.aria-label]="label()" [attr.aria-busy]="player.loading() || null">
+    @if (preview() && prefs().language === 'auto') {
+      <label class="audio-field"
+        >Preview language
         <select
           class="study-select"
-          [value]="edition()"
-          (change)="edition.set($any($event.target).value)"
+          [value]="previewLanguage()"
+          (change)="previewLanguage.set($any($event.target).value)"
         >
-          <option value="en">English · original</option>
-          <option value="fr">Français · traduction</option>
-          <option value="ar">العربية · ترجمة</option>
-          <option value="custom">Custom voice · original text</option>
-        </select>
-      </label>
-    }
-    @if (recorded()) {
-      <p class="text-body-md">Prepared with Piper · no text sent for synthesis.</p>
-    } @else if (prefs().provider === 'gemini') {
-      <p class="text-body-md">
-        The Gemini voice sends this passage to Google. Do not use it for personal information.
-      </p>
-    } @else if (prefs().provider === 'edge') {
-      <p class="text-body-md">
-        Edge sends this passage to Microsoft. Choose Piper to avoid online speech.
-      </p>
-    } @else {
-      <p class="text-body-md">
-        {{
-          local
-            ? 'Piper runs on this computer. No online voice is used.'
-            : 'Piper runs on the speech server. The passage goes to that server only.'
-        }}
-      </p>
-    }
-    @if (player.duration()) {
-      <input
-        type="range"
-        min="0"
-        step="0.1"
-        dir="ltr"
-        [max]="player.duration()"
-        [value]="player.position()"
-        aria-label="Playback position"
-        [attr.aria-valuetext]="time(player.position())"
-        (input)="player.seek(+$any($event.target).value)"
-      />
-    }
-    <div class="study-actions">
-      @if (player.playing() || player.loading()) {
-        <button type="button" class="btn skeuo-surface" (click)="player.pause()">
-          {{ player.loading() ? 'Cancel' : 'Pause' }}
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="btn skeuo-surface"
-          [disabled]="preparing()"
-          (click)="player.play()"
-        >
-          {{
-            player.error()
-              ? 'Retry'
-              : player.position() > 0
-                ? 'Resume'
-                : preview()
-                  ? 'Preview voice'
-                  : 'Play'
-          }}
-        </button>
-      }
-      @if (player.duration() || player.position()) {
-        <button
-          type="button"
-          class="btn btn--secondary"
-          [disabled]="player.loading()"
-          (click)="player.restart()"
-        >
-          Restart
-        </button>
-      }
-      @if (player.duration()) {
-        <button
-          type="button"
-          class="btn btn--secondary"
-          (click)="player.seek(player.position() - 10)"
-        >
-          Back 10 s
-        </button>
-        <button
-          type="button"
-          class="btn btn--secondary"
-          (click)="player.seek(player.position() + 10)"
-        >
-          Forward 10 s
-        </button>
-      }
-    </div>
-    <div role="status" class="text-label-lg">
-      @if (player.loading()) {
-        Generating audio…
-      } @else if (player.playing()) {
-        Playing
-      } @else if (player.position() > 0) {
-        {{ player.duration() ? 'Paused' : 'Saved position available' }}
-      } @else if (player.duration()) {
-        Audio ready
-      }
-      @if (player.notice()) {
-        <p>{{ player.notice() }}</p>
-      }
-      @if (player.voices()) {
-        <p class="text-label-sm">{{ player.voices() }}</p>
-      }
-    </div>
-    @if (player.error()) {
-      <p class="inline-error" role="alert">{{ player.error() }}</p>
-    }
-    @if (player.storageFailed() || player.preferences.failed()) {
-      <p role="status">Your browser may not save audio or progress.</p>
-    }
-    @if (player.sentence(); as sentence) {
-      <mark [attr.lang]="sentence.language" dir="auto" class="text-reading">{{
-        sentence.text
-      }}</mark>
-    }
-    @if (prefs().highlight && player.recording(); as record) {
-      @if (record.cues.length !== record.segments.length) {
-        <p>Only sentences with verified timing can be highlighted.</p>
-      }
-    }
-    <div class="study-actions">
-      <label
-        >Playback speed
-        <select
-          class="study-select"
-          [value]="player.rate()"
-          (change)="player.speed(+$any($event.target).value)"
-        >
-          @for (rate of rates; track rate) {
-            <option [value]="rate" [selected]="rate === player.rate()">{{ rate }}×</option>
+          @for (l of languages; track l) {
+            <option [value]="l" [selected]="l === previewLanguage()">{{ languageNames[l] }}</option>
           }
         </select>
       </label>
-      <label
-        >Volume
-        <input
-          type="range"
-          min="0"
-          max="100"
-          [value]="prefs().volume * 100"
-          (input)="player.configure({ volume: +$any($event.target).value / 100 })"
-        />
-      </label>
-    </div>
-    @if (recorded()) {
-      <label class="study-choice">
-        <input
-          type="checkbox"
-          [checked]="prefs().highlight"
-          (change)="player.configure({ highlight: !prefs().highlight })"
-        />
-        Highlight the current sentence
-      </label>
-    } @else {
-      <details
-        [open]="preview()"
-        (toggle)="expanded.set($any($event.target).open); expanded() && discover()"
-      >
-        <summary>Voice settings</summary>
-        @if (expanded()) {
-          <div class="study-stack">
-            <div class="study-actions">
-              <label
-                >Speech provider
-                <select
-                  class="study-select"
-                  [value]="prefs().provider"
-                  (change)="setProvider($any($event.target).value)"
-                >
-                  <option value="gemini">Gemini · natural voice, online</option>
-                  <option value="edge">Edge · online</option>
-                  <option value="piper">
-                    Piper · {{ local ? 'this computer' : 'server CPU' }}
-                  </option>
-                </select>
-              </label>
-              <label
-                >Voice language
-                <select
-                  class="study-select"
-                  [value]="player.language()"
-                  (change)="player.switchLanguage($any($event.target).value)"
-                >
-                  <option value="auto">Automatic</option>
-                  @for (l of languages; track l) {
-                    <option [value]="l" [selected]="player.language() === l">
-                      {{ languageNames[l] }}
-                    </option>
-                  }
-                </select>
-              </label>
-            </div>
-            <div role="status">
-              @if (checking()) {
-                Checking voices…
-              } @else if (source.unavailable()[prefs().provider]) {
-                {{
-                  prefs().provider !== 'piper'
-                    ? 'Online provider unavailable.'
-                    : 'Local provider unavailable or missing models.'
-                }}
-              } @else if (catalog()) {
-                {{ catalog()?.voices?.length }} voices available
-              }
-            </div>
-            <button
-              type="button"
-              class="btn btn--secondary"
-              (click)="discover(true)"
-              [disabled]="checking()"
-            >
-              Refresh voices
-            </button>
-            @if (catalog(); as provider) {
-              @for (group of choices(); track group.language) {
-                <label
-                  >Voice · {{ languageNames[group.language] }}
-                  <select
-                    class="study-select"
-                    [value]="group.selected"
-                    [disabled]="!group.choices.length"
-                    (change)="voice(group.language, $any($event.target).value)"
-                  >
-                    <option value="">
-                      {{ group.choices.length ? 'Automatic voice' : 'No voice available' }}
-                    </option>
-                    @for (v of group.choices; track v.id) {
-                      <option [value]="v.id" [selected]="v.id === group.selected">
-                        {{ v.id }}{{ v.gender ? ' · ' + v.gender : '' }}
-                      </option>
-                    }
-                  </select>
-                </label>
-              }
-              <p>
-                Changing the voice or synthesis settings prepares a new recording. Playback speed
-                and volume work immediately.
-              </p>
-              @if (provider.rate) {
-                <label
-                  >Speaking rate · {{ prefs().rate }}%
-                  <input
-                    type="range"
-                    min="70"
-                    max="140"
-                    step="5"
-                    [value]="prefs().rate"
-                    (change)="player.configure({ rate: +$any($event.target).value })"
-                  />
-                </label>
-              }
-              @if (provider.pitch) {
-                <label
-                  >Pitch · {{ prefs().pitch }} Hz
-                  <input
-                    type="range"
-                    min="-30"
-                    max="30"
-                    step="5"
-                    [value]="prefs().pitch"
-                    (change)="player.configure({ pitch: +$any($event.target).value })"
-                  />
-                </label>
-              } @else {
-                <p>Pitch adjustment is unavailable for Piper.</p>
-              }
-              @if (provider.gain) {
-                <label
-                  >Recording volume · {{ prefs().gain + 100 }}%
-                  <input
-                    type="range"
-                    min="-50"
-                    max="0"
-                    step="5"
-                    [value]="prefs().gain"
-                    (change)="player.configure({ gain: +$any($event.target).value })"
-                  />
-                </label>
-              }
-            }
-            <label class="study-choice"
-              ><input
-                type="checkbox"
-                [checked]="prefs().highlight"
-                (change)="player.configure({ highlight: !prefs().highlight })"
-              />
-              Highlight the current sentence</label
-            >
-            <div class="study-actions">
-              <button type="button" class="btn btn--secondary" (click)="defaults()">
-                Reset voice settings
-              </button>
-              @if (preview()) {
-                <button type="button" class="btn btn--secondary" (click)="clear()">
-                  Clear saved audio and positions
-                </button>
-              }
-            </div>
-            @if (status()) {
-              <p role="status">{{ status() }}</p>
-            }
-          </div>
-        }
-      </details>
+      <p class="audio-sample" [attr.lang]="deviceLanguage()" dir="auto">{{ content()[0] }}</p>
     }
-    @if (!preview()) {
-      <p class="text-body-md">
-        Device voice depends on your browser. Seeking and saved playback positions require generated
-        audio.
-      </p>
-      <app-read-aloud
-        [key]="block()"
-        [texts]="content()"
-        [lang]="deviceLanguage()"
-        label="Listen with device voice · fallback"
-      />
+
+    <div class="audio-row">
+      <button type="button" class="btn btn--secondary audio-play" (click)="toggle()">
+        <app-icon [name]="player.playing() ? 'pause' : 'play-arrow'" />{{ playLabel() }}
+      </button>
+      <div
+        class="audio-progress"
+        role="progressbar"
+        aria-label="Audio progress"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="player.duration() || 0"
+        [attr.aria-valuenow]="player.position()"
+        [attr.aria-valuetext]="
+          time(player.position()) + ' of ' + (player.duration() ? time(player.duration()) : 'unknown')
+        "
+      >
+        <span class="audio-progress__fill" [style.inline-size.%]="percent()"></span>
+      </div>
+      <span class="audio-time text-label-lg" dir="ltr" aria-hidden="true"
+        >{{ time(player.position()) }} / {{ player.duration() ? time(player.duration()) : '–:–' }}</span
+      >
+      <select
+        class="study-select audio-speed"
+        aria-label="Playback speed"
+        [value]="player.rate()"
+        (change)="player.speed(+$any($event.target).value)"
+      >
+        @for (rate of rates; track rate) {
+          <option [value]="rate" [selected]="rate === player.rate()">{{ rate }}×</option>
+        }
+      </select>
+      @if (player.duration() || player.position()) {
+        <button type="button" class="btn btn--secondary" [disabled]="player.loading()" (click)="player.restart()">
+          <app-icon name="replay" />Start over
+        </button>
+      }
+      <button
+        #menuButton
+        type="button"
+        class="btn btn--secondary audio-more"
+        aria-label="More audio options"
+        aria-controls="audio-menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <app-icon name="more-horiz" />
+      </button>
+    </div>
+
+    <p class="audio-status text-label-lg" role="status">
+      @switch (player.state()) {
+        @case ('preparing') {
+          Preparing audio…
+        }
+        @case ('ready') {
+          {{ player.blocked() ? 'Ready · press Play' : 'Ready' }}
+        }
+        @case ('playing') {
+          Playing
+        }
+        @case ('paused') {
+          Paused
+        }
+      }
+      @if (player.notice()) {
+        {{ player.notice() }}
+      }
+    </p>
+    @if (player.error()) {
+      <p class="inline-error text-body-md" role="alert"><app-icon name="error" size="24px" />{{ player.error() }}</p>
+    }
+    @if (player.sentence(); as sentence) {
+      <mark [attr.lang]="sentence.language" dir="auto" class="text-reading">{{ sentence.text }}</mark>
+    }
+
+    @if (menuOpen()) {
+      <div id="audio-menu" class="audio-menu" role="group" aria-label="Audio options">
+        @if (prepared()) {
+          <label class="audio-field"
+            >Demo recording
+            <select class="study-select" [value]="edition()" (change)="chooseEdition($any($event.target).value)">
+              <option value="en">English · original</option>
+              <option value="fr">Français · traduction</option>
+              <option value="ar">العربية · ترجمة</option>
+              <option value="custom">Generated voice · original text</option>
+            </select>
+          </label>
+        }
+        @if (!recorded() && (local || prefs().provider !== 'gemini')) {
+          <!-- Development speech server (tts/) only: Gemini is the one provider of the public site. -->
+          <label class="audio-field"
+            >Voice provider
+            <select class="study-select" [value]="prefs().provider" (change)="setProvider($any($event.target).value)">
+              <option value="gemini">Gemini · online</option>
+              <option value="edge">Edge · online</option>
+              <option value="piper">Piper · {{ local ? 'this computer' : 'server CPU' }}</option>
+            </select>
+          </label>
+        }
+        @if (!recorded()) {
+          <label class="audio-field"
+            >Voice
+            <select class="study-select" [value]="selectedVoice()" (change)="voice($any($event.target).value)">
+              <option value="">Automatic voice</option>
+              @for (v of voiceChoices(); track v.id) {
+                <option [value]="v.id" [selected]="v.id === selectedVoice()">{{ v.id }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (!preview()) {
+          <app-read-aloud [key]="block()" [texts]="content()" [lang]="deviceLanguage()" label="Use device voice" />
+        }
+        <p class="text-body-md text-muted">
+          {{
+            recorded()
+              ? 'Prepared recording: no text is sent for this audio.'
+              : prefs().provider === 'gemini'
+                ? "Audio is made by Google's Gemini. Do not use it for personal information."
+                : prefs().provider === 'edge'
+                  ? 'Audio is made by Microsoft Edge online. Do not use it for personal information.'
+                  : 'Audio is made by Piper on the speech server.'
+          }}
+        </p>
+        @if (player.storageFailed() || player.preferences.failed()) {
+          <p class="text-body-md text-muted">This browser may not keep the audio or your place in it.</p>
+        }
+      </div>
     }
   </section>
 }

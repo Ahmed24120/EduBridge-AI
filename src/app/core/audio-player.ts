@@ -43,6 +43,13 @@ interface AudioPlaybackState {
   completed: boolean;
 }
 
+/**
+ * 30 ms of silent WAV. Playing it inside the click "unlocks" the shared element: Safari then lets the same
+ * element play the real recording later, after the asynchronous download.
+ */
+const SILENCE =
+  'data:audio/wav;base64,UklGRhQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YfAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=';
+
 // A compact synchronous index for a resume hint. Only the full SHA-256 recording key authorizes a seek.
 function index(track: Track, settings: VoiceSettings) {
   let hash = 2166136261;
@@ -76,6 +83,12 @@ export class AudioPlaybackService implements OnDestroy {
   readonly settings = this.preferences.values;
   readonly track = signal<Track | undefined>(undefined);
   readonly recording = signal<Recording | undefined>(undefined);
+  /** The one element of the app, created on the first Play and reused for every track. */
+  private element?: HTMLAudioElement;
+  private unlocked = false;
+  /** Bumped at each new track: events of an older track are ignored. */
+  private session = 0;
+  private url = '';
   private audio?: HTMLAudioElement;
   private request?: AbortController;
   private lastSaved = 0;
@@ -88,9 +101,27 @@ export class AudioPlaybackService implements OnDestroy {
   readonly playing = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
+  /** The browser refused to start playing on its own (Safari): one more press on Play is enough. */
+  readonly blocked = signal(false);
   readonly notice = signal('');
   readonly storageFailed = signal(false);
   readonly rate = computed(() => this.settings().playback);
+  /** idle → preparing → ready → playing ↔ paused; error only for a real failure. */
+  readonly state = computed(() =>
+    this.error()
+      ? 'error'
+      : this.loading()
+        ? 'preparing'
+        : this.playing()
+          ? 'playing'
+          : this.blocked()
+            ? 'ready'
+            : this.position() > 0
+              ? 'paused'
+              : this.duration()
+                ? 'ready'
+                : 'idle',
+  );
   readonly language = computed(() => this.settings().language);
   readonly sentence = computed(() => {
     const data = this.recording();
@@ -188,6 +219,10 @@ export class AudioPlaybackService implements OnDestroy {
     this.device.stop();
     this.error.set('');
     if (this.audio) return this.resume(this.audio);
+    // Everything up to the first await runs inside the click: unlock the element now.
+    const session = ++this.session;
+    const audio = this.media();
+    this.unlock(audio);
     const request = new AbortController();
     this.request = request;
     this.loading.set(true);
@@ -198,7 +233,7 @@ export class AudioPlaybackService implements OnDestroy {
         request.signal,
         this.saved?.providerId,
       );
-      if (request.signal.aborted) return;
+      if (request.signal.aborted || session !== this.session) return;
       const different = !!this.saved && this.saved.audioCacheKey !== asset.key;
       const fallback = !asset.bundled && asset.provider !== this.settings().provider;
       if (different) this.position.set(0);
@@ -211,13 +246,13 @@ export class AudioPlaybackService implements OnDestroy {
             ? 'The recording changed. Start from the beginning.'
             : '',
       );
-      const audio = this.create();
       this.audio = audio;
+      const current = () => session === this.session && audio === this.audio;
       this.timeout = setTimeout(() => {
-        if (audio === this.audio && this.loading()) this.fail('invalid');
+        if (current() && this.loading()) this.fail('invalid');
       }, 15000);
       audio.onloadedmetadata = () => {
-        if (audio !== this.audio || !this.loading()) return;
+        if (!current() || !this.loading()) return;
         clearTimeout(this.timeout);
         if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
           this.fail('invalid');
@@ -231,26 +266,27 @@ export class AudioPlaybackService implements OnDestroy {
           void this.resume(audio);
       };
       audio.ontimeupdate = () => {
-        if (audio !== this.audio || this.loading()) return;
+        if (!current() || this.loading()) return;
         this.position.set(audio.currentTime);
         if (Math.abs(this.lastSaved - audio.currentTime) >= 2) this.checkpoint();
       };
       audio.onpause = () => {
-        if (audio !== this.audio || !audio.paused) return;
+        if (!current() || !audio.paused) return;
         this.playing.set(false);
         this.checkpoint();
       };
       audio.onended = () => {
-        if (audio !== this.audio) return;
+        if (!current()) return;
         this.playing.set(false);
         this.checkpoint(true);
         this.position.set(0);
       };
       audio.onerror = () => {
-        if (audio === this.audio) this.fail('invalid');
+        if (current()) this.fail('invalid');
       };
       audio.preload = 'auto';
-      audio.src = URL.createObjectURL(asset.data);
+      this.url = URL.createObjectURL(asset.data);
+      audio.src = this.url;
     } catch (error) {
       if (!request.signal.aborted) this.fail(error instanceof Error ? error.message : 'offline');
     }
@@ -260,12 +296,28 @@ export class AudioPlaybackService implements OnDestroy {
     audio.playbackRate = this.rate();
     audio.volume = this.settings().volume;
     this.playing.set(true);
+    this.blocked.set(false);
     try {
       await audio.play();
     } catch {
       if (audio !== this.audio || !this.playing()) return;
+      // Not an error: the browser wants one more press on Play (Safari autoplay rule).
       this.playing.set(false);
-      this.error.set('Playback was interrupted. Press play to resume.');
+      this.blocked.set(true);
+    }
+  }
+
+  private media(): HTMLAudioElement {
+    return (this.element ??= this.create());
+  }
+  private unlock(audio: HTMLAudioElement) {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    try {
+      audio.src = SILENCE;
+      void audio.play()?.catch(() => undefined);
+    } catch {
+      /* The real play() below still works in most browsers. */
     }
   }
 
@@ -336,15 +388,16 @@ export class AudioPlaybackService implements OnDestroy {
     this.checkpoint();
     clearTimeout(this.timeout);
     this.request?.abort();
+    this.session++;
     const audio = this.audio;
     this.audio = undefined;
     this.recording.set(undefined);
-    if (audio) {
-      audio.pause();
-      URL.revokeObjectURL(audio.src);
-    }
+    if (audio) audio.pause();
+    if (this.url) URL.revokeObjectURL(this.url);
+    this.url = '';
     this.playing.set(false);
     this.loading.set(false);
+    this.blocked.set(false);
   }
   async clear() {
     this.release();

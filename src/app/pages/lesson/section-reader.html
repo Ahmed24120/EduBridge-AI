@@ -18,15 +18,48 @@
     paragraph, then use the arrow keys and Enter.
   </p>
 
-  <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
-    @for (paragraph of paragraphs(); track $index; let i = $index) {
-      <p [class.is-reading]="speech.isReading(speechKey(), i)"><app-word-text [segments]="paragraph" [lang]="language()" /></p>
+  <div class="reader__view chip-group" role="group" aria-label="View">
+    <button type="button" class="chip" [attr.aria-pressed]="view() === 'original'" [attr.aria-disabled]="preparing() || null" (click)="!preparing() && chooseView('original')">
+      Original
+    </button>
+    <button type="button" class="chip" [attr.aria-pressed]="view() === 'simple'" [attr.aria-disabled]="preparing() || null" (click)="!preparing() && chooseView('simple')">
+      {{ simple() ? 'Simple explanation' : 'Simplify with AI' }}
+    </button>
+    @if (ideas().length) {
+      <button type="button" class="chip" [attr.aria-pressed]="view() === 'ideas'" [attr.aria-disabled]="preparing() || null" (click)="!preparing() && chooseView('ideas')">
+        Key ideas
+      </button>
     }
   </div>
+  @if (preparing()) {
+    <p class="text-body-md" role="status">Preparing a simpler explanation…</p>
+  }
+  @if (issue()) {
+    <p class="inline-error text-body-md" role="alert"><app-icon name="error" size="24px" />{{ issue() }}</p>
+  }
+
+  <app-section-audio [block]="speechKey()" [texts]="plainParagraphs()" [lesson]="flow.lesson() ?? undefined" [sectionId]="flow.section()?.id" [lang]="language()" [mode]="view()" [simplified]="simplified()" />
+
+  @if (view() === 'simple') {
+    <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
+      <p class="text-label-lg">{{ simplified() ? 'AI explanation' : 'Prepared explanation' }} · separate from the course</p>
+      <p>{{ simple() }}</p>
+    </div>
+  } @else if (view() === 'ideas') {
+    <ul class="reader__text reader__ideas text-reading" [attr.lang]="language()" [attr.dir]="dir()">
+      @for (idea of ideas(); track idea) {
+        <li>{{ idea }}</li>
+      }
+    </ul>
+  } @else {
+    <div class="reader__text text-reading" [attr.lang]="language()" [attr.dir]="dir()">
+      @for (paragraph of paragraphs(); track $index; let i = $index) {
+        <p [class.is-reading]="speech.isReading(speechKey(), i)"><app-word-text [segments]="paragraph" [lang]="language()" /></p>
+      }
+    </div>
+  }
 
   <div class="reader__help">
-    <app-section-audio [block]="speechKey()" [texts]="plainParagraphs()" [lesson]="flow.lesson() ?? undefined" [sectionId]="flow.section()?.id" [lang]="language()" />
-
     <button
       type="button"
       class="btn btn--secondary"
