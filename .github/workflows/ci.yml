@@ -118,8 +118,9 @@ jobs:
           domain=edubridge-ai.pages.dev
           if [ "$GITHUB_REF_NAME" != main ]; then domain="mohameden.$domain"; fi
           for attempt in {1..24}; do
-            if curl -fsS --max-time 10 "https://$domain/version.json?commit=$GITHUB_SHA" | jq -e --arg sha "$GITHUB_SHA" '.commit == $sha'; then
-              node scripts/smoke.mjs "https://$domain"
+            # The CDN can serve the new version.json before every asset and header has spread: retry the smoke test too.
+            if curl -fsS --max-time 10 "https://$domain/version.json?commit=$GITHUB_SHA" | jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' \
+              && node scripts/smoke.mjs "https://$domain"; then
               exit 0
             fi
             sleep 5

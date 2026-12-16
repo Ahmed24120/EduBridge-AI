@@ -100,6 +100,10 @@
     }
     @if (recorded()) {
       <p class="text-body-md">Prepared with Piper · no text sent for synthesis.</p>
+    } @else if (prefs().provider === 'gemini') {
+      <p class="text-body-md">
+        The Gemini voice sends this passage to Google. Do not use it for personal information.
+      </p>
     } @else if (prefs().provider === 'edge') {
       <p class="text-body-md">
         Edge sends this passage to Microsoft. Choose Piper to avoid online speech.
@@ -258,6 +262,7 @@
                   [value]="prefs().provider"
                   (change)="setProvider($any($event.target).value)"
                 >
+                  <option value="gemini">Gemini · natural voice, online</option>
                   <option value="edge">Edge · online</option>
                   <option value="piper">
                     Piper · {{ local ? 'this computer' : 'server CPU' }}
@@ -285,7 +290,7 @@
                 Checking voices…
               } @else if (source.unavailable()[prefs().provider]) {
                 {{
-                  prefs().provider === 'edge'
+                  prefs().provider !== 'piper'
                     ? 'Online provider unavailable.'
                     : 'Local provider unavailable or missing models.'
                 }}
