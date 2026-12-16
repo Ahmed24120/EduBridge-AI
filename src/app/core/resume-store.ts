@@ -3,6 +3,7 @@ import * as z from 'zod';
 import type { FlowState } from '../flow/lesson-flow';
 import { getDemoLesson } from '../demo/demo-lessons';
 import { BarrierMapEntry, Lesson, barrierMapEntrySchema, parseLesson } from '../shared/models';
+import { StoragePersistence } from './storage-persistence';
 
 export const RESUME_STORAGE_KEY = 'edubridge.resume';
 
@@ -43,6 +44,7 @@ const storedSchema = z.object({
 @Injectable({ providedIn: 'root' })
 export class ResumeStore {
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
+  private readonly persistence = inject(StoragePersistence);
 
   save(lesson: Lesson, sectionIndex: number, entries: readonly BarrierMapEntry[], now = Date.now(), state?:FlowState): void {
     try {
@@ -61,6 +63,8 @@ export class ResumeStore {
           } : undefined,
         }),
       );
+      // The first lesson is on the device: ask the browser to keep it (once, quietly).
+      this.persistence.request();
     } catch {
       // Storage full or blocked: the lesson still works for this visit.
     }

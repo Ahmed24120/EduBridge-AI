@@ -118,11 +118,23 @@
           <strong>Offline ready.</strong> You can open EduBridge and review what is saved here without a connection.
           New lessons, questions to the AI and new audio still need internet.
         }
+        @case ('reload') {
+          <strong>Almost ready.</strong> Reload this page once and EduBridge will open without a connection.
+        }
         @case ('not-yet') {
           Open the site once with internet to use it offline. Then you can review what is saved here without a connection.
         }
       }
     </p>
+    @if (persistence.usage(); as usage) {
+      <p id="storage-usage" class="text-body-md">
+        Saved on this device: about {{ sizeLabel(usage.used) }} (the browser's estimate; it includes the copy of the app
+        for offline use).
+        @if (persistence.persisted()) {
+          Your browser agreed to keep it.
+        }
+      </p>
+    }
     <p class="text-body-md text-muted">
       Some browsers, like Safari, can clear saved data after a week without use. Add EduBridge to your Home Screen
       to keep it longer.

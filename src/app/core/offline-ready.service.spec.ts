@@ -8,7 +8,11 @@ describe('OfflineReadyService (Settings → « Offline ready »)', () => {
     Reflect.deleteProperty(navigator, 'serviceWorker');
   });
 
-  const worker = (controller: unknown) => Object.defineProperty(navigator, 'serviceWorker', { value: { controller }, configurable: true });
+  const worker = (controller: unknown, active = true) =>
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { controller, getRegistration: async () => (active ? { active: {} } : undefined) },
+      configurable: true,
+    });
 
   it('« not yet » without a service worker controlling the page (first visit, development, old browser)', async () => {
     const service = TestBed.inject(OfflineReadyService);
@@ -39,5 +43,39 @@ describe('OfflineReadyService (Settings → « Offline ready »)', () => {
     await service.refresh();
     expect(service.state()).toBe('not-yet');
     document.head.querySelector('script[src="main-TEST.js"]')?.remove();
+  });
+
+  it('right after the first install a « not yet » is checked again and turns into « ready » when the worker is in charge', async () => {
+    vi.useFakeTimers();
+    const service = TestBed.inject(OfflineReadyService);
+    await service.refresh();
+    expect(service.state()).toBe('not-yet');
+
+    worker({});
+    document.head.insertAdjacentHTML('beforeend', '<script type="module" src="main-LATER.js"></script>');
+    vi.stubGlobal('caches', { match: async () => ({}) as Response });
+    vi.stubGlobal('fetch', async () => new Response('Driver state: NORMAL ((nominal))'));
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(service.state()).toBe('ready');
+    document.head.querySelector('script[src="main-LATER.js"]')?.remove();
+    vi.useRealTimers();
+  });
+
+  it('« reload »: the worker is installed and has the files, but this page was loaded before it took charge', async () => {
+    worker(null);
+    document.head.insertAdjacentHTML('beforeend', '<script type="module" src="main-RELOAD.js"></script>');
+    vi.stubGlobal('caches', { match: async () => ({}) as Response });
+    const service = TestBed.inject(OfflineReadyService);
+    await service.refresh();
+    expect(service.state()).toBe('reload');
+
+    worker(null, false); // no active worker: nothing to finish by reloading
+    await service.refresh();
+    expect(service.state()).toBe('not-yet');
+    vi.stubGlobal('caches', { match: async () => undefined }); // the files are not cached
+    worker(null);
+    await service.refresh();
+    expect(service.state()).toBe('not-yet');
+    document.head.querySelector('script[src="main-RELOAD.js"]')?.remove();
   });
 });

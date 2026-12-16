@@ -86,6 +86,12 @@ async function run(name) {
     await t('A3 Settings says « Offline ready » only now', async () => {
       await page.goto(base + '/settings');
       await page.locator('#offline-state strong').waitFor({ timeout: 10000 });
+      // The first page after an install is not served by the worker yet in some browsers (WebKit): the
+      // indicator then says « Almost ready », and one reload finishes it. It must never say « ready » too early.
+      if (/Almost ready/.test(await page.locator('#offline-state').innerText())) {
+        await page.reload();
+        await page.locator('#offline-state strong').waitFor({ timeout: 10000 });
+      }
       assert.match(await page.locator('#offline-state').innerText(), /Offline ready/);
     });
     await t('A4 play a demo recording online', async () => {

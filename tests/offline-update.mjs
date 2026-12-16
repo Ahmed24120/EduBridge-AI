@@ -162,19 +162,33 @@ async function run(name) {
         await new Promise((resolve) => { const o = indexedDB.open('edubridge.keep-me', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onsuccess = () => { const tx = o.result.transaction('s', 'readwrite'); tx.objectStore('s').put('kept', 'k'); tx.oncomplete = () => { o.result.close(); resolve(); }; }; });
         await caches.open('student-owned-cache'); // a cache that is not the worker's must survive
       });
-      // Registering the worker again is blocked so the result of the reset can be read (the app would reinstall it).
-      await rctx.route('**/ngsw-worker.js', (route) => route.abort());
+      // What the reset DOES is recorded (the app registers its worker again right after, so the end state
+      // alone would not prove it): calls to unregister() and to caches.delete(), kept in sessionStorage
+      // because the page is replaced at the end of the reset.
+      await rctx.addInitScript(() => {
+        const note = (kind, value) => {
+          const log = JSON.parse(sessionStorage.getItem('__reset') ?? '{"unregistered":0,"deleted":[]}');
+          if (kind === 'unregister') log.unregistered++;
+          else log.deleted.push(value);
+          sessionStorage.setItem('__reset', JSON.stringify(log));
+        };
+        const unregister = ServiceWorkerRegistration.prototype.unregister;
+        ServiceWorkerRegistration.prototype.unregister = function (...a) { note('unregister'); return unregister.apply(this, a); };
+        const remove = CacheStorage.prototype.delete;
+        CacheStorage.prototype.delete = function (name) { note('delete', name); return remove.call(this, name); };
+      });
       await rpage.goto(base + '/?reset-offline=1');
       await rpage.waitForURL((url) => !url.search.includes('reset-offline'), { timeout: 30000 });
       await rpage.locator('app-root h1').first().waitFor({ timeout: 30000 });
       const state = await rpage.evaluate(async () => ({
-        registrations: (await navigator.serviceWorker.getRegistrations()).length,
-        ngswCaches: (await caches.keys()).filter((n) => n.startsWith('ngsw:')),
+        reset: JSON.parse(sessionStorage.getItem('__reset') ?? 'null'),
         otherCache: (await caches.keys()).includes('student-owned-cache'),
         local: localStorage.getItem('edubridge.keep-me'),
         idb: await new Promise((resolve) => { const o = indexedDB.open('edubridge.keep-me'); o.onsuccess = () => { const g = o.result.transaction('s').objectStore('s').get('k'); g.onsuccess = () => resolve(g.result); }; o.onerror = () => resolve('error'); }),
       }));
-      assert.deepEqual(state, { registrations: 0, ngswCaches: [], otherCache: true, local: 'yes', idb: 'kept' });
+      assert.ok(state.reset && state.reset.unregistered >= 1, 'the worker was not unregistered: ' + JSON.stringify(state.reset));
+      assert.ok(state.reset.deleted.length >= 1 && state.reset.deleted.every((n) => n.startsWith('ngsw:')), 'only ngsw caches may be deleted: ' + JSON.stringify(state.reset.deleted));
+      assert.deepEqual({ otherCache: state.otherCache, local: state.local, idb: state.idb }, { otherCache: true, local: 'yes', idb: 'kept' });
       assert.equal(new URL(rpage.url()).pathname, '/');
     });
     await rctx.close();
@@ -186,7 +200,12 @@ async function run(name) {
     await t('S1 safety worker served at /ngsw-worker.js: installed workers remove themselves and their caches', async () => {
       await installed(spage);
       current = SAFE;
-      await spage.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
+      // update() can fail for a moment while the worker is being replaced: try again a few times.
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const done = await spage.evaluate(async () => { try { const r = await navigator.serviceWorker.getRegistration(); await r?.update(); return true; } catch { return false; } });
+        if (done) break;
+        await spage.waitForTimeout(500);
+      }
       await spage.waitForFunction(
         async () => (await navigator.serviceWorker.getRegistrations()).length === 0 && !(await caches.keys()).some((n) => n.startsWith('ngsw:')),
         null,
