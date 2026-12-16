@@ -7,7 +7,8 @@
 
 - ✅ Service Python et passerelle Supabase. 15 tests Python et 94 tests des fonctions réussis, lint et build verts. 28 échantillons décodés à deux vitesses. Écoute humaine en attente.
 - ✅ Lecteur partagé, cache IndexedDB, sélection par phrase et reprise liée au contenu. Les 290 tests Angular existants, le lint et le build passent.
-- 🔄 Réglages, modes de lecture et intégration au laboratoire et au tuteur.
+- ✅ Réglages, modes de lecture et intégration au laboratoire et au tuteur. Chrome a repris les pistes Piper en arabe, français et anglais à 35 s, avec une synthèse par passage. Aperçu Edge anglais vérifié.
+- ✅ Régressions et conformité. 306 tests Angular, 95 tests Supabase et 15 tests Python réussis. Lint, Ruff et build verts. Chrome et axe ont vérifié 48 états, trois thèmes et deux largeurs. La panne Edge simulée a conduit à un changement de voix confirmé par l’élève. Piste Piper trilingue vérifiée avec connexions Python bloquées. Le modèle français Siwis medium couvre le signe de nasalisation absent des deux modèles low.
 - ✅ Audit de 51c4bae. Le lecteur HTML et les quotas sont réutilisables. Remplacement du connecteur Azure, vérification des voix, cache privé et intégration en cours. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
 
 ## Légende des états

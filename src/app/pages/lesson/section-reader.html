@@ -25,7 +25,7 @@
   </div>
 
   <div class="reader__help">
-    <app-section-audio [block]="speechKey()" [texts]="plainParagraphs()" [lang]="language()" />
+    <app-section-audio [block]="speechKey()" [texts]="plainParagraphs()" [lesson]="flow.lesson() ?? undefined" [sectionId]="flow.section()?.id" [lang]="language()" />
 
     <button
       type="button"

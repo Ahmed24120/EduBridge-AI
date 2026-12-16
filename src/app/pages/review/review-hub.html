@@ -66,6 +66,10 @@
                     </article>
                   }
                 </details>
+                @if(m.question.explanation){
+                <app-section-audio [compact]="true" label="Listen to correction" [block]="'mistake-' + m.id"
+                  [lang]="m.language" [texts]="[m.question.explanation]" [documentId]="m.documentId" [lessonId]="m.lessonId" [sectionId]="m.sectionId" />
+                }
                 <div class="review-hub__actions">
                   <a class="btn btn--secondary" routerLink="/review/questions" [queryParams]="{item:m.id}">Try again</a>
                   <button class="btn btn--secondary" type="button" [attr.aria-expanded]="focus()?.item?.id === m.id" (click)="openTutor(m)">Ask AI</button>

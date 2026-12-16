@@ -86,6 +86,41 @@ async function run(browser, theme, width) {
     .filter((p) => p.trim())
     .map((p, i) => '[[page ' + (i + 1) + ']]\n' + p.trim())
     .join('\n\n');
+  async function speech(route, body) {
+    if (body.catalog)
+      return route.fulfill({
+        json: {
+          id: 'edge',
+          format: 'mp3',
+          online: true,
+          pitch: true,
+          rate: true,
+          gain: true,
+          timing: 'sentence-if-matched',
+          version: 'test',
+          voices: ['ar', 'fr', 'en'].map((language) => ({
+            language,
+            id: language + '-demo',
+            version: '1',
+          })),
+        },
+      });
+    languages.push(body.segments[0].language);
+    return route.fulfill({
+      path: audio,
+      contentType: 'audio/mpeg',
+      headers: { 'X-Audio-Cues': '[[0,0,44000]]', 'Access-Control-Expose-Headers': 'X-Audio-Cues' },
+    });
+  }
+  await page.route('http://127.0.0.1:8765/**', (route) => {
+    const req = route.request();
+    return speech(
+      route,
+      req.method() === 'GET'
+        ? { catalog: new URL(req.url()).searchParams.get('provider') }
+        : req.postDataJSON(),
+    );
+  });
   await page.route('**/functions/v1/**', async (route) => {
     const request = route.request();
     const body = request.postDataJSON();
@@ -128,8 +163,7 @@ async function run(browser, theme, width) {
       });
     }
     if (endpoint === 'narrate') {
-      languages.push(body.language);
-      return route.fulfill({ path: audio, contentType: 'audio/mpeg' });
+      return speech(route, body);
     }
     return route.abort();
   });
@@ -149,21 +183,28 @@ async function run(browser, theme, width) {
   async function playback(lang) {
     await button('Play').click();
     await button('Forward 10 s').click();
+    await button('Back 10 s').click();
+    await page.getByLabel('Playback position').fill('35');
+    await page.locator('.audio mark').waitFor();
     await button('Pause').click();
     await button('Resume').waitFor();
     assert.equal(languages.at(-1), lang);
-    const pos = await page.locator('.audio input[type=range]').inputValue();
-    assert.ok(Number(pos) >= 9.9);
+    const pos = await page.locator('.audio input[aria-label="Playback position"]').inputValue();
+    assert.ok(Number(pos) >= 34.9);
     await page.reload();
     await button('Resume').click();
     await button('Pause').waitFor();
-    assert.ok(Number(await page.locator('.audio input[type=range]').inputValue()) >= 9.9);
+    assert.ok(
+      Number(await page.locator('.audio input[aria-label="Playback position"]').inputValue()) >=
+        34.9,
+    );
     await button('Pause').click();
     await button('Resume').waitFor();
     await capture('audio-' + lang, '.audio');
     await button('Restart').click();
     await page.waitForFunction(
-      () => Number(document.querySelector('.audio input[type=range]').value) < 2,
+      () =>
+        Number(document.querySelector('.audio input[aria-label="Playback position"]').value) < 2,
     );
     await button('Pause').click();
   }
@@ -202,6 +243,11 @@ async function run(browser, theme, width) {
   assert.equal(tutorRequests[0].lessonId, 'pdf-water');
   assert.equal(tutorRequests[0].selectedAnswer, water.sections[0].check.options[1].text);
   assert.ok(tutorRequests[0].previousExplanation);
+  if (record) {
+    await button('Listen to correction').click();
+    await button('Play').click();
+    await button('Pause').click();
+  }
   await scan('revision');
   await capture('lab', '.tutor-turn');
   await page.getByText('Previous conversations', { exact: true }).click();
@@ -217,6 +263,11 @@ async function run(browser, theme, width) {
   await page.locator('details > summary').first().click();
   await page.locator('.chat-row button').first().click();
   await page.locator('.tutor-turn').nth(1).waitFor();
+  if (record) {
+    await button('Listen to AI reply').last().click();
+    await button('Play').click();
+    await button('Pause').click();
+  }
   await scan('chat');
   await capture('followup', '[role=log]');
   for (const lang of ['ar', 'fr']) {
@@ -263,7 +314,11 @@ async function run(browser, theme, width) {
     await scan('read-' + lang);
     if (record) await playback(lang);
   }
-  if (record) assert.deepEqual(languages, ['en', 'en', 'ar', 'ar', 'fr', 'fr']);
+  if (record) assert.deepEqual(languages, ['en', 'en', 'en', 'ar', 'fr']);
+  await page.goto(root + '/settings');
+  await page.locator('.audio details select').first().waitFor();
+  await page.getByText('3 voices available').waitFor();
+  await scan('voice-settings');
   await page.close();
   console.log(theme, width, 'OK');
 }

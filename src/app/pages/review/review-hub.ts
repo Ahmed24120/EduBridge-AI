@@ -1,3 +1,4 @@
+import { SectionAudio } from '../lesson/section-audio';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TutorPanel } from '../chat/tutor-panel';
 import { ContextBuilderService, TutorFocus } from '../../core/context-builder.service';
@@ -13,7 +14,7 @@ import { textLangDir } from '../../shared/language-ui';
 /** /review (v2.2): what to practise again — the questions answered wrongly, and the words looked up. */
 @Component({
   selector: 'app-review-hub',
-  imports: [RouterLink, Icon, TutorPanel],
+  imports: [RouterLink, Icon, TutorPanel, SectionAudio],
   templateUrl: './review-hub.html',
   styleUrl: './review-hub.scss',
 })

@@ -72,6 +72,14 @@ describe('neural speech', () => {
     }
     expect(deps.send).not.toHaveBeenCalled();
   });
+  it('rejects oversized streams even without a Content-Length and denies insecure service URLs', async () => {
+    const deps = setup(new Response());
+    const request = post({ catalog: 'edge' + ' '.repeat(50000) });
+    expect((await handleNarrate(request, deps)).status).toBe(400);
+    const voice = new SpeechGateway('http://invalid.test', 'x'.repeat(32), deps.send);
+    expect((await handleNarrate(post(), { ...deps, voice })).status).toBe(503);
+    expect(deps.send).not.toHaveBeenCalled();
+  });
   it('validates discovery metadata and excludes server fields', async () => {
     const deps = setup(
       Response.json({

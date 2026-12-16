@@ -57,6 +57,10 @@
             <span>Check this with the original lesson.</span>
           }
           <p [attr.lang]="turn.language" [attr.dir]="dirOf(turn.language)">{{ reply.answer }}</p>
+          <app-section-audio [compact]="true" [label]="turn.offline ? 'Listen to guide' : 'Listen to AI reply'"
+            [block]="'reply-' + thread().id + '-' + turn.at" [lessonId]="focus().lesson.id"
+            [lesson]="focus().lesson" [sectionId]="focus().sectionId" [lang]="turn.language"
+            [texts]="[reply.answer, reply.keyIdea ?? '', reply.example ?? '', reply.whyItMatters ?? '']" />
           @if (reply.keyIdea) {
             <strong>Key idea</strong>
             <p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">
