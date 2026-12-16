@@ -56,8 +56,9 @@ describe('ImportQueue (v3: up to 9 files, two at a time)', () => {
     expect(most).toBe(2);
     expect(queue.items().map((i) => i.state)).toEqual(['ready', 'ready', 'ready', 'ready']);
     expect(queue.items()[3].message).toBe('Already in this course.');
-    expect(courses.current()!.documents.map((d) => d.name)).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
-    expect(queue.items()[0].docId).toBe(courses.current()!.documents[0].id);
+    // Two files are read in parallel: the order in which they finish can change.
+    expect(courses.current()!.documents.map((d) => d.name).sort()).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
+    expect(queue.items()[0].docId).toBe(courses.current()!.documents.find((d) => d.name === 'a.pdf')!.id);
   });
 
   it('a file already in the course is not sent to the AI again', async () => {

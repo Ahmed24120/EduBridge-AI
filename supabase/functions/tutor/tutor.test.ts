@@ -60,6 +60,20 @@ describe('tutor', () => {
     const { result } = await run([reply]);
     expect((await result.json()).reply.intent).toBeUndefined();
   });
+  it('v3: French was asked, an English field is refused once, then the French reply is kept (real case, 16 December)', async () => {
+    const french = { ...input, responseLanguage: 'fr', studentMessage: 'Why do plants need sunlight?' };
+    const { result, llm } = await run(
+      [
+        { ...reply, answer: 'La vapeur chaude est plus légère que l’air et elle monte.', whyItMatters: 'This is the energy that keeps all the life on the planet going.' },
+        { ...reply, answer: 'La vapeur chaude est plus légère que l’air et elle monte.', whyItMatters: 'C’est la source de la pluie et de l’eau que nous buvons.' },
+      ],
+      french,
+    );
+    expect(result.status).toBe(200);
+    expect(llm.requests).toHaveLength(2);
+    expect(llm.requests[0].system).toContain('write answer, keyIdea, example, whyItMatters and checkQuestion all in responseLanguage');
+    expect((await result.json()).reply.whyItMatters).toContain('la pluie');
+  });
   it('bounds malformed outputs and fabricated references', async () => {
     const { result, llm } = await run([
       { ...reply, answer: '' },

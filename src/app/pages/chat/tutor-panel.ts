@@ -19,7 +19,7 @@ import { AiError } from '../../core/ai-api';
 import { HelpLanguageService } from '../../core/help-language.service';
 import { MistakeNotebook } from '../../core/mistake-notebook';
 import { ContextualTutorRequest, Question } from '../../shared/models';
-import { dirOf } from '../../shared/language';
+import { clearWordLanguage, dirOf } from '../../shared/language';
 import { textLangDir } from '../../shared/language-ui';
 import { stableShuffle } from '../../shared/shuffle';
 
@@ -46,6 +46,10 @@ export class TutorPanel {
   protected readonly busy = signal(false);
   protected readonly langDir = textLangDir;
   protected readonly dirOf = dirOf;
+  /** The language of one reply field: the asked language, unless the words clearly say the other Latin one. */
+  protected langOf(text: string | null | undefined, asked: string): string {
+    return (asked === 'en' || asked === 'fr') && text ? (clearWordLanguage(text) ?? asked) : asked;
+  }
   protected readonly exercise = computed(() => this.thread().turns.at(-1)?.reply.exercise);
   protected readonly options = computed(() => {
     const q = this.exercise();
