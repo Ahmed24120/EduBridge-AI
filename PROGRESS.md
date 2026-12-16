@@ -76,6 +76,8 @@ Ajout du 2026-12-15 soir (nouvelle demande de refonte, v2.1) : étapes 31 à 37.
 
 Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45, plan détaillé dans `docs/plan-v2.2.md`. Ordre de coupe : 43 (voix), puis la fenêtre à part de 42 ; jamais le QCM, la révision des erreurs, l'assistant sous le texte, ni le Demo mode.
 
+- **Phase 1 · mohameden · 2026-12-16** — Audit de 4765365 dans docs/learning-engine-audit.md. 360 tests, lint et build verts. Extension du moteur réservée sur mohameden, intégration de la contribution en cours de Vatimetou à coordonner.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |

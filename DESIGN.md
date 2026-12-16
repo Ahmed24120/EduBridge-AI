@@ -204,6 +204,12 @@ Settings /settings Taille du texte, interligne, thème, langue d'aide, à propos
 - **Lecture audio** : « Listen » → pendant la lecture « Pause » + « Start over » ; après une pause « Resume » (primaire de ce bloc) + « Start over ». La phrase lue est surlignée (barre + fond). Settings : « Voice » par langue (liste des voix de l'appareil, la meilleure marquée « Recommended »), et la phrase « For the most natural voices, open EduBridge in Microsoft Edge. » quand l'appareil n'a pas de voix naturelle.
 - **Settings** : « Your data » : « Everything is saved in this browser only. » + bouton secondaire « Delete my data on this device » (confirmation).
 
+### Moteur pédagogique · 16 décembre
+
+La carte de question conserve les choix radio et les indices. Un récapitulatif dépliable permet de relire chaque réponse validée. Review ouvre My Revision Lab, avec les questions à reprendre, celles corrigées et les mots. Une carte détaille le raisonnement et les tentatives. La conversation liée au cours est accessible depuis la leçon ou le labo. Les citations, exemples et précisions hors cours portent des libellés distincts.
+
+Le lecteur de section affiche la langue, la vitesse, le temps réellement mesuré et les commandes de reprise. Aucun minutage fictif. Les actions se replient sur plusieurs lignes à 360 px. Utiliser les cartes, boutons et couleurs de thème existants, le focus visible, des cibles de 44 px, la direction du texte par bloc et le mode mouvement réduit.
+
 ## 6. Vérification avant chaque commit frontend
 
 - [ ] Les 3 thèmes testés ; contraste ≥ 4,5:1 (texte) et ≥ 3:1 (icônes, bords de contrôles, focus).
