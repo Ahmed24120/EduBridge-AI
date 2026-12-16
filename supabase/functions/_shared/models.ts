@@ -24,6 +24,9 @@ export const MAX_LESSON_CHARS = 8000;
 export const MAX_SOURCE_CHARS = 60_000;
 /** Largest PDF or photo accepted by extract-text. */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** v3: files read in one batch (one extract-text call each), and their total size. */
+export const MAX_FILES_PER_BATCH = 9;
+export const MAX_BATCH_BYTES = 40 * 1024 * 1024;
 export const IMPORT_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 export type ImportMimeType = (typeof IMPORT_MIME_TYPES)[number];
 /** Below this, there is not enough text to make sections and questions (checked in the front and the function). */

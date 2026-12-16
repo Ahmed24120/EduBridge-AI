@@ -2,6 +2,8 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AiError } from '../../core/ai-api';
+import { CourseDoc, CourseStore, DOC_TYPES, DOC_TYPE_LABELS, DocType, fileHash } from '../../core/course-store';
+import { ImportQueue, QueueItem, TOO_MANY } from '../../core/import-queue';
 import { documentLessons } from '../../core/study-document';
 import { LessonParts } from '../../core/lesson-parts';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
@@ -27,6 +29,19 @@ export class Start {
   private readonly parts = inject(LessonParts);
   private readonly router = inject(Router);
   private readonly extractor = inject(TextExtractor);
+  /** v3: up to 9 files read two at a time, and the course that keeps them on this device. */
+  protected readonly queue = inject(ImportQueue);
+  protected readonly courses = inject(CourseStore);
+  protected readonly docTypes = DOC_TYPES;
+  protected readonly typeLabels = DOC_TYPE_LABELS;
+  protected readonly tooMany = TOO_MANY;
+  /** The documents of the current course, grouped by type (Lesson, Exam, Exercises, Notes). */
+  protected readonly courseGroups = computed(() => {
+    const docs = this.courses.current()?.documents ?? [];
+    return DOC_TYPES.map((type) => ({ type, docs: docs.filter((d) => d.type === type) })).filter((g) => g.docs.length);
+  });
+  /** The course document whose text is in the box: the lesson is linked to it (the helper searches the course). */
+  private readonly linkedDoc = signal<string | null>(null);
 
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('lessonText');
 
@@ -82,6 +97,7 @@ export class Start {
     if (!value.trim()) {
       this.chosenTextLanguage.set(null);
       this.imported.set(null);
+      this.linkedDoc.set(null);
     }
     if (this.fieldError() && value.trim()) {
       this.fieldError.set(null);
@@ -108,7 +124,7 @@ export class Start {
         : 'Preparing your lesson. This can take up to a minute.',
     );
     try {
-      await this.parts.start(this.text(), this.textLanguage(), 0, this.lessonIndex());
+      await this.parts.start(this.text(), this.textLanguage(), 0, this.lessonIndex(), this.linkedDoc() ?? undefined);
       await this.router.navigate(['/lesson']);
     } catch (error) {
       if (error instanceof AiError && error.kind === 'too-short') {
@@ -133,11 +149,78 @@ export class Start {
 
   protected onFileChosen(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = Array.from(input.files ?? []);
     input.value = ''; // the same file can be chosen again
-    if (file) {
-      void this.importFile(file);
+    this.receive(files);
+  }
+
+  /** One file: read now, its text goes in the box (as before). Several: the visible queue. */
+  private receive(files: File[]): void {
+    if (!files.length || this.busy() || this.importing()) return;
+    if (files.length === 1 && !this.queue.items().length) {
+      void this.importFile(files[0]);
+      return;
     }
+    this.importError.set(null);
+    this.queue.add(files);
+    const added = this.queue.items().length;
+    void this.announcer.announce(
+      this.queue.notice() ||
+        `${added} ${added === 1 ? 'file' : 'files'} in the list.` + (this.queue.leftOut().length ? ' ' + TOO_MANY : ''),
+    );
+  }
+
+  /** Reads the waiting files, two at a time; the result is announced once. */
+  protected async readFiles(): Promise<void> {
+    if (this.queue.running()) return;
+    void this.announcer.announce('Reading your files. This can take a few minutes.');
+    await this.queue.start();
+    const paused = this.queue.paused();
+    void this.announcer.announce(paused || this.progressText());
+  }
+
+  protected progressText(): string {
+    return `${this.queue.readyCount()} of ${this.queue.items().length} ready`;
+  }
+
+  protected stateLabel(item: QueueItem): string {
+    return { waiting: 'Waiting', reading: 'Reading…', ready: 'Ready', error: 'Not read' }[item.state];
+  }
+
+  protected size(bytes: number): string {
+    return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  protected typeOf(event: Event): DocType {
+    return (event.target as HTMLSelectElement).value as DocType;
+  }
+
+  /** A document of the course → its text in the box; « Start this lesson » then works as usual. */
+  protected openDoc(doc: CourseDoc | undefined): void {
+    if (!doc || this.busy() || this.importing()) return;
+    this.showText(doc.text, doc.language, doc.truncated);
+    this.linkedDoc.set(doc.id);
+    void this.announcer.announce(`${doc.name} is in the text box. Check it, then start the lesson.`);
+  }
+
+  protected docById(id: string | undefined): CourseDoc | undefined {
+    return this.courses.current()?.documents.find((d) => d.id === id);
+  }
+
+  protected async removeDoc(doc: CourseDoc): Promise<void> {
+    await this.courses.removeDocument(doc.id);
+    if (this.linkedDoc() === doc.id) this.linkedDoc.set(null);
+    void this.announcer.announce(`${doc.name} removed from this course.`);
+  }
+
+  protected newCourse(): void {
+    this.courses.newCourse();
+    this.queue.clearDone();
+    void this.announcer.announce('The next files will start a new course. Your other course is kept.');
+  }
+
+  protected chooseCourse(event: Event): void {
+    this.courses.select((event.target as HTMLSelectElement).value);
   }
 
   protected onDragOver(event: DragEvent): void {
@@ -157,10 +240,7 @@ export class Start {
     if (!hasFiles(event)) return;
     event.preventDefault();
     this.dragging.set(false);
-    const file = event.dataTransfer?.files[0];
-    if (file) {
-      void this.importFile(file);
-    }
+    this.receive(Array.from(event.dataTransfer?.files ?? []));
   }
 
   /** PDF or photo → its text in the text box, where the student checks and edits it. */
@@ -181,16 +261,8 @@ export class Start {
     void this.announcer.announce('Reading your file. This can take up to a minute.');
     try {
       const extraction = await this.extractor.extract(file);
-      this.text.set(extraction.text);
-      this.lessonIndex.set(0);
-      this.chosenTextLanguage.set(extraction.language);
-      this.imported.set({ truncated: extraction.truncated });
-      this.announcedLevel = this.levelOf(extraction.text.length);
-      const textarea = this.textarea().nativeElement;
-      textarea.value = extraction.text;
-      textarea.setSelectionRange(0, 0);
-      textarea.scrollTop = 0;
-      textarea.focus();
+      this.showText(extraction.text, extraction.language, extraction.truncated);
+      this.linkedDoc.set(await this.keep(file, extraction));
       void this.announcer.announce(
         'The text of your file is in the box. Check the text before you continue: blurry photos or handwriting can be misread.' +
           (extraction.truncated ? ` Only the first ${this.maxCharsLabel} characters were kept.` : ''),
@@ -201,6 +273,40 @@ export class Start {
       );
     } finally {
       this.importing.set(false);
+    }
+  }
+
+  /** Puts a read text in the box, at the top, with focus, for the student to check. */
+  private showText(text: string, language: LessonLanguage | null, truncated: boolean): void {
+    this.text.set(text);
+    this.lessonIndex.set(0);
+    this.chosenTextLanguage.set(language);
+    this.imported.set({ truncated });
+    this.announcedLevel = this.levelOf(text.length);
+    const textarea = this.textarea().nativeElement;
+    textarea.value = text;
+    textarea.setSelectionRange(0, 0);
+    textarea.scrollTop = 0;
+    textarea.focus();
+  }
+
+  /** A single imported file also joins the current course (so « Add more files » adds to it). */
+  private async keep(
+    file: File,
+    extraction: { text: string; language: LessonLanguage | null; truncated: boolean },
+  ): Promise<string | null> {
+    try {
+      const { doc } = await this.courses.add({
+        name: file.name.slice(0, 200) || 'Document',
+        type: 'lesson',
+        hash: await fileHash(file),
+        language: extraction.language ?? this.textLanguage(),
+        text: extraction.text,
+        truncated: extraction.truncated,
+      });
+      return doc.id;
+    } catch {
+      return null; // the lesson still works without the course
     }
   }
 

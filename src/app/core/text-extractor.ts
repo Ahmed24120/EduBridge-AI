@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Extraction, extractionSchema, IMPORT_MIME_TYPES, ImportMimeType, MAX_FILE_BYTES } from '../shared/models';
 import { AiApi, AiError } from './ai-api';
+import { clearWordLanguage } from '../shared/language';
 
 /** A long PDF can take a while to read (the function itself stops before 150 s). */
 const EXTRACT_TIMEOUT_MS = 150_000;
@@ -44,7 +45,7 @@ function readBase64(file: File): Promise<string> {
 export class TextExtractor {
   private readonly api = inject(AiApi);
 
-  async extract(file: File): Promise<Extraction> {
+  async extract(file: File, cancel?: AbortSignal): Promise<Extraction> {
     const problem = fileProblem(file);
     if (problem) throw new AiError('refused', problem);
 
@@ -63,8 +64,11 @@ export class TextExtractor {
         return result.success ? result.data : null;
       },
       EXTRACT_TIMEOUT_MS,
+      cancel,
     );
     if (!extraction.text.trim()) throw new AiError('refused', NO_TEXT);
-    return extraction;
+    // The AI sometimes reports English for a French page (seen with a photo of notes): clear words win.
+    const words = extraction.language === 'ar' ? null : clearWordLanguage(extraction.text);
+    return words ? { ...extraction, language: words } : extraction;
   }
 }

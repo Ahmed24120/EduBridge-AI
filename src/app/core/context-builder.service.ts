@@ -6,6 +6,7 @@ import { historyOf, MistakeNotebook, SavedMistake } from './mistake-notebook';
 import { ResumeStore } from './resume-store';
 import { documentLessons, documentSchema } from './study-document';
 import { otherScript, rank } from './lesson-search';
+import { CourseStore } from './course-store';
 import {
   ContextualTutorRequest,
   Lesson,
@@ -56,7 +57,13 @@ const excerptOf = (p: Passage): Excerpt => ({
   page: p.page,
 });
 
-function retrieve(focus: TutorFocus, message: string): Excerpt[] {
+/** Another document of the same course (lesson, exam, exercises, notes): searched like the lesson. */
+export interface CourseText {
+  name: string;
+  text: string;
+}
+
+function retrieve(focus: TutorFocus, message: string, course: readonly CourseText[] = []): Excerpt[] {
   const { lesson, sectionId } = focus;
   const current = lesson.sections.find((s) => s.id === sectionId);
   if (!current) throw unavailable();
@@ -117,6 +124,14 @@ function retrieve(focus: TutorFocus, message: string): Excerpt[] {
       /* The full active section remains available. */
     }
   }
+  // v3: the other documents of the course (exam, exercises, notes…) are searched too.
+  course.forEach((doc) =>
+    doc.text
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .forEach((p, i) => candidates.push({ sectionId: ('doc ' + doc.name).slice(0, 64), paragraph: i, text: p })),
+  );
   const expand =
     /compare|contrast|other section|autre|قارن/iu.test(message);
   const whole: Passage = { sectionId, paragraph: 0, text: current.paragraphs.join(' ') };
@@ -143,6 +158,7 @@ export function buildContext(
   responseLanguage: LessonLanguage,
   responseMode: Mode,
   history: History,
+  course: readonly CourseText[] = [],
 ): ContextualTutorRequest {
   const { lesson, sectionId, item } = focus;
   const section = lesson.sections.find((s) => s.id === sectionId);
@@ -174,7 +190,7 @@ export function buildContext(
     documentId: lesson.documentId,
     currentSectionId: sectionId,
     currentSectionContent: section.paragraphs.join('\n\n'),
-    relevantOriginalExcerpts: withinBudget(section.paragraphs.join('\n\n'), retrieve(focus, studentMessage), plan),
+    relevantOriginalExcerpts: withinBudget(section.paragraphs.join('\n\n'), retrieve(focus, studentMessage, course), plan),
     lessonPlan: plan,
     currentQuestion: question?.prompt,
     questionId: question?.id,
@@ -210,6 +226,7 @@ export class ContextBuilderService {
   private readonly flow = inject(LessonFlowService);
   private readonly notebook = inject(MistakeNotebook);
   private readonly resume = inject(ResumeStore);
+  private readonly courses = inject(CourseStore);
 
   active(): TutorFocus | null {
     const point = this.flow.state() ?? this.resume.load();
@@ -292,7 +309,8 @@ export class ContextBuilderService {
     history: History,
     online: boolean,
   ): Promise<TutorResponse> {
-    const input = buildContext(focus, id, message, language, mode, history);
+    const course = this.courses.siblings(focus.lesson.documentId).map((d) => ({ name: d.name, text: d.text }));
+    const input = buildContext(focus, id, message, language, mode, history, course);
     if (focus.lesson.source === 'demo' && !online) return demoGuide(focus, input);
     return this.api.post(
       'tutor',
