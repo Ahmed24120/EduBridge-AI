@@ -101,7 +101,7 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 47 | V3-1 · Lecteur audio compact (Play/Pause/Resume, Start over, vitesse, menu ⋯) + correction Safari (élément audio déverrouillé dans le clic, état « Ready · press Play ») ; « View » hors du lecteur | tests Angular + test navigateur + script WebKit | Tester dans Safari | ✅ 19e6a89 |
 | 48 | V3-2 · Voix douce : Achernar par défaut, 4 voix douces vérifiées dans la doc, style court, pauses, texte préparé ; plan B dans `docs/TTS-COMPARISON.md` | `npm run test:functions` + vrais appels EN/FR/AR | Écouter les voix | ✅ b92850f (déployée, testée en vrai) · 👤 écouter |
 | 49 | V3-3 · Disposition adaptative : shell 4 points de rupture, barre, leçon en 3 zones, Learn/Start, Insights, Settings | build + tests + captures 360/768/1280/1920 | | ✅ 6d78021 |
-| 50 | V3-4 · Panneau Ask à droite (leçon, Review, /chat) réutilisant `TutorPanel` + pièce jointe | tests + vrai essai | | ✅ 29f8f3f (pièce jointe pas encore faite) |
+| 50 | V3-4 · Panneau Ask à droite (leçon, Review, /chat) réutilisant `TutorPanel` + pièce jointe | tests + vrai essai | | ✅ 29f8f3f · 🔄 ahmed · 2026-12-16 17:58 (pièce jointe du chat) |
 | 51 | V3-5 · Moteur de contexte du chat (budget 12 000, recherche normalisée AR/FR, `intent`) | tests unitaires de la recherche + 6 vrais appels | Déployer `tutor` si l'IA ne peut pas | ✅ 0d6354f (`tutor` déployée, testée en vrai) |
 | 52 | V3-6 · Jusqu'à 9 fichiers par lot, cours à plusieurs documents (Lesson/Exam/Exercises/Notes), stockage | tests + vrai lot de 3 fichiers | | ✅ b4105ca |
 | 53 | V3-7 · Quotas (rapport) et messages d'erreur calmes | tests | Décider des quotas | ✅ 89b0420 · 👤 décider des quotas |
