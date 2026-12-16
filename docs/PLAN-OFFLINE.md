@@ -109,3 +109,18 @@ README : section « Offline mode » : ce qui marche hors ligne (révision), ce q
 
 # 7. ORGANISATION DU TRAVAIL
 Pour chaque étape : SYNC → réserver (🔄) → réfléchir (au moins 2 approches, la plus simple et la plus fiable) → coder par petites parties → vérifier → commit (format AGENTS.md §3.3) → mettre à jour PROGRESS.md (✅ + hash + Journal + Décisions + Problèmes) → PUBLIER sur ma branche et sur `main` (sauf OFF-3, voir la règle de repli) → rapport de 4 lignes → étape suivante sans attendre. « On s'arrête » = commit de ce qui compile, étape laissée en 🔄 avec « arrêté à : … », publication, résumé de 4 lignes. Rapport final : ce qui est fini et vérifié, ce qui reste, ce que je dois faire à la main, les risques pour le jour de la soumission.
+
+---
+
+# Constats vérifiés / corrigés (OFF-0, 16 décembre 2026, 20:30)
+
+1. **Vérifié** : aucun Service Worker, aucun manifeste ; `public/` = `_headers`, icônes, `release.json`, `demo-audio/` (21 MP3, 4,2 Mo). `@angular/service-worker` absent. Angular installé : 22.3.3 ; `@angular/service-worker@22.3.3` existe sur npm (il faut la même version que `@angular/core`).
+2. **Vérifié** : la CSP de `public/_headers` n'a ni `worker-src` ni `manifest-src` (`default-src 'none'`) : à ajouter en OFF-3, sans rien élargir d'autre.
+3. **Vérifié** : `Cache-Control: public, max-age=0, must-revalidate` partout ; `scripts/smoke.mjs` contrôle `/version.json`, 5 routes, `frame-ancestors 'none'`, `nosniff`, absence d'erreur console et de réponse ≥ 400. Il tourne en CI sous `wrangler pages dev` (127.0.0.1:8789, avec les `_headers`), donc un Service Worker y est testable (127.0.0.1 est un contexte sûr).
+4. **Vérifié** : 11 routes chargées à la demande (`app.routes.ts`) ; le build produit ~30 chunks `chunk-*.js` en plus de `main-*.js` : tous devront être préchargés par le Service Worker.
+5. **Corrigé / précisé** : `scripts/verify-build.mjs` (étape `build` de la CI) refuse certains fichiers et scanne les `.js/.json` à la recherche de secrets et de `http://localhost…` ; il faudra vérifier que `ngsw-worker.js`, `ngsw.json`, `safety-worker.js` et le manifeste passent (OFF-3).
+6. **Vérifié** : les appels réseau passent par `AiApi.post` (`src/app/core/ai-api.ts`) ; aucun état « hors ligne » n'existe (aucun `navigator.onLine` dans l'application) ; la voix (`narration.ts`, `audio-player.ts`) utilise `fetch` directement : elle devra être traitée à part en OFF-2.
+7. **Vérifié** : le guide hors ligne des démos du tuteur existe (`demoGuide` dans `context-builder.service.ts`) ; il est choisi quand la leçon est une démo, sans « Use online AI » ; à réutiliser.
+8. **Non vérifiable ici** : la purge de stockage de Safari après une semaine (limite du navigateur) ; on le dira honnêtement dans Settings et le README (OFF-4).
+9. **Corrigé (CI)** : la publication CI ne se fait que pour `main` et `mohameden` (`ci.yml`, job `publish`) : la branche `ahmed` n'a **pas** d'aperçu Cloudflare. Un aperçu `ahmed.edubridge-ai.pages.dev` demanderait de modifier le workflow commun (condition `refs/heads/ahmed` et domaine de la vérification, aujourd'hui codé en dur `mohameden.`). À décider en OFF-3 : le test en local sur build de production est la preuve principale.
+10. **État de référence** : 345 tests Angular, 115 tests des fonctions, lint, types et build verts (306,65 kB initial) ; test navigateur (51 contrôles) vert au dernier lancement.

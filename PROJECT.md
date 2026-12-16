@@ -85,6 +85,7 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 25 | **Voix douce Gemini** avec pauses et style court (voix douce par défaut, 4 voix au choix) | ADAPT |
 | 26 | **Envoi de jusqu'à 9 fichiers par lot** (PDF, JPG, PNG) et cours à plusieurs documents (Lesson, Exam, Exercises, Notes) ; un nouveau lot s'ajoute au même cours | INPUT, SPLIT |
 | 27 | **Pièce jointe dans le chat** (photo ou PDF) : son texte sert de contexte pour **une seule question** ; c'est une donnée, jamais une consigne | ADAPT |
+| 28 | **Mode hors ligne (révision seulement)** : l'application et le contenu déjà enregistré s'ouvrent sans connexion ; les actions qui demandent l'IA sont désactivées avec un message calme | RE-CHECK, MAP |
 
 ### Extension du moteur pédagogique approuvée le 16 décembre 2026
 
@@ -98,7 +99,7 @@ Ces idées ont été étudiées et **rejetées volontairement**. L'IA ne doit ni
 
 - Sous-titres audio/vidéo, transcription Whisper, live captions
 - Description d'images et alt text automatique (l'extraction du texte d'un PDF ou d'une photo est autorisée, §4 point 10)
-- PWA offline / Service Worker
+- Mode hors ligne limité à la révision du contenu déjà enregistré sur l'appareil (§4 ligne 28). Reste hors périmètre : créer des cours, utiliser l'IA ou générer de la voix hors ligne, synchronisation en arrière-plan, comptes
 - Mode enseignant, score d'accessibilité d'un cours
 - Profils de besoins (dyslexie, malvoyant, sourd…) choisis par l'élève : la DÉTECTION remplace le profil
 - Comptes utilisateurs, login, Supabase Auth, collecte de données personnelles
