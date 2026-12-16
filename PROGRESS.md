@@ -97,6 +97,16 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 43 | v2.2 · Voix : meilleure voix auto + choix dans Settings ; lecture par phrase avec Pause / Resume / Start over. Dépend de 38 | tests (voix simulées) | Écouter les voix Gemini AR/FR/EN | ✅ d3aecee (lecteur de mohameden + voix Gemini par défaut, déployée, testée en vrai) |
 | 44 | v2.2 · « Delete my data on this device » + texte sur le stockage. Dépend de 40 | tests | | ✅ e73f8df |
 | 45 | v2.2 · Assurance qualité : axe (3 thèmes, 360/1280, thème lu dans la page), clavier, RTL, vrais appels ; captures ; README. Dépend de 39-44 | relevé axe + captures | Lecteur d'écran | ⬜ |
+| 46 | V3-0 · Audit rapide + état de référence des tests + PROJECT.md §4 lignes 23-27 et DESIGN.md (shell adaptatif, lecteur compact) avant le code (`docs/PLAN-V3.md`) | `grep -c "Constats vérifiés" docs/PLAN-V3.md` > 0 | | 🔄 ahmed · 2026-12-16 13:40 |
+| 47 | V3-1 · Lecteur audio compact (Play/Pause/Resume, Start over, vitesse, menu ⋯) + correction Safari (élément audio déverrouillé dans le clic, état « Ready · press Play ») ; « View » hors du lecteur | tests Angular + test navigateur + script WebKit | Tester dans Safari | ⬜ |
+| 48 | V3-2 · Voix douce : Achernar par défaut, 4 voix douces vérifiées dans la doc, style court, pauses, texte préparé ; plan B dans `docs/TTS-COMPARISON.md` | `npm run test:functions` + vrais appels EN/FR/AR | Écouter les voix | ⬜ |
+| 49 | V3-3 · Disposition adaptative : shell 4 points de rupture, barre, leçon en 3 zones, Learn/Start, Insights, Settings | build + tests + captures 360/768/1280/1920 | | ⬜ |
+| 50 | V3-4 · Panneau Ask à droite (leçon, Review, /chat) réutilisant `TutorPanel` + pièce jointe | tests + vrai essai | | ⬜ |
+| 51 | V3-5 · Moteur de contexte du chat (budget 12 000, recherche normalisée AR/FR, `intent`) | tests unitaires de la recherche + 6 vrais appels | Déployer `tutor` si l'IA ne peut pas | ⬜ |
+| 52 | V3-6 · Jusqu'à 9 fichiers par lot, cours à plusieurs documents (Lesson/Exam/Exercises/Notes), stockage | tests + vrai lot de 3 fichiers | | ⬜ |
+| 53 | V3-7 · Quotas (rapport) et messages d'erreur calmes | tests | Décider des quotas | ⬜ |
+| 54 | V3-8 · Assurance qualité complète, captures, README, vidéo | tous les tests + parcours en ligne | Lecteur d'écran, Safari, vidéo | ⬜ |
+| 55 | V3-9 · (optionnel) « Practice this exam » | tests | | ⬜ |
 
 Ajout du 2026-12-15 (demande de la propriétaire, Vatimetou) : refonte « plus organisée, plus jolie, moins ennuyeuse » = étapes 25 à 30, **à l'intérieur de la boucle** (PROJECT.md §3). Les étapes 1 à 24 sont finies : la refonte n'entre en conflit avec aucune. Ordre de coupe si le temps manque : série douce, audio partout, résumé de fin, répétition espacée ; jamais la boucle, ni le Demo mode, ni l'accessibilité. Gel : jeudi 17 décembre à midi.
 
