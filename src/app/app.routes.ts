@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/lesson/lesson.routes').then((m) => m.LESSON_ROUTES),
   },
   {
+    path: 'chat',
+    loadComponent: () => import('./pages/chat/chat-page').then(m => m.ChatPage),
+    title: 'EduBridge AI Chat',
+  },
+  {
     path: 'insights',
     loadComponent: () => import('./pages/insights/insights-page').then((m) => m.InsightsPage),
     title: 'Insights · EduBridge AI',

@@ -86,6 +86,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 5 · mohameden · 2026-12-16** — Catalogue de leçons et pages, contexte par section, révision guidée et nouvel exercice avec tutor. 281 tests Angular et 90 serveur, lint et build verts. OCR et modèle réels à vérifier après déploiement.
 
+- **Phase 6 · mohameden · 2026-12-16** — Fenêtre EduBridge AI Chat, historique et reprise par leçon. 283 tests Angular, lint et build verts. Échanges en ligne à valider après déploiement.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |
