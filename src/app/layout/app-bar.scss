@@ -33,6 +33,11 @@
   }
 }
 
+.app-bar__logo {
+  display: block;
+  flex: none;
+}
+
 .app-bar__list {
   display: flex;
   flex: 1;
