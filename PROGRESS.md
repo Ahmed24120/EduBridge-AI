@@ -92,6 +92,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 8 · mohameden · 2026-12-16** — Cartes, historique, lecteur, sources et tutorat harmonisés avec les tokens existants. 288 tests Angular, lint et build verts. Vérification Chrome à suivre.
 
+- **Phase 9 · mohameden · 2026-12-16** — 290 tests Angular et 92 serveur réussis, lint et build verts. Chrome et axe ont vérifié 42 états (360 et 1280 px, trois thèmes), sans violation détectée ni débordement. PDF réel avec transcription de test, réponses simulées et MP3 silencieux. Reprise du quiz et du lecteur vérifiée après actualisation. Écoute Azure et lecteur d’écran à vérifier.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |

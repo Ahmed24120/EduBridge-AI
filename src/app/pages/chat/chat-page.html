@@ -4,7 +4,9 @@
     <div class="study-actions">
       @if (active) {
         <a class="btn btn--secondary" routerLink="/lesson" (click)="restore()">Continue studying</a>
-        <button type="button" class="btn btn--text" (click)="open()">New chat for current lesson</button>
+        <button type="button" class="btn btn--text" (click)="open()">
+          New chat for current lesson
+        </button>
       } @else {
         <a class="btn skeuo-amber" routerLink="/">Choose a lesson</a>
       }
@@ -15,29 +17,49 @@
       <summary>Previous conversations · {{ chats.all().length }}</summary>
       @for (chat of chats.all(); track chat.id) {
         <div class="study-actions chat-row">
-          <button type="button" class="btn btn--text" [attr.aria-pressed]="selected()?.id === chat.id" (click)="open(chat)">
+          <button
+            type="button"
+            class="btn btn--text"
+            [attr.aria-pressed]="selected()?.id === chat.id"
+            (click)="open(chat)"
+          >
             <bdi [attr.lang]="langDir(chat.title).lang">{{ chat.title }}</bdi> ·
             <bdi dir="auto">{{ chat.turns[0].message }}</bdi>
           </button>
-          <button type="button" class="btn btn--secondary" [attr.aria-label]="'Delete conversation about '+chat.title" (click)="remove(chat)">Delete</button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [attr.aria-label]="'Delete conversation about ' + chat.title"
+            (click)="remove(chat)"
+          >
+            Delete
+          </button>
         </div>
       }
     </details>
   }
   @if (target(); as focus) {
     <section class="card study-stack">
-      <h2 class="text-headline-md" dir="auto" [attr.lang]="focus.lesson.language">{{ focus.lesson.title }}</h2>
+      <h2 class="text-headline-md" dir="auto" [attr.lang]="focus.lesson.language">
+        {{ focus.lesson.title }}
+      </h2>
       @for (section of focus.lesson.sections; track section.id) {
         @if (section.id === focus.sectionId) {
           <details>
-            <summary><bdi [attr.lang]="focus.lesson.language">{{ section.title }}</bdi></summary>
+            <summary>
+              <bdi [attr.lang]="focus.lesson.language">{{ section.title }}</bdi>
+            </summary>
             <div [attr.lang]="focus.lesson.language" dir="auto">
-              @for (p of section.paragraphs; track $index) { <p>{{ p }}</p> }
+              @for (p of section.paragraphs; track $index) {
+                <p>{{ p }}</p>
+              }
             </div>
           </details>
         }
       }
-      @if (focus.item; as m) { <strong dir="auto" [attr.lang]="m.language">{{ m.question.prompt }}</strong> }
+      @if (focus.item; as m) {
+        <strong dir="auto" [attr.lang]="m.language">{{ m.question.prompt }}</strong>
+      }
       @for (instance of [version()]; track instance) {
         <app-tutor-panel [focus]="focus" [previous]="selected()" (updated)="selected.set($event)" />
       }
@@ -52,6 +74,8 @@
       }
     </section>
   } @else {
-    <p class="card text-body-lg">Start a lesson to ask about its text or choose an earlier conversation.</p>
+    <p class="card text-body-lg">
+      Start a lesson to ask about its text or choose an earlier conversation.
+    </p>
   }
 </div>

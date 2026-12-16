@@ -69,6 +69,20 @@ describe('Lesson flow and "Continue where you left off"', () => {
     expect(resume.load()?.entries).toHaveLength(1);
   });
 
+  it('restores completed answers at the next question after reload', () => {
+    const flow=TestBed.inject(LessonFlowService);
+    flow.startDemo('water-cycle');
+    flow.startCheck();
+    flow.answer('b');
+    flow.nextQuestion();
+    TestBed.resetTestingModule();
+    const restored=TestBed.inject(LessonFlowService);
+    restored.resume(TestBed.inject(ResumeStore).load()!);
+    expect(restored.phase()).toBe('check');
+    expect(restored.quiz()?.index).toBe(1);
+    expect(restored.quiz()?.answers).toEqual([{questionId:'evaporation-check',optionId:'b',correct:false}]);
+  });
+
   it('finishing the lesson forgets the place (the barrier map keeps the result)', () => {
     const flow = TestBed.inject(LessonFlowService);
     flow.startDemo('adding-fractions');

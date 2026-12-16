@@ -246,6 +246,7 @@ describe('Lesson page: listen to a bite', () => {
 });
 
 describe('lessonGuard', () => {
+  beforeEach(() => localStorage.clear());
   it('sends to /start when no lesson is in progress', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const result = TestBed.runInInjectionContext(() => lessonGuard({} as never, {} as never));

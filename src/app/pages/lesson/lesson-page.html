@@ -16,6 +16,11 @@
           <p class="text-label-lg lesson__part">Part {{ p.index + 1 }} of {{ p.count }}</p>
         }
       </div>
+      @if (flow.section(); as section) {
+        @if (section.pages?.[0]; as page) {
+          <p class="text-label-lg text-muted">Page {{ page }}</p>
+        }
+      }
       @if (parts.storageFailed()) { <p role="alert">Keep this tab open. The document could not be saved.</p> }
       @if (flow.phase() !== 'map' && flow.progress(); as progress) {
         <app-bites-progress [current]="progress.current" [total]="progress.total" [minutes]="minutes()" />

@@ -1,0 +1,290 @@
+// Browser regression with isolated storage and no calls to hosted services.
+// Dependencies and invocation are documented in docs/CONTEXTUAL-AI-ARCHITECTURE.md.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const { readFileSync, mkdtempSync, writeFileSync } = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const PDFDocument = require('pdfkit');
+const water = require('../src/assets/demo/water-cycle.json');
+const fractions = require('../src/assets/demo/adding-fractions.json');
+const root = process.env.EDUBRIDGE_URL || 'http://localhost:4200';
+const work = mkdtempSync(join(tmpdir(), 'edu-check-'));
+const audio = join(work, 'clock.mp3');
+execFileSync('ffmpeg', [
+  '-loglevel',
+  'error',
+  '-f',
+  'lavfi',
+  '-i',
+  'anullsrc=r=24000:cl=mono',
+  '-t',
+  '45',
+  '-b:a',
+  '48k',
+  audio,
+]);
+const pdf = join(work, 'lessons.pdf');
+async function fixture() {
+  const doc = new PDFDocument({ autoFirstPage: false });
+  const chunks = [];
+  doc.on('data', (chunk) => chunks.push(chunk));
+  const finished = new Promise((resolve) => doc.on('end', resolve));
+  for (const lesson of [water, fractions]) {
+    doc.addPage({ size: 'A4', margin: 50 });
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(20)
+      .text('# ' + lesson.title);
+    for (const s of lesson.sections.slice(0, 2)) {
+      doc
+        .moveDown()
+        .fontSize(16)
+        .text('## ' + s.title);
+      for (const p of s.paragraphs) doc.moveDown(0.6).font('Helvetica').fontSize(12).text(p);
+      doc.font('Helvetica-Bold');
+    }
+  }
+  doc.end();
+  await finished;
+  writeFileSync(pdf, Buffer.concat(chunks));
+}
+const failures = [];
+const errors = [];
+let checks = 0;
+async function audit(page, label, theme, width) {
+  await page.evaluate(() => document.fonts.ready);
+  const layout = await page.evaluate(() => [
+    document.documentElement.dataset.theme,
+    innerWidth,
+    document.documentElement.scrollWidth,
+  ]);
+  assert.deepEqual(layout, [theme, width, width], label + ' overflow ' + layout);
+  if (!(await page.evaluate(() => !!window.axe)))
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const violations = await page.evaluate(async () => {
+    const result = await window.axe.run({
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    });
+    return result.violations.map((v) => [v.id, v.nodes.map((n) => n.target.join(' ')).slice(0, 3)]);
+  });
+  if (violations.length) failures.push({ theme, width, label, violations });
+  if (theme === 'light')
+    await page.screenshot({ path: join(work, label + '-' + width + '.png'), fullPage: true });
+  checks++;
+}
+async function run(browser, theme, width) {
+  const page = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  const tutorRequests = [];
+  const languages = [];
+  let source;
+  const extracted = execFileSync('pdftotext', [pdf, '-'], { encoding: 'utf8' })
+    .split('\f')
+    .filter((p) => p.trim())
+    .map((p, i) => '[[page ' + (i + 1) + ']]\n' + p.trim())
+    .join('\n\n');
+  await page.route('**/functions/v1/**', async (route) => {
+    const request = route.request();
+    const body = request.postDataJSON();
+    const endpoint = request.url().split('/').pop();
+    if (endpoint === 'extract-text') {
+      assert.ok(Buffer.from(body.data, 'base64').equals(readFileSync(pdf)));
+      return route.fulfill({
+        json: { extraction: { text: extracted, language: 'en', truncated: false } },
+      });
+    }
+    if (endpoint === 'analyze-lesson') {
+      assert.equal(body.bankVersion, 5);
+      assert.ok(!body.text.includes('fractions'));
+      source = {
+        ...water,
+        source: 'pasted',
+        id: 'pdf-water',
+        sections: water.sections.slice(0, 2),
+      };
+      return route.fulfill({ json: { lesson: source, part: { index: 0, count: 1 } } });
+    }
+    if (endpoint === 'tutor') {
+      tutorRequests.push(body);
+      return route.fulfill({
+        json: {
+          reply: {
+            answer:
+              tutorRequests.length > 1
+                ? 'Heating gives water molecules energy to escape the liquid. The gas they form is invisible.'
+                : 'You chose a visible gas. Water vapour itself is invisible. Heat turns liquid water into this gas.',
+            example:
+              tutorRequests.length > 1
+                ? 'A wet shirt dries even when you cannot see vapour.'
+                : 'A puddle dries in the sun.',
+            sourceReference: 'The Sun heats the water',
+            confidence: 'high',
+            basedOnCourse: true,
+          },
+        },
+      });
+    }
+    if (endpoint === 'narrate') {
+      languages.push(body.language);
+      return route.fulfill({ path: audio, contentType: 'audio/mpeg' });
+    }
+    return route.abort();
+  });
+  await page.addInitScript((t) => {
+    localStorage.setItem('edubridge.theme', t);
+    localStorage.setItem('edubridge.help-language', 'en');
+  }, theme);
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const scan = (label) => audit(page, label, theme, width);
+  const record = theme === 'light' && width === 360;
+  async function capture(name, selector) {
+    if (!record) return;
+    const target = page.locator(selector).first();
+    await target.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: join(work, name + '.png') });
+  }
+  async function playback(lang) {
+    await button('Play').click();
+    await button('Forward 10 s').click();
+    await button('Pause').click();
+    await button('Resume').waitFor();
+    assert.equal(languages.at(-1), lang);
+    const pos = await page.locator('.audio input[type=range]').inputValue();
+    assert.ok(Number(pos) >= 9.9);
+    await page.reload();
+    await button('Resume').click();
+    await button('Pause').waitFor();
+    assert.ok(Number(await page.locator('.audio input[type=range]').inputValue()) >= 9.9);
+    await button('Pause').click();
+    await button('Resume').waitFor();
+    await capture('audio-' + lang, '.audio');
+    await button('Restart').click();
+    await page.waitForFunction(
+      () => Number(document.querySelector('.audio input[type=range]').value) < 2,
+    );
+    await button('Pause').click();
+  }
+  await page.goto(root + '/start');
+  await page.locator('input[type=file]').first().setInputFiles(pdf);
+  await page.locator('#source-lesson').waitFor();
+  assert.equal(await page.locator('#source-lesson option').count(), 2);
+  await scan('import');
+  await capture('document', '#source-lesson');
+  await button('Start this lesson').click();
+  await page.locator('.reader').waitFor();
+  await scan('read');
+  if (record) await playback('en');
+  await button('Check my understanding').click();
+  await page.locator('#question-form').waitFor();
+  assert.equal(await page.locator('.option--correct').count(), 0);
+  await page.locator('input[name=answer][value=b]').check();
+  await button('Submit').click();
+  await page.locator('.why-not').waitFor();
+  await scan('feedback');
+  await capture('answer', '.why-not');
+  await button('Next question').click();
+  await page.getByText('Question 2 of 4', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText('Question 2 of 4', { exact: true }).waitFor();
+  await page.locator('.bank-history summary').first().click();
+  assert.ok(
+    (await page.locator('.bank-history').innerText()).includes('What makes water evaporate?'),
+  );
+  await page.getByText('Close lesson', { exact: true }).click();
+  await page.getByRole('link', { name: 'Review', exact: true }).click();
+  await page.locator('.review-hub__row summary').first().click();
+  await button('Ask AI').click();
+  await button('Give me an example').click();
+  await page.getByText('A puddle dries in the sun.').waitFor();
+  assert.equal(tutorRequests[0].lessonId, 'pdf-water');
+  assert.equal(tutorRequests[0].selectedAnswer, water.sections[0].check.options[1].text);
+  assert.ok(tutorRequests[0].previousExplanation);
+  await scan('revision');
+  await capture('lab', '.tutor-turn');
+  await page.getByText('Previous conversations', { exact: true }).click();
+  await page.locator('details > summary').first().click();
+  await page.locator('.chat-row button').first().click();
+  await page.locator('.tutor-turn').first().waitFor();
+  await page.locator('.chat-row button[aria-pressed="true"]').waitFor();
+  await page.locator('textarea').fill('Can you explain why?');
+  await button('Send question').click();
+  await page.locator('.tutor-turn').nth(1).waitFor();
+  assert.equal(tutorRequests[1].recentConversationHistory.length, 1);
+  await page.reload();
+  await page.locator('details > summary').first().click();
+  await page.locator('.chat-row button').first().click();
+  await page.locator('.tutor-turn').nth(1).waitFor();
+  await scan('chat');
+  await capture('followup', '[role=log]');
+  for (const lang of ['ar', 'fr']) {
+    const translated = water.sections[0].adaptations.LANGUAGE.translations.find(
+      (t) => t.lang === lang,
+    );
+    const section = {
+      ...water.sections[0],
+      title: lang === 'ar' ? 'التبخر' : 'Évaporation',
+      paragraphs: translated.paragraphs,
+      keyTerms: [],
+      adaptations: {},
+    };
+    const lesson = {
+      ...source,
+      id: 'translated-' + lang,
+      language: lang,
+      title: section.title,
+      sections: [section],
+    };
+    await page.evaluate(
+      (l) =>
+        localStorage.setItem(
+          'edubridge.resume',
+          JSON.stringify({
+            version: 1,
+            lessonId: l.id,
+            source: 'pasted',
+            lesson: l,
+            sectionIndex: 0,
+            entries: [],
+            savedAt: Date.now(),
+          }),
+        ),
+      lesson,
+    );
+    await page.goto(root);
+    await button('Continue').click();
+    await page.locator('.reader__text').waitFor();
+    assert.equal(
+      await page.locator('.reader__text').getAttribute('dir'),
+      lang === 'ar' ? 'rtl' : 'ltr',
+    );
+    await scan('read-' + lang);
+    if (record) await playback(lang);
+  }
+  if (record) assert.deepEqual(languages, ['en', 'en', 'ar', 'ar', 'fr', 'fr']);
+  await page.close();
+  console.log(theme, width, 'OK');
+}
+
+(async () => {
+  await fixture();
+  console.log(work);
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+    headless: true,
+  });
+  try {
+    for (const theme of ['light', 'dark', 'high-contrast'])
+      for (const width of [360, 1280]) await run(browser, theme, width);
+    console.log({ checks, errors, failures: JSON.stringify(failures) });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(failures, []);
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
