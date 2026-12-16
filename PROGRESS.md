@@ -3,6 +3,10 @@
 > Ce fichier vit sur `main`. Toute IA le lit au début, **réserve** une étape avant de la commencer, et le met à jour dès qu'elle la termine (AGENTS.md §3 et §4).
 > On ne travaille pas par jours ni par rôles : on avance étape par étape, dans l'ordre, le plus vite possible.
 
+## Audio neuronal sans abonnement · mohameden · 2026-12-16
+
+- 🔄 Audit de 51c4bae. Le lecteur HTML et les quotas sont réutilisables. Remplacement du connecteur Azure, vérification des voix, cache privé et intégration en cours. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
+
 ## Légende des états
 
 | État | Sens |
