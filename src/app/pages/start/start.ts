@@ -107,6 +107,21 @@ export class Start {
 
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
+    await this.begin();
+  }
+
+  /** V3-9: an exam or exercises document → the usual loop on it (questions, kind corrections, no grade). */
+  protected async practice(doc: CourseDoc): Promise<void> {
+    if (this.busy() || this.importing()) return;
+    this.openDoc(doc);
+    await this.begin();
+  }
+
+  protected practiceLabel(doc: CourseDoc): string {
+    return doc.type === 'exam' ? 'Practice this exam' : 'Practice these exercises';
+  }
+
+  private async begin(): Promise<void> {
     if (this.busy() || this.importing()) {
       return;
     }
