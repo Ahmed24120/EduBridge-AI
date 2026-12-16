@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AiError } from '../../core/ai-api';
+import { documentLessons } from '../../core/study-document';
 import { LessonParts } from '../../core/lesson-parts';
 import { TextExtractor, fileProblem } from '../../core/text-extractor';
 import { Icon } from '../../shared/icon/icon';
@@ -60,6 +61,8 @@ export class Start {
   /** A file is dragged over the text box. */
   protected readonly dragging = signal(false);
 
+  protected readonly choices = computed(() => documentLessons(this.text()));
+  protected readonly lessonIndex = signal(0);
   protected readonly count = computed(() => this.text().length);
   /** Longer than one lesson: it will be studied in parts of at most MAX_LESSON_CHARS characters. */
   protected readonly isLong = computed(() => this.text().trim().length > MAX_LESSON_CHARS);
@@ -75,6 +78,7 @@ export class Start {
   protected onInput(event: Event): void {
     const value = (event.target as HTMLTextAreaElement).value;
     this.text.set(value);
+    this.lessonIndex.set(0);
     if (!value.trim()) {
       this.chosenTextLanguage.set(null);
       this.imported.set(null);
@@ -104,7 +108,7 @@ export class Start {
         : 'Preparing your lesson. This can take up to a minute.',
     );
     try {
-      await this.parts.start(this.text(), this.textLanguage());
+      await this.parts.start(this.text(), this.textLanguage(), 0, this.lessonIndex());
       await this.router.navigate(['/lesson']);
     } catch (error) {
       if (error instanceof AiError && error.kind === 'too-short') {
@@ -178,6 +182,7 @@ export class Start {
     try {
       const extraction = await this.extractor.extract(file);
       this.text.set(extraction.text);
+      this.lessonIndex.set(0);
       this.chosenTextLanguage.set(extraction.language);
       this.imported.set({ truncated: extraction.truncated });
       this.announcedLevel = this.levelOf(extraction.text.length);

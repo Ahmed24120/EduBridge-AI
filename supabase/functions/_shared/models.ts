@@ -159,6 +159,7 @@ export const sectionSchema = z
     title: text,
     paragraphs,
     /** Words the student can mark as "hard" (each one must appear in the text). */
+    pages: z.array(z.number().int().positive().nullable()).optional(),
     keyTerms: z.array(text).max(12),
     /** First comprehension question (CHECK). */
     check: questionSchema,
@@ -220,6 +221,8 @@ export const lessonSchema = z
     title: text,
     language: lessonLanguageSchema,
     source: z.enum(['demo', 'pasted']),
+    documentId: id.optional(),
+    documentLesson: z.number().int().nonnegative().optional(),
     sections: z.array(sectionSchema).min(1).max(12),
   })
   .superRefine((lesson, ctx) => {
@@ -367,3 +370,61 @@ export const askAnswerSchema = z.object({
   language: lessonLanguageSchema,
 });
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
+
+// Tutor fields are bounded before they enter either the provider or local history.
+const excerptSchema = z.object({
+  sectionId: id,
+  paragraph: z.number().int().nonnegative(),
+  page: z.number().int().positive().optional(),
+  text: text.max(8000),
+});
+export const tutorRequestSchema = z.object({
+  conversationId: id,
+  lessonId: id,
+  lessonTitle: text.max(400),
+  documentId: id.optional(),
+  currentSectionId: id,
+  currentSectionContent: text.max(8000),
+  relevantOriginalExcerpts: z.array(excerptSchema).max(4),
+  currentQuestion: text.max(600).optional(),
+  questionId: id.optional(),
+  objective: text.max(240).optional(),
+  answerOptions: z.array(text.max(400)).min(2).max(5).optional(),
+  selectedAnswer: text.max(400).optional(),
+  correctAnswer: text.max(400).optional(),
+  previousExplanation: text.max(1000).optional(),
+  learningBarrier: barrierTypeSchema.optional(),
+  relevantAttemptHistory: z.array(z.object({answer:text.max(400),right:z.boolean(),question:text.max(600).optional()})).max(5),
+  recentConversationHistory: z.array(z.object({message:text.max(500),answer:text.max(1200)})).max(4),
+  studentMessage: text.max(500),
+  responseLanguage: lessonLanguageSchema,
+  lessonLanguage: lessonLanguageSchema,
+  responseMode: z.enum(['lesson','revision','explain','example','test']),
+  excludedPrompts: z.array(text.max(600)).max(12).optional(),
+}).refine(value => new TextEncoder().encode(JSON.stringify(value)).length <= 24000, 'Context exceeds 24 KB.');
+export type ContextualTutorRequest = z.infer<typeof tutorRequestSchema>;
+
+export const tutorResponseSchema = z.object({
+  answer: text.max(1200),
+  keyIdea: text.max(500).nullish(),
+  example: text.max(600).nullish(),
+  whyItMatters: text.max(500).nullish(),
+  sourceReference: text.max(600).nullish(),
+  checkQuestion: text.max(300).nullish(),
+  confidence: z.enum(['low','medium','high']),
+  basedOnCourse: z.boolean(),
+  exercise: questionSchema.optional(),
+});
+export type TutorResponse = z.infer<typeof tutorResponseSchema>;
+
+export function validTutorReply(reply: TutorResponse, request: ContextualTutorRequest): boolean {
+  const quote = reply.sourceReference;
+  const sources = [request.currentSectionContent, ...request.relevantOriginalExcerpts.map(e => e.text)];
+  if (quote && !sources.some(source => source.includes(quote))) return false;
+  if (reply.basedOnCourse && !quote) return false;
+  if (request.responseMode !== 'test') return !reply.exercise;
+  const q = reply.exercise;
+  return !!q && q.sourceParagraph !== undefined && q.sectionId === request.currentSectionId &&
+    q.sourceParagraph < request.currentSectionContent.split('\n\n').length &&
+    ![request.currentQuestion, ...(request.excludedPrompts ?? [])].some(prompt => prompt && normalizedPrompt(prompt) === normalizedPrompt(q.prompt));
+}

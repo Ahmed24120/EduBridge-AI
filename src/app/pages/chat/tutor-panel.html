@@ -1,0 +1,71 @@
+<section class="study-stack tutor" aria-label="Lesson tutor">
+  @if (focus().lesson.source === 'demo') {
+    <label class="study-choice"><input type="checkbox" [checked]="online()" (change)="online.set(!online())" [disabled]="busy()" /> Use online AI for this demo</label>
+    @if (!online()) { <p class="text-body-md">Offline guide · Prepared examples and explanations. Choose online AI for custom questions.</p> }
+  }
+  @if (online() || focus().lesson.source !== 'demo') {
+    <p class="text-body-md">Your message and relevant lesson excerpts go to the AI service. Keep personal details out. Chats are saved on this device.</p>
+  }
+  <label class="study-choice">Reply language
+    <select class="study-select" [value]="help.language()" (change)="help.set($any($event.target).value)">
+      <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+    </select>
+  </label>
+  @if (store.failed()) { <p role="alert">This conversation could only be saved for this visit.</p> }
+  <div class="study-stack" role="log" aria-label="Conversation">
+    @for (turn of thread().turns; track $index) {
+      @let reply = turn.reply;
+      <article class="study-stack tutor-turn">
+        <strong [attr.lang]="langDir(turn.message).lang" dir="auto">{{ turn.message }}</strong>
+        @if (turn.offline) { <span class="text-label-sm">Offline guide</span> }
+        @if (!reply.basedOnCourse) { <span class="text-label-lg">Beyond the supplied text</span> }
+        @if (reply.confidence === 'low') { <span>Check this with the original lesson.</span> }
+        <p [attr.lang]="turn.language" [attr.dir]="dirOf(turn.language)">{{ reply.answer }}</p>
+        @if (reply.keyIdea) { <h4>Key idea</h4><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.keyIdea }}</p> }
+        @if (reply.example) { <h4>Example</h4><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.example }}</p> }
+        @if (reply.whyItMatters) { <h4>Why it matters</h4><p [attr.lang]="turn.language" dir="auto">{{ reply.whyItMatters }}</p> }
+        @if (reply.sourceReference) {
+          <details><summary>From the lesson</summary><blockquote [attr.lang]="focus().lesson.language" dir="auto">{{ reply.sourceReference }}</blockquote></details>
+        }
+        @if (reply.checkQuestion) { <strong [attr.lang]="turn.language" dir="auto">{{ reply.checkQuestion }}</strong> }
+      </article>
+    }
+  </div>
+  @if (exercise(); as q) {
+    <fieldset class="study-stack" [attr.lang]="focus().lesson.language" dir="auto" [disabled]="!!attempted()">
+      <legend class="text-title-md">{{ q.prompt }}</legend>
+      @for (option of options(); track option.id) {
+        <label class="study-choice"><input type="radio" [name]="q.id" [checked]="(attempted()?.optionId ?? choice()) === option.id" (change)="choice.set(option.id)" />{{ option.text }}</label>
+      }
+    </fieldset>
+    @if (attempted(); as result) {
+      <div role="status" class="study-stack">
+        <strong>{{ result.right ? 'Correct!' : 'Try this idea again' }}</strong>
+        <div [attr.lang]="focus().lesson.language" dir="auto">
+          @for (option of q.options; track option.id) {
+            @if (option.id === result.optionId && option.why) { <p>{{ option.why }}</p> }
+            @if (option.id === q.correctOptionId) { <strong>{{ option.text }}</strong> }
+          }
+          <p>{{ q.explanation }}</p>
+        </div>
+      </div>
+    } @else {
+      <button class="btn btn--secondary" type="button" [disabled]="!choice()" (click)="check(q)">Check answer</button>
+    }
+  }
+  <div class="study-actions">
+    @for (action of actions; track action.mode) {
+      @if (action.mode !== 'test' || focus().item) {
+        <button type="button" class="btn btn--secondary" [disabled]="busy()" (click)="ask(action.mode, action.label)">{{ action.label }}</button>
+      }
+    }
+  </div>
+  @if (online() || focus().lesson.source !== 'demo') {
+    <label class="study-stack">Ask AI
+      <textarea class="study-select" dir="auto" rows="3" maxlength="500" [value]="message()" [disabled]="busy()" (input)="message.set($any($event.target).value)"></textarea>
+    </label>
+    <button type="button" class="btn skeuo-surface" [disabled]="!message().trim() || busy()" (click)="ask(focus().item ? 'revision' : 'lesson',message())">Send question</button>
+  }
+  @if (busy()) { <p role="status">Checking the lesson…</p> }
+  @if (error()) { <p role="alert" class="inline-error">{{ error() }}</p> }
+</section>

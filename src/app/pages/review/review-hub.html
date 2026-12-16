@@ -67,7 +67,13 @@
                 </details>
                 <div class="review-hub__actions">
                   <a class="btn btn--secondary" routerLink="/review/questions" [queryParams]="{item:m.id}">Try again</a>
+                  <button class="btn btn--secondary" type="button" [attr.aria-expanded]="focus()?.item?.id === m.id" (click)="openTutor(m)">Ask AI</button>
                 </div>
+                @if (focus(); as target) {
+                  @if (target.item?.id === m.id) {
+                    <app-tutor-panel [focus]="target" [previous]="previous()" />
+                  }
+                }
               </div>
               <button type="button" class="btn btn--secondary review-hub__remove" [attr.aria-label]="'Remove this question: ' + m.question.prompt" (click)="remove(m)">
                 <app-icon name="close" />

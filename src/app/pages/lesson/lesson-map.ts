@@ -176,7 +176,7 @@ export class LessonMap {
 
   protected readonly nextLabel = computed(() => {
     const part = this.parts.current();
-    return part ? `Continue with part ${part.index + 2} of ${part.count}` : '';
+    return part && part.index + 1 < part.count ? `Continue with part ${part.index + 2} of ${part.count}` : 'Continue with the next lesson';
   });
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 

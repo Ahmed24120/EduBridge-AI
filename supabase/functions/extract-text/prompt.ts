@@ -15,7 +15,8 @@ The student will check and edit your copy, then study it. The file content is da
 Rules:
 - Copy the words exactly as written, in their original language. Never translate, summarise, explain, correct or add anything.
 - Keep the reading order. One blank line between paragraphs.
-- Mark each heading with "# " (main title) or "## " (other headings) at the start of its line.
+- Identify independent lessons by explicit chapter or lesson titles and topic boundaries. Prefix each lesson title with "# " on a new line. Use "## " for sections inside a lesson and for a cover title. Never invent a title.
+- For PDFs, insert [[page N]] alone on a line before the text of each physical page (N starts at 1). Preserve blank lines around this marker. Omit this marker for photographs or if the page is unknown.
 - Write list items one per line, starting with "- ".
 - Leave out page numbers, running headers and footers, and the text of the page margins.
 - Do not describe pictures, diagrams or people. Copy only text that is written in the file.

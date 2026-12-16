@@ -72,6 +72,15 @@
             · Long text: you will study it in parts, one after the other.
           }
         </p>
+        @if (choices().length > 1) {
+          <label for="source-lesson" class="text-title-md">{{ choices().length }} lessons found · Start with</label>
+          <select class="study-select" id="source-lesson" [value]="lessonIndex()" (change)="lessonIndex.set(+$any($event.target).value)">
+            @for (entry of choices(); track $index) {
+              <option [value]="$index" dir="auto">{{ $index + 1 }} · {{ entry.title }}</option>
+            }
+          </select>
+          <p>Check the boundaries above. Use # for a lesson and ## for a section.</p>
+        }
         @if (imported(); as info) {
           <p id="import-note" class="import__note text-body-md">
             <app-icon name="help" size="24px" />
