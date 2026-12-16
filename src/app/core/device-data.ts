@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { AudioPlaybackService } from './audio-player';
 import { CourseStore } from './course-store';
+import { Conversations } from './conversations';
 
 /** Every key EduBridge writes starts with this prefix (lessons, words, mistakes, chats, audio positions, settings). */
 export const STORAGE_PREFIX = 'edubridge.';
@@ -19,10 +20,12 @@ export class DeviceData {
   private readonly player = inject(AudioPlaybackService);
   private readonly reload = inject(RELOAD);
   private readonly courses = inject(CourseStore);
+  private readonly conversations = inject(Conversations);
 
   /** Removes all saved data from this browser, then reloads. Resolves false if a part could not be removed. */
   async deleteAll(): Promise<boolean> {
     // Stops any reading, then removes playback positions and the recordings in IndexedDB.
+    this.conversations.discardPending();
     let complete = await this.player.clear();
     // The documents of the courses (IndexedDB).
     complete = (await this.courses.clear()) && complete;
