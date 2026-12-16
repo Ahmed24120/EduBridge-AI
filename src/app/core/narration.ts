@@ -1,4 +1,5 @@
-import { Injectable, InjectionToken, inject, isDevMode, signal } from '@angular/core';
+import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { speechHost } from './speech-host';
 import * as z from 'zod';
 import { LessonLanguage } from '../shared/models';
 import { detectLanguage } from '../shared/language';
@@ -152,7 +153,7 @@ export interface Narrator {
 }
 export const LOCAL_SPEECH = new InjectionToken<boolean>('Loopback speech', {
   providedIn: 'root',
-  factory: () => isDevMode() && ['localhost', '127.0.0.1'].includes(location.hostname),
+  factory: () => !!speechHost,
 });
 
 @Injectable({ providedIn: 'root' })
@@ -169,7 +170,7 @@ export class SpeechSource implements Narrator {
     const lookup = 'catalog' in payload;
     const get = lookup && this.local;
     const url = this.local
-      ? 'http://127.0.0.1:8765' + (get ? '/voices?provider=' + payload.catalog : '/synthesize')
+      ? speechHost + (get ? '/voices?provider=' + payload.catalog : '/synthesize')
       : this.gateway;
     const response = await this.send(url, {
       method: get ? 'GET' : 'POST',

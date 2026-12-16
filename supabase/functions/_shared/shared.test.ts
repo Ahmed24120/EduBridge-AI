@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ClaudeLlm, type ClaudeMessages } from './claude.ts';
-import { clientHash, corsHeaders, intSetting } from './http.ts';
+import { clientHash, corsHeaders, intSetting, deploymentOrigins, serveAllowed } from './http.ts';
 import { lessonDraftSchema } from '../analyze-lesson/prompt.ts';
 import { GeminiLlm } from './gemini.ts';
 import { SupabaseUsageStore } from './usage.ts';
 
 describe('shared copies of front-end files', () => {
-  for (const file of ['models.ts', 'language.ts']) {
+  for (const file of ['models.ts', 'language.ts', 'speech-contract.ts']) {
     it(`${file} is identical to src/app/shared/${file} (run: npm run functions:sync)`, () => {
       const front = readFileSync(new URL(`../../../src/app/shared/${file}`, import.meta.url), 'utf8');
       const copy = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
@@ -25,6 +25,17 @@ describe('http helpers', () => {
       'https://a.test',
     );
     expect(corsHeaders(request({ origin: 'https://evil.test' }), ['https://a.test'])['Access-Control-Allow-Origin']).toBeUndefined();
+  });
+
+  it('blocks untrusted origins before executing any endpoint, including a malicious preview', async () => {
+    const origins=deploymentOrigins('*,https://edubridge-ai.pages.dev,https://mohameden.edubridge-ai.pages.dev');
+    const handler=vi.fn(async()=>new Response('ok'));
+    for (const origin of ['null','https://untrusted.edubridge-ai.pages.dev','https://edubridge-ai.pages.dev.evil.test']){
+      expect((await serveAllowed(request({origin}),origins,handler)).status).toBe(403);
+    }
+    expect(handler).not.toHaveBeenCalled();
+    expect(deploymentOrigins('*')).not.toContain('*');
+    expect((await serveAllowed(request({origin:origins[1]}),origins,handler)).status).toBe(200);
   });
 
   it('hashes the caller without keeping the IP, and changes every day', async () => {

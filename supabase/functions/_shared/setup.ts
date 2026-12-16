@@ -5,14 +5,14 @@
  *   GEMINI_MODELS       optional, models to try in order, comma separated
  *   ANTHROPIC_API_KEY   alternative provider, used only when GEMINI_API_KEY is not set
  *   IP_HASH_SALT        any long random string (anonymous rate limit)
- *   ALLOWED_ORIGINS     e.g. https://your-site.netlify.app (comma separated, "*" = any)
+ *   ALLOWED_ORIGINS     comma-separated exact trusted origins
  *   LLM_PER_HOUR        optional, default 40 AI calls per visitor per hour (all functions)
  *   LLM_DAILY_CAP       optional, default 200 AI calls per day for the whole app
  * SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
  */
 import { ClaudeLlm, MISSING_KEY_LLM } from './claude.ts';
 import { GeminiLlm } from './gemini.ts';
-import { intSetting } from './http.ts';
+import { intSetting, deploymentOrigins } from './http.ts';
 import type { LlmClient } from './llm.ts';
 import { SupabaseUsageStore } from './usage.ts';
 
@@ -44,7 +44,7 @@ export function depsFromEnv(functionName: string, timing: LlmTiming = {}) {
       dailyCap: intSetting(Deno.env.get('LLM_DAILY_CAP'), 200),
     },
     salt: env('IP_HASH_SALT'),
-    allowedOrigins: (Deno.env.get('ALLOWED_ORIGINS') ?? '*').split(',').map((o) => o.trim()).filter(Boolean),
+    allowedOrigins: deploymentOrigins(env('ALLOWED_ORIGINS')),
     log: (message: string) => console.warn(`[${functionName}] ${message}`),
   };
 }

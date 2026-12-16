@@ -364,11 +364,12 @@
       }
     </details>
     @if (!preview()) {
+      <p class="text-body-md">Device voice depends on your browser. Seeking and saved playback positions require generated audio.</p>
       <app-read-aloud
         [key]="block()"
         [texts]="content()"
         [lang]="deviceLanguage()"
-        label="Listen with device voice"
+        label="Listen with device voice · fallback"
       />
     }
   </section>

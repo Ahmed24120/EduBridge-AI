@@ -60,6 +60,8 @@
                   "maximumError": "8kB"
                 }
               ],
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false },
+              "fileReplacements": [{"replace": "src/app/core/speech-host.ts", "with": "src/app/core/speech-host.production.ts"}],
               "outputHashing": "all"
             },
             "development": {

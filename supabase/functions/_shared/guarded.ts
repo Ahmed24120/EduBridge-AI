@@ -113,7 +113,7 @@ export async function generateWithRetry<D, T>(options: RetryOptions<D, T>): Prom
       ...(options.attachment ? { attachment: options.attachment } : {}),
     });
     if (!outcome.ok) {
-      options.log?.(`LLM attempt ${attempt} failed: ${outcome.reason} (${outcome.detail})`);
+      options.log?.(`LLM attempt ${attempt} failed: ${outcome.reason}`);
       if (outcome.reason === 'refused' || outcome.reason === 'unavailable') {
         return { ok: false, refused: outcome.reason === 'refused' };
       }
@@ -122,7 +122,7 @@ export async function generateWithRetry<D, T>(options: RetryOptions<D, T>): Prom
     }
     const built = options.build(outcome.value);
     if (built.ok) return { ok: true, value: built.value };
-    options.log?.(`LLM attempt ${attempt} gave an invalid result: ${built.error}`);
+    options.log?.(`LLM attempt ${attempt} gave an invalid result`);
     problem = built.error;
   }
   return { ok: false, refused: false };

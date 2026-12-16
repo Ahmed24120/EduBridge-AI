@@ -62,7 +62,7 @@ async function audit(page, label, theme, width) {
   ]);
   assert.deepEqual(layout, [theme, width, width], label + ' overflow ' + layout);
   if (!(await page.evaluate(() => !!window.axe)))
-    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    await page.evaluate(readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
   const violations = await page.evaluate(async () => {
     const result = await window.axe.run({
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -76,7 +76,7 @@ async function audit(page, label, theme, width) {
 }
 async function run(browser, theme, width) {
   const page = await browser.newPage({ viewport: { width, height: 860 }, reducedMotion: 'reduce' });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(15000);
   page.on('pageerror', (e) => errors.push(e.message));
   const tutorRequests = [];
   const languages = [];

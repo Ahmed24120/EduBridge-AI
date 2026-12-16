@@ -53,3 +53,24 @@ export function intSetting(value: string | undefined, fallback: number): number 
   const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : fallback;
 }
+
+/** An unset or historical wildcard setting must never open public production CORS. */
+export function deploymentOrigins(value: string): string[] {
+  const origins = value.split(',').map(s=>s.trim()).filter(s=> {
+    try {
+      const url=new URL(s);
+      return url.origin===s && (url.protocol==='https:' || (url.protocol==='http:' && ['localhost','127.0.0.1'].includes(url.hostname)));
+    } catch {return false;}
+  });
+  return origins.length ? origins : ['https://edubridge-ai.pages.dev','http://localhost:4200','http://127.0.0.1:4200'];
+}
+
+/** Reject unknown browser origins before processing a body or consuming AI quota.
+ * Non-browser clients remain subject to server quotas and payload validation. */
+export function serveAllowed(request:Request, origins: readonly string[], handler:()=>Promise<Response>):Promise<Response>{
+  const origin=request.headers.get('origin');
+  if (origin!==null && !origins.includes(origin)) {
+    return Promise.resolve(new Response(null,{status:403,headers:{Vary:'Origin'}}));
+  }
+  return handler();
+}
