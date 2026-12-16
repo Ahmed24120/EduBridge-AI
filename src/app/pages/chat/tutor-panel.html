@@ -21,9 +21,9 @@
         @if (!reply.basedOnCourse) { <span class="text-label-lg">Beyond the supplied text</span> }
         @if (reply.confidence === 'low') { <span>Check this with the original lesson.</span> }
         <p [attr.lang]="turn.language" [attr.dir]="dirOf(turn.language)">{{ reply.answer }}</p>
-        @if (reply.keyIdea) { <h4>Key idea</h4><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.keyIdea }}</p> }
-        @if (reply.example) { <h4>Example</h4><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.example }}</p> }
-        @if (reply.whyItMatters) { <h4>Why it matters</h4><p [attr.lang]="turn.language" dir="auto">{{ reply.whyItMatters }}</p> }
+        @if (reply.keyIdea) { <strong>Key idea</strong><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.keyIdea }}</p> }
+        @if (reply.example) { <strong>Example</strong><p [attr.lang]="turn.offline ? focus().lesson.language : turn.language" dir="auto">{{ reply.example }}</p> }
+        @if (reply.whyItMatters) { <strong>Why it matters</strong><p [attr.lang]="turn.language" dir="auto">{{ reply.whyItMatters }}</p> }
         @if (reply.sourceReference) {
           <details><summary>From the lesson</summary><blockquote [attr.lang]="focus().lesson.language" dir="auto">{{ reply.sourceReference }}</blockquote></details>
         }

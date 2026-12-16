@@ -11,11 +11,27 @@
 
   .list {
     width: 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .review-hub__row {
   align-items: flex-start;
+  position: relative;
+  display: block;
+  min-width: 0;
+
+  .review-hub__remove {
+    position: absolute;
+    inset-inline-end: var(--space-2);
+    inset-block-start: var(--space-2);
+    min-width: var(--touch-min);
+  }
+
+  .review-hub__text > span {
+    padding-inline-end: var(--space-6);
+    overflow-wrap: anywhere;
+  }
 }
 
 .review-hub__text {
