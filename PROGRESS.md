@@ -107,6 +107,12 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 53 | V3-7 · Quotas (rapport) et messages d'erreur calmes | tests | Décider des quotas | ✅ 89b0420 · 👤 décider des quotas |
 | 54 | V3-8 · Assurance qualité complète, captures, README, vidéo | tous les tests + parcours en ligne | Lecteur d'écran, Safari, vidéo | ✅ f9de1d1 · 👤 lecteur d'écran, Safari sur iPhone, écoute des voix, vidéo |
 | 55 | V3-9 · (optionnel) « Practice this exam » | tests | | ✅ 20a388d |
+| 56 | OFF-0 · Audit + PROJECT.md §4 ligne 28 et §5, DESIGN.md (bandeau de connexion) avant le code (`docs/PLAN-OFFLINE.md`) | `grep -c "Constats vérifiés" docs/PLAN-OFFLINE.md` > 0 | | 🔄 ahmed · 2026-12-16 20:20 |
+| 57 | OFF-1 · `ConnectivityService`, type d'erreur `offline`, bandeau d'état (sans Service Worker) | tests + build | | ⬜ |
+| 58 | OFF-2 · Comportement hors ligne de chaque fonction (états désactivés expliqués, aucune requête sur la révision) | tests | | ⬜ |
+| 59 | OFF-3 · Service Worker + manifeste + CSP + mises à jour + sortie de secours `/?reset-offline=1` (règle de repli : pas dans `main` si non prouvé stable jeudi 09:00) | test hors ligne sur build de production | | ⬜ |
+| 60 | OFF-4 · Stockage sûr (`storage.persist`, estimation, note Safari) | tests | | ⬜ |
+| 61 | OFF-5 · Tests hors ligne Chromium + WebKit, test de fumée étendu, README, captures | `npm run test:offline` | Safari iPhone en mode avion, VoiceOver | ⬜ |
 
 Ajout du 2026-12-15 (demande de la propriétaire, Vatimetou) : refonte « plus organisée, plus jolie, moins ennuyeuse » = étapes 25 à 30, **à l'intérieur de la boucle** (PROJECT.md §3). Les étapes 1 à 24 sont finies : la refonte n'entre en conflit avec aucune. Ordre de coupe si le temps manque : série douce, audio partout, résumé de fin, répétition espacée ; jamais la boucle, ni le Demo mode, ni l'accessibilité. Gel : jeudi 17 décembre à midi.
 
