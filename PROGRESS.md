@@ -5,11 +5,12 @@
 
 ## Audio neuronal sans abonnement · mohameden · 2026-12-16
 
+- ✅ Audit de 51c4bae. Conservation de l’horloge HTML et des quotas, retrait du connecteur Azure. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
 - ✅ Service Python et passerelle Supabase. 15 tests Python et 94 tests des fonctions réussis, lint et build verts. 28 échantillons décodés à deux vitesses. Écoute humaine en attente.
 - ✅ Lecteur partagé, cache IndexedDB, sélection par phrase et reprise liée au contenu. Les 290 tests Angular existants, le lint et le build passent.
 - ✅ Réglages, modes de lecture et intégration au laboratoire et au tuteur. Chrome a repris les pistes Piper en arabe, français et anglais à 35 s, avec une synthèse par passage. Aperçu Edge anglais vérifié.
 - ✅ Régressions et conformité. 306 tests Angular, 95 tests Supabase et 15 tests Python réussis. Lint, Ruff et build verts. Chrome et axe ont vérifié 48 états, trois thèmes et deux largeurs. La panne Edge simulée a conduit à un changement de voix confirmé par l’élève. Piste Piper trilingue vérifiée avec connexions Python bloquées. Le modèle français Siwis medium couvre le signe de nasalisation absent des deux modèles low.
-- ✅ Audit de 51c4bae. Le lecteur HTML et les quotas sont réutilisables. Remplacement du connecteur Azure, vérification des voix, cache privé et intégration en cours. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
+- ✅ Documentation et mesures. [Installation](docs/TTS-DEPLOYMENT.md), [architecture](docs/FREE-TTS-ARCHITECTURE.md), [lecteur](docs/AUDIO-PLAYER-ARCHITECTURE.md) et [rapport](docs/VOICE-QUALITY-REPORT.md). 30 échantillons comparables et deux pistes trilingues locales. Reste l’écoute humaine, le contrôle au lecteur d’écran et, si souhaité, l’hébergement de production.
 
 ## Légende des états
 
@@ -100,13 +101,13 @@ Branche `mohameden`. Le périmètre recoupe les étapes 42 et 43. La réservatio
 
 - **Phase 6 · mohameden · 2026-12-16** — Fenêtre EduBridge AI Chat, historique et reprise par leçon. 283 tests Angular, lint et build verts. Échanges en ligne à valider après déploiement.
 
-- **Phase 7 · mohameden · 2026-12-16** — Lecteur média et adaptateur Azure, reprise par leçon, section et langue. 288 tests Angular, 92 serveur, lint et build verts. Voix réelles et prononciation à vérifier avec une ressource Azure.
+- **Phase 7 · mohameden · 2026-12-16** — Lecteur média et adaptateur Azure, reprise par leçon, section et langue. 288 tests Angular, 92 serveur, lint et build verts. Ancienne intégration remplacée par le moteur sans abonnement décrit en tête de ce fichier.
 
 - **Phase 8 · mohameden · 2026-12-16** — Cartes, historique, lecteur, sources et tutorat harmonisés avec les tokens existants. 288 tests Angular, lint et build verts. Vérification Chrome à suivre.
 
-- **Phase 9 · mohameden · 2026-12-16** — 290 tests Angular et 92 serveur réussis, lint et build verts. Chrome et axe ont vérifié 42 états (360 et 1280 px, trois thèmes), sans violation détectée ni débordement. PDF réel avec transcription de test, réponses simulées et MP3 silencieux. Reprise du quiz et du lecteur vérifiée après actualisation. Écoute Azure et lecteur d’écran à vérifier.
+- **Phase 9 · mohameden · 2026-12-16** — 290 tests Angular et 92 serveur réussis, lint et build verts. Chrome et axe ont vérifié 42 états (360 et 1280 px, trois thèmes), sans violation détectée ni débordement. PDF réel avec transcription de test, réponses simulées et MP3 silencieux. Reprise du quiz et du lecteur vérifiée après actualisation. Contrôles historiques complétés par les essais ci-dessus.
 
-- **Phase 10 · mohameden · 2026-12-16** — Guide de configuration et scénarios dans docs/CONTEXTUAL-AI-ARCHITECTURE.md, comparatif et passages d’écoute dans docs/TTS-COMPARISON.md. 382 tests, lint et production verts. Restent le déploiement des fonctions, les secrets Azure et la validation en conditions réelles.
+- **Phase 10 · mohameden · 2026-12-16** — Guide de configuration et scénarios dans docs/CONTEXTUAL-AI-ARCHITECTURE.md, comparatif et passages d’écoute dans docs/TTS-COMPARISON.md. 382 tests, lint et production verts. La configuration audio de cette phase a été remplacée par le guide actuel.
 
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 

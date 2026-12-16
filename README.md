@@ -72,7 +72,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 | `adapt-section` | Writes the adaptation for the barrier that was found, when the student gets stuck. |
 | `explain` | Translates a word or sentence into the help language and explains its meaning in context. |
 | `tutor` | Answers in the chosen language using relevant excerpts and recent attempts, or generates a fresh revision exercise. |
-| `narrate` | Sends the section to the server-side speech provider and returns MP3 audio. |
+| `narrate` | Validates speech requests, applies anonymous quotas and proxies catalogs, MP3 or WAV and timing metadata. |
 | `extract-text` | Copies the text of a PDF or photo. The file is not stored and the result is not cached. |
 
 - The model is Google Gemini (free tier), behind one small interface, so it can be swapped. The API key exists only in Supabase secrets.
@@ -89,7 +89,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - Zod 4 for every data schema (lessons, adaptations, AI answers, saved barrier map).
 - Supabase Edge Functions (Deno, TypeScript) and Postgres (usage limits and cache, RLS, no auth).
 - Google Gemini API (free tier). An optional Claude provider is selected only if no Gemini key is set.
-- Browser `speechSynthesis` for read-aloud.
+- Edge-TTS or CPU Piper for generated audio, IndexedDB for private playback and browser `speechSynthesis` as an explicit fallback.
 - Vitest, ESLint (angular-eslint with template accessibility rules), axe-core for the audit.
 - Material Symbols icons (inline SVG, Apache-2.0), Fontsource fonts (OFL).
 
@@ -108,7 +108,7 @@ npm run test:functions   # Edge Function tests with a fake model (no key, no Den
 
 Pasted and imported lessons call the Edge Functions of our Supabase project. To run your own backend, see [supabase/README.md](supabase/README.md) for the tables, the secrets and the deploy command.
 
-See [Learning engine deployment and regression checks](docs/CONTEXTUAL-AI-ARCHITECTURE.md) for the new Edge Functions, server-side Azure configuration and browser scenarios.
+See [Learning engine deployment and regression checks](docs/CONTEXTUAL-AI-ARCHITECTURE.md) for Edge Functions and browser scenarios. The [speech setup](docs/TTS-DEPLOYMENT.md) includes local Ubuntu commands, model installation and secure hosting. No paid speech API key is required. See [measured samples and limitations](docs/VOICE-QUALITY-REPORT.md).
 
 ## Project files
 
