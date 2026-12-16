@@ -24,7 +24,7 @@ describe('section media clock', () => {
     generate.mockReset().mockResolvedValue({
       data: new Blob(['mp3']),
       key: 'mock',
-      provider: 'edge',
+      provider: 'gemini',
       cached: false,
       stored: true,
       cues: [],

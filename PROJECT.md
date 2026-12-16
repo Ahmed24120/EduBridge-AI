@@ -85,7 +85,7 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 
 Les règles ci-dessous actualisent les lignes 19 à 22 et les choix audio et stockage des sections 5 à 7. Chaque leçon appartient à son document quand il existe. Les sections référencent les paragraphes et pages disponibles. Le quiz vise 3 à 7 questions variées selon les idées réellement présentes, quatre options, une correction argumentée et une source. Chaque réponse enrichit un historique local. My Revision Lab conserve erreurs, corrections et échéances.
 
-Le tuteur de révision et EduBridge AI Chat restent centrés sur le cours. Les échanges sont enregistrés sur cet appareil par conversation et leçon. Les extraits pertinents et les tentatives utiles sont transmis à la fonction protégée lors d'une demande en ligne. Aucune persistance serveur des conversations. Le lecteur neuronal utilise Edge-TTS en ligne ou Piper sur le CPU de la machine qui héberge les modèles. La voix en ligne reçoit le seul passage choisi. Le lecteur garde les fichiers dans IndexedDB et les positions par document, leçon, section et identité de la piste. Le mode Piper ne bascule jamais vers Edge. La lecture du navigateur et les exercices embarqués restent disponibles en démo.
+Le tuteur de révision et EduBridge AI Chat restent centrés sur le cours. Les échanges sont enregistrés sur cet appareil par conversation et leçon. Les extraits pertinents et les tentatives utiles sont transmis à la fonction protégée lors d'une demande en ligne. Aucune persistance serveur des conversations. Le lecteur neuronal utilise par défaut la voix Gemini (clé Gemini déjà dans les secrets Supabase, sans serveur vocal à héberger ; ajout du 16 décembre, demande de la propriétaire : une voix gratuite qui n'est pas celle de Microsoft), ou Edge-TTS en ligne, ou Piper sur le CPU de la machine qui héberge les modèles. Si Gemini échoue, aucun autre service en ligne n'est appelé à sa place : la voix de l'appareil reste un choix distinct. La voix en ligne reçoit le seul passage choisi. Le lecteur garde les fichiers dans IndexedDB et les positions par document, leçon, section et identité de la piste. Le mode Piper ne bascule jamais vers Edge. La lecture du navigateur et les exercices embarqués restent disponibles en démo.
 
 ## 5. HORS PÉRIMÈTRE (OUT OF SCOPE) — ne pas construire
 
@@ -113,7 +113,7 @@ Si quelqu'un de l'équipe demande l'une de ces choses : voir le protocole de la 
 | Backend | Supabase Edge Functions (TypeScript). **Seul** endroit qui détient la clé du LLM |
 | Base de données | Supabase Postgres avec RLS, **sans Auth** : cache, rate limit, plafond journalier |
 | LLM | Un seul fournisseur derrière une interface unique, sorties **JSON validées** par un schéma |
-| Audio | [Edge-TTS et Piper](docs/FREE-TTS-ARCHITECTURE.md) via FastAPI et la passerelle Supabase en production, avec `speechSynthesis` disponible séparément |
+| Audio | Voix Gemini (par défaut, dans la fonction `narrate`), [Edge-TTS et Piper](docs/FREE-TTS-ARCHITECTURE.md) via FastAPI et la passerelle Supabase, avec `speechSynthesis` disponible séparément |
 | Stockage élève | `localStorage` uniquement |
 | Déploiement | Netlify ou Vercel (front) + Supabase (fonctions) |
 | Interface | En anglais. Contenus traduits : AR / FR |

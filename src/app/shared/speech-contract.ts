@@ -1,7 +1,10 @@
 import * as z from 'zod';
 
 const language = z.enum(['ar', 'fr', 'en']);
-export const providerId = z.enum(['edge', 'piper']);
+/** edge and piper need the speech server (tts/); gemini needs only the Gemini key of the functions. */
+export const providerId = z.enum(['gemini', 'edge', 'piper']);
+/** Gemini answers with WAV (about 3.6 MB per 1,000 characters): one request reads one bite at most. */
+export const GEMINI_MAX_CHARS = 4000;
 export const voiceId = z.string().regex(/^[a-zA-Z0-9_-]{2,100}$/);
 const segment = z.strictObject({
   text: z.string().trim().min(1).max(1600),
@@ -17,7 +20,10 @@ export const speechRequest = z
     segments: z.array(segment).min(1).max(120),
   })
   .refine((r) => r.provider === 'edge' || !r.pitch)
-  .refine((r) => r.segments.reduce((n, s) => n + s.text.length, 0) <= 8000)
+  .refine(
+    (r) =>
+      r.segments.reduce((n, s) => n + s.text.length, 0) <= (r.provider === 'gemini' ? GEMINI_MAX_CHARS : 8000),
+  )
   .refine((r) => r.segments.filter((s, i) => s.voice !== r.segments[i - 1]?.voice).length <= 12);
 
 export const catalogSchema = z
@@ -41,7 +47,7 @@ export const catalogSchema = z
       )
       .max(500),
   })
-  .refine((c) => c.online === (c.id === 'edge') && c.format === (c.online ? 'mp3' : 'wav'));
+  .refine((c) => c.online === (c.id !== 'piper') && c.format === (c.id === 'edge' ? 'mp3' : 'wav'));
 
 export const cuesSchema = z
   .array(z.tuple([z.int().min(0).max(119), z.int().min(0), z.int().positive()]))

@@ -45,7 +45,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - **Bites.** A lesson is shown one small card at a time: "Bite 2 of 6 · about 1 min". The time is computed from the number of words (150 words a minute) and always written "about".
 - **Words.** Every word the student looks up is kept with its translation and meaning. A card review asks "Do you remember?" (Yes / Not yet) and brings a word back after 1, 3 and then 7 days. Those numbers are our choice, not a study result.
 - **One next step.** Learn shows one primary action: continue the lesson in progress (with the last finished bite and the time left, computed from the words), else review the words that are due, else start a lesson. No message about time or missed days.
-- **Listen.** Any bite can be read aloud by the browser's voice, at a speed chosen in Settings. If the device has no voice for the language, the app says so.
+- **Listen.** Any bite can be read aloud with a natural Gemini voice (Arabic, French and English, same free Gemini key, no speech server to host), with Pause, Resume and Restart and a saved position. Demo lessons use prepared recordings. The device voice stays available as a separate button.
 
 **My Revision Lab** keeps individual attempts and lets students revisit a mistake, see the reasoning, ask for an example and try a new exercise. EduBridge AI Chat can reopen an earlier conversation in its original lesson. Generated audio supports seeking and a saved position per lesson, section and language. The device voice is also available.
 
@@ -72,7 +72,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 | `adapt-section` | Writes the adaptation for the barrier that was found, when the student gets stuck. |
 | `explain` | Translates a word or sentence into the help language and explains its meaning in context. |
 | `tutor` | Answers in the chosen language using relevant excerpts and recent attempts, or generates a fresh revision exercise. |
-| `narrate` | Validates speech requests, applies anonymous quotas and proxies catalogs, MP3 or WAV and timing metadata. |
+| `narrate` | Reads a passage aloud with a Gemini voice (WAV, sentence timings shared out by length), or proxies the Edge/Piper speech server. Validates requests and applies anonymous quotas. |
 | `extract-text` | Copies the text of a PDF or photo. The file is not stored and the result is not cached. |
 
 - The model is Google Gemini (free tier), behind one small interface, so it can be swapped. The API key exists only in Supabase secrets.
@@ -89,7 +89,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - Zod 4 for every data schema (lessons, adaptations, AI answers, saved barrier map).
 - Supabase Edge Functions (Deno, TypeScript) and Postgres (usage limits and cache, RLS, no auth).
 - Google Gemini API (free tier). An optional Claude provider is selected only if no Gemini key is set.
-- Edge-TTS or CPU Piper for generated audio, IndexedDB for private playback and browser `speechSynthesis` as an explicit fallback.
+- Gemini text-to-speech (default), Edge-TTS or CPU Piper for generated audio, IndexedDB for private playback and browser `speechSynthesis` as an explicit fallback.
 - Vitest, ESLint (angular-eslint with template accessibility rules), axe-core for the audit.
 - Material Symbols icons (inline SVG, Apache-2.0), Fontsource fonts (OFL).
 

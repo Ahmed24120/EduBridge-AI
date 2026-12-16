@@ -30,7 +30,7 @@ export interface Track {
 const settingsSchema = z.object({
   provider: providerId,
   language: z.enum(['auto', 'ar', 'fr', 'en']),
-  voices: z.record(z.string().regex(/^(edge|piper)-(ar|fr|en)$/), voiceId),
+  voices: z.record(z.string().regex(/^(gemini|edge|piper)-(ar|fr|en)$/), voiceId),
   rate: z.int().min(70).max(140),
   pitch: z.int().min(-30).max(30),
   gain: z.int().min(-50).max(0),
@@ -40,7 +40,7 @@ const settingsSchema = z.object({
 });
 export type VoiceSettings = z.infer<typeof settingsSchema>;
 export const DEFAULTS: VoiceSettings = {
-  provider: 'edge',
+  provider: 'gemini',
   language: 'auto',
   voices: {},
   rate: 100,
@@ -111,6 +111,7 @@ export function sentences(track: Track, override: AudioLanguage) {
 }
 
 const preferred: Record<ProviderId, Record<LessonLanguage, string>> = {
+  gemini: { en: 'Kore', fr: 'Kore', ar: 'Kore' },
   edge: { en: 'en-US-JennyNeural', fr: 'fr-FR-YvetteNeural', ar: 'ar-SA-HamedNeural' },
   piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-medium', ar: 'ar_JO-clartts-medium' },
 };
@@ -270,7 +271,7 @@ export class SpeechSource implements Narrator {
     const data = await response.blob();
     if (
       !(await validAudio(data)) ||
-      data.type !== (provider === 'piper' ? 'audio/wav' : 'audio/mpeg')
+      data.type !== (provider === 'edge' ? 'audio/mpeg' : 'audio/wav')
     )
       throw new Error('invalid');
     let cues: AudioAsset['cues'] = [];
@@ -340,6 +341,7 @@ export class SpeechSource implements Narrator {
       signal.throwIfAborted();
       if (error instanceof Error && ['limit', 'length'].includes(error.message)) throw error;
       this.unavailable.update((all) => ({ ...all, [first]: true }));
+      // Gemini never falls back to another online service in silence: the device voice stays one tap away.
       if (first !== 'edge') throw error;
       return this.resolve(track, settings, 'piper', signal);
     }

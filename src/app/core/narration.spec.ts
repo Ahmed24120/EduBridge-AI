@@ -37,6 +37,13 @@ const piper: Catalog = {
   format: 'wav',
   timing: 'measured-sentence',
 };
+const gemini: Catalog = {
+  ...piper,
+  id: 'gemini',
+  online: true,
+  timing: 'sentence-if-matched',
+  voices: (['en', 'fr', 'ar'] as const).map((language) => ({ id: 'Kore', language, version: 'g' })),
+};
 const mixed = { ...track, text: [SAMPLE.ar, SAMPLE.en, SAMPLE.fr].join(' ') };
 const wav = () => new Blob(['RIFF1234WAVE', new Uint8Array(240)], { type: 'audio/wav' });
 const mp3 = () => new Blob(['ID3', new Uint8Array(240)], { type: 'audio/mpeg' });
@@ -101,6 +108,9 @@ describe('voice contract', () => {
   });
 });
 
+/** These cases check the Edge → Piper path; Gemini is the default for new students. */
+const EDGE = { ...DEFAULTS, provider: 'edge' as const };
+
 describe('speech discovery and synthesis with mock providers', () => {
   let source: SpeechSource;
   const send = vi.fn();
@@ -111,11 +121,12 @@ describe('speech discovery and synthesis with mock providers', () => {
     cache.clear();
     send.mockReset().mockImplementation(async (_url: string, init: RequestInit) => {
       const input = JSON.parse(String(init.body));
-      if (input.catalog) return Response.json(input.catalog === 'edge' ? edge : piper);
+      if (input.catalog)
+        return Response.json({ edge, piper, gemini }[input.catalog as 'edge' | 'piper' | 'gemini']);
       return {
         ok: true,
         headers: new Headers({ 'X-Audio-Cues': '[[0,0,500]]' }),
-        blob: async () => (input.provider === 'piper' ? wav() : mp3()),
+        blob: async () => (input.provider === 'edge' ? mp3() : wav()),
       };
     });
     TestBed.configureTestingModule({
@@ -144,10 +155,10 @@ describe('speech discovery and synthesis with mock providers', () => {
     expect((await source.discover('piper')).pitch).toBe(false);
   });
   it('reuses an identical recording with playback changes and isolates new voices, models, text, rate and pitch', async () => {
-    const initial = await source.generate(track, DEFAULTS, abort());
+    const initial = await source.generate(track, EDGE, abort());
     const replay = await source.generate(
       track,
-      { ...DEFAULTS, playback: 2, volume: 0.5, highlight: false },
+      { ...EDGE, playback: 2, volume: 0.5, highlight: false },
       abort(),
     );
     expect(replay.key).toBe(initial.key);
@@ -159,22 +170,47 @@ describe('speech discovery and synthesis with mock providers', () => {
       { rate: 120 },
       { gain: -20 },
     ]) {
-      expect((await source.generate(track, { ...DEFAULTS, ...settings }, abort())).key).not.toBe(
+      expect((await source.generate(track, { ...EDGE, ...settings }, abort())).key).not.toBe(
         initial.key,
       );
     }
     expect(
-      (await source.generate({ ...track, text: 'The new text.' }, DEFAULTS, abort())).key,
+      (await source.generate({ ...track, text: 'The new text.' }, EDGE, abort())).key,
     ).not.toBe(initial.key);
     send.mockResolvedValueOnce(Response.json({ ...edge, version: 'next' }));
     await source.discover('edge', true);
-    expect((await source.generate(track, DEFAULTS, abort())).key).not.toBe(initial.key);
+    expect((await source.generate(track, EDGE, abort())).key).not.toBe(initial.key);
+  });
+  it('reads every language with the Gemini voice by default', async () => {
+    expect(DEFAULTS.provider).toBe('gemini');
+    const result = await source.generate(mixed, DEFAULTS, abort());
+    expect(result.provider).toBe('gemini');
+    expect(result.segments.map((s) => [s.language, s.voice])).toEqual([
+      ['ar', 'Kore'],
+      ['en', 'Kore'],
+      ['fr', 'Kore'],
+    ]);
+    const body = JSON.parse(String(send.mock.calls.at(-1)?.[1].body));
+    expect(body).toMatchObject({ provider: 'gemini', pitch: 0 });
+  });
+  it('never sends the passage to another online service when Gemini fails', async () => {
+    send
+      .mockResolvedValueOnce(Response.json(gemini))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await expect(source.generate(track, DEFAULTS, abort())).rejects.toThrow('offline');
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(source.unavailable().gemini).toBe(true);
+  });
+  it('keeps a Gemini request to one bite of at most 4,000 characters', async () => {
+    const long = { ...track, text: (SAMPLE.en + ' ').repeat(50) };
+    await expect(source.generate(long, DEFAULTS, abort())).rejects.toThrow('length');
+    expect(send.mock.calls.every(([, init]) => JSON.parse(String(init.body)).catalog)).toBe(true);
   });
   it('offers Piper for the same language when the online provider fails', async () => {
     send
       .mockResolvedValueOnce(Response.json(edge))
       .mockResolvedValueOnce(new Response(null, { status: 503 }));
-    const result = await source.generate(track, DEFAULTS, abort());
+    const result = await source.generate(track, EDGE, abort());
     expect(result.provider).toBe('piper');
     expect(result.segments[0].language).toBe('en');
     expect(result.cues).toEqual([[0, 0, 500]]);
@@ -182,14 +218,14 @@ describe('speech discovery and synthesis with mock providers', () => {
   it('never falls back online when a private model is missing', async () => {
     send.mockResolvedValueOnce(Response.json({ ...piper, voices: [piper.voices[2]] }));
     await expect(
-      source.generate(track, { ...DEFAULTS, provider: 'piper' }, abort()),
+      source.generate(track, { ...EDGE, provider: 'piper' }, abort()),
     ).rejects.toThrow('voice');
     expect(send).toHaveBeenCalledOnce();
   });
   it('preserves a rate limit and does not submit a cancelled section', async () => {
     send.mockResolvedValueOnce(new Response(null, { status: 429 }));
-    await expect(source.generate(track, DEFAULTS, abort())).rejects.toThrow('limit');
-    await expect(source.generate(track, DEFAULTS, AbortSignal.abort())).rejects.toThrow();
+    await expect(source.generate(track, EDGE, abort())).rejects.toThrow('limit');
+    await expect(source.generate(track, EDGE, AbortSignal.abort())).rejects.toThrow();
     expect(send).toHaveBeenCalledOnce();
   });
   it('keeps audio when metadata is corrupt without manufacturing timing', async () => {
@@ -200,7 +236,7 @@ describe('speech discovery and synthesis with mock providers', () => {
         headers: new Headers({ 'X-Audio-Cues': '[[9,0,700]]' }),
         blob: async () => mp3(),
       });
-    expect((await source.generate(track, DEFAULTS, abort())).cues).toEqual([]);
+    expect((await source.generate(track, EDGE, abort())).cues).toEqual([]);
   });
   it('restores saved preferences and rejects out-of-range controls', () => {
     const settings = TestBed.inject(VoicePreferences);

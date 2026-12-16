@@ -147,7 +147,7 @@ export class AudioPlaybackService implements OnDestroy {
         state &&
         !state.completed &&
         typeof state.audioCacheKey === 'string' &&
-        ['edge', 'piper'].includes(state.providerId) &&
+        ['gemini', 'edge', 'piper'].includes(state.providerId) &&
         Number.isFinite(state.currentTime) &&
         state.currentTime > 0 &&
         state.currentTime < state.duration
