@@ -3,6 +3,16 @@
 > Ce fichier vit sur `main`. Toute IA le lit au début, **réserve** une étape avant de la commencer, et le met à jour dès qu'elle la termine (AGENTS.md §3 et §4).
 > On ne travaille pas par jours ni par rôles : on avance étape par étape, dans l'ordre, le plus vite possible.
 
+## Production Cloudflare · mohameden · 16 décembre 2026
+
+- Audit terminé au commit 7ed5973. Dépôt public existant, droit d’écriture sans administration. Aucun workflow. Cinq fonctions répondent au prévol avec une origine générique. Tutor et narrate répondent 404. Accès Cloudflare et Supabase à confirmer.
+- Stratégie retenue : tests puis publication du seul artefact Angular validé via GitHub Actions et Wrangler. L’intégration Git native exige l’installation par le propriétaire du dépôt personnel.
+
+- Compte Cloudflare vérifié, projet edubridge-ai créé pour main. Variables GitHub de projet et de compte définies. Le build n’embarque plus le serveur vocal de développement. 48 contrôles du site produit passent sous Wrangler. Audit npm sans alerte après correction de la dépendance de lint.
+- Renforcement des origines Supabase et masquage des détails de validation dans les journaux. Publication distante à confirmer.
+
+- CI configurée avec contrôle TypeScript, lint, compilation de production, vérification des fichiers, 306 tests Angular, 97 tests Supabase, 15 tests Python et parcours Chrome. Gate de publication distinct pour la production et la préversion de mohameden.
+
 ## Audio neuronal sans abonnement · mohameden · 2026-12-16
 
 - ✅ Audit de 51c4bae. Conservation de l’horloge HTML et des quotas, retrait du connecteur Azure. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.

@@ -1,3 +1,4 @@
+import { serveAllowed } from '../_shared/http.ts';
 import { depsFromEnv } from '../_shared/setup.ts';
 import { SpeechGateway, FUNCTION_NAME, handleNarrate } from './handler.ts';
 
@@ -9,4 +10,4 @@ const deps = {
   ),
 };
 
-Deno.serve((request) => handleNarrate(request, deps));
+Deno.serve((request) => serveAllowed(request, deps.allowedOrigins, () => handleNarrate(request, deps)));

@@ -30,7 +30,13 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+/.angular/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.venv/
+*.log
+*.tsbuildinfo
 .sass-cache/
 /connect.lock
 /coverage
