@@ -13,6 +13,10 @@
 
 - CI configurée avec contrôle TypeScript, lint, compilation de production, vérification des fichiers, 306 tests Angular, 97 tests Supabase, 15 tests Python et parcours Chrome. Gate de publication distinct pour la production et la préversion de mohameden.
 
+- Mise en service vérifiée. Sept fonctions actives sur le projet existant, prévol de production accepté et origine étrangère refusée. Migration déjà présente, aucune modification de la base. Les tables de quota et de cache sont protégées par RLS.
+- Première publication de b2151be sur https://edubridge-ai.pages.dev après vérification du SHA-256 de l’artefact GitHub 49694379438. Déploiement automatique activé dans GitHub. Le fichier release.json sert à vérifier le prochain cycle.
+- Premier essai réel sur deux cours. Extraction réussie, analyse Gemini en erreur 502 à diagnostiquer.
+
 ## Audio neuronal sans abonnement · mohameden · 2026-12-16
 
 - ✅ Audit de 51c4bae. Conservation de l’horloge HTML et des quotas, retrait du connecteur Azure. Référence verte avec 290 tests Angular, 92 tests serveur, lint et build.
