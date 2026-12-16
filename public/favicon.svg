@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EduBridge AI">
+  <defs>
+    <linearGradient id="arch" x1="12" y1="18" x2="52" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD3AD"/>
+      <stop offset="100%" stop-color="#3FAE86"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="16" y1="44" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2B544"/>
+      <stop offset="100%" stop-color="#E09A1E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#1B2420"/>
+  <!-- bridge pillars -->
+  <path d="M18 46V30M46 46V30" stroke="#6FD3AD" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- bridge arch -->
+  <path d="M14 44C18 24 46 24 50 44" stroke="url(#arch)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  <!-- deck -->
+  <path d="M14 44H50" stroke="url(#beam)" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- support cables -->
+  <path d="M26 31.5V44M38 31.5V44M32 28V44" stroke="#6FD3AD" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+  <!-- learning spark / AI node -->
+  <circle cx="32" cy="16.5" r="4.2" fill="#F2B544"/>
+  <circle cx="32" cy="16.5" r="2.1" fill="#FFF8E8"/>
+  <path d="M32 9.5V11.2M32 21.8V23.5M25 16.5H26.7M37.3 16.5H39" stroke="#F2B544" stroke-width="1.4" stroke-linecap="round"/>
+</svg>
