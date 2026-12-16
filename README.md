@@ -26,7 +26,7 @@ Read → Check → Adapt → Re-check → Barrier map
 
 1. **Input.** The student pastes a lesson, imports a PDF or a photo, or picks a demo lesson. The language of the text is detected from its letters and words; the student chooses their own "help language" (Arabic, French or English).
 2. **Split.** The lesson is cut into short sections. Long texts (up to 60,000 characters) are studied in parts of up to 8,000 characters.
-3. **Check.** Each section has one comprehension question. Every wrong answer is linked to a type of barrier. The student can ask for progressive hints: first a short written hint (it never gives the answer), then one wrong answer is removed. A hint is not counted as a mistake.
+3. **Check.** Each section has an adaptive quiz. New quizzes target three to seven distinct questions where the material supports them. Older lessons can still have a single question. Every wrong answer is linked to a type of barrier. The student can ask for progressive hints: first a short written hint (it never gives the answer), then one wrong answer is removed. A hint is not counted as a mistake.
 4. **Detect.** Three signals only:
    - the answer (and which wrong answer was chosen);
    - the words the student looks up (every word can be clicked: translation into the help language, or its meaning *in this sentence*);
@@ -47,6 +47,8 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 - **One next step.** Learn shows one primary action: continue the lesson in progress (with the last finished bite and the time left, computed from the words), else review the words that are due, else start a lesson. No message about time or missed days.
 - **Listen.** Any bite can be read aloud by the browser's voice, at a speed chosen in Settings. If the device has no voice for the language, the app says so.
 
+**My Revision Lab** keeps individual attempts and lets students revisit a mistake, see the reasoning, ask for an example and try a new exercise. EduBridge AI Chat can reopen an earlier conversation in its original lesson. Generated audio supports seeking and a saved position per lesson, section and language. The device voice is also available.
+
 **Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
 
 ## Accessibility
@@ -62,13 +64,15 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 
 ## AI usage
 
-**In the product.** AI is used only for lessons the student brings (pasted text, PDF or photo). Demo mode uses no AI at run time.
+**In the product.** AI is used only for lessons the student brings (pasted text, PDF or photo). Demo lessons include an offline guide. Students can explicitly request online tutoring or neural audio.
 
 | Supabase Edge Function | What the AI does |
 |---|---|
 | `analyze-lesson` | Chooses where each section starts and writes the questions. The student's text itself is never rewritten. |
 | `adapt-section` | Writes the adaptation for the barrier that was found, when the student gets stuck. |
 | `explain` | Translates a word or sentence into the help language and explains its meaning in context. |
+| `tutor` | Answers in the chosen language using relevant excerpts and recent attempts, or generates a fresh revision exercise. |
+| `narrate` | Sends the section to the server-side speech provider and returns MP3 audio. |
 | `extract-text` | Copies the text of a PDF or photo. The file is not stored and the result is not cached. |
 
 - The model is Google Gemini (free tier), behind one small interface, so it can be swapped. The API key exists only in Supabase secrets.
@@ -103,6 +107,8 @@ npm run test:functions   # Edge Function tests with a fake model (no key, no Den
 ```
 
 Pasted and imported lessons call the Edge Functions of our Supabase project. To run your own backend, see [supabase/README.md](supabase/README.md) for the tables, the secrets and the deploy command.
+
+See [Learning engine deployment and regression checks](docs/CONTEXTUAL-AI-ARCHITECTURE.md) for the new Edge Functions, server-side Azure configuration and browser scenarios.
 
 ## Project files
 

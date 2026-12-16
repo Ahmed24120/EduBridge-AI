@@ -34,7 +34,7 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
               ou choisit un cours de démo. La langue du texte est détectée ;
               l'élève choisit sa « langue d'aide » (AR / FR / EN).
 2. SPLIT      Le cours est découpé en sections courtes.
-3. CHECK      Pour chaque section : une question de compréhension.
+3. CHECK      Pour chaque section, une banque adaptative de questions de compréhension.
               Chaque mauvaise réponse est liée à un type d'obstacle.
 4. DETECT     On collecte 3 signaux seulement :
               a) la réponse (et quelle mauvaise réponse a été choisie)
@@ -59,7 +59,7 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | # | Fonctionnalité | Étape de la boucle |
 |---|---|---|
 | 1 | Coller un texte + 2 à 3 cours de démo pré-enregistrés (Demo mode) | INPUT |
-| 2 | Découpage en sections + 1 question par section (JSON validé) | SPLIT, CHECK |
+| 2 | Découpage en sections et questions adaptatives (JSON validé) | SPLIT, CHECK |
 | 3 | Clic sur mot difficile + bouton "Je n'ai pas compris" avec raisons | DETECT |
 | 4 | Classification de l'obstacle (règles simples + LLM) | CLASSIFY |
 | 5 | Les 4 stratégies d'adaptation | ADAPT |
@@ -76,7 +76,7 @@ Tout ce qu'on code doit servir cette boucle. Si une tâche ne sert aucune étape
 | 16 | **Reprise et fin de leçon** : « Continue where you left off » (titre, bite en cours), micro-réussite sobre quand un obstacle est franchi, résumé de fin avec les mots à revoir. Série de jours d'étude **douce** en option (jamais de message de honte) | RE-CHECK, MAP |
 | 17 | **Indices et erreurs expliquées** (v2.1, décision de la propriétaire) : « Show a hint » progressif (indice écrit s'il existe, puis une mauvaise réponse retirée) ; après une mauvaise réponse, « Why not this answer » avant l'adaptation. Champs optionnels dans les schémas, écrits pour les cours de démo et demandés à l'IA pour les textes collés | CHECK, ADAPT |
 | 18 | **Insights** (v2.1) remplace l'entrée « Map » : bites difficiles, comprises après une autre explication, questions à revoir, sur les 10 dernières leçons, sur l'appareil. Aucun score ni diagnostic | MAP |
-| 19 | **QCM par bite** (v2.2, décision de la propriétaire) : 4 à 7 questions selon les idées de la section, retour après chaque réponse (« Why not this answer »), puis classification sur toutes les mauvaises réponses | CHECK, DETECT |
+| 19 | **QCM par bite** (v2.2, décision de la propriétaire) : 3 à 7 questions visées selon les idées de la section, retour après chaque réponse (« Why not this answer »), puis classification sur toutes les mauvaises réponses | CHECK, DETECT |
 | 20 | **Révision des erreurs** : chaque mauvaise réponse est gardée sur l'appareil et rejouée dans la page Review (cartes, réponses mélangées, 1, 3, 7 jours) ; aucun point ni classement | RE-CHECK |
 | 21 | **Assistant de la leçon** (« Ask about this part » sous la bite + panneau « lesson helper ») : la question de l'élève est envoyée avec le texte complet de la bite ; réponse courte, avec exemples et la phrase du texte qui la justifie ; dit quand la réponse ne vient pas du texte ; refuse ce qui n'a rien à voir avec la leçon. Ce n'est **pas** un chatbot général (§5). Historique des échanges sur l'appareil uniquement | ADAPT |
 | 22 | **Voix** : meilleure voix gratuite de l'appareil choisie automatiquement + choix dans Settings ; Pause / Resume / Start over ; « Delete my data on this device » | ADAPT, UX |
@@ -113,7 +113,7 @@ Si quelqu'un de l'équipe demande l'une de ces choses : voir le protocole de la 
 | Backend | Supabase Edge Functions (TypeScript). **Seul** endroit qui détient la clé du LLM |
 | Base de données | Supabase Postgres avec RLS, **sans Auth** : cache, rate limit, plafond journalier |
 | LLM | Un seul fournisseur derrière une interface unique, sorties **JSON validées** par un schéma |
-| Audio | `speechSynthesis` du navigateur (gratuit) |
+| Audio | Azure Speech via Supabase et lecture locale par `speechSynthesis` |
 | Stockage élève | `localStorage` uniquement |
 | Déploiement | Netlify ou Vercel (front) + Supabase (fonctions) |
 | Interface | En anglais. Contenus traduits : AR / FR |
