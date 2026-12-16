@@ -11,6 +11,7 @@ import {
   ContextualTutorRequest,
   Lesson,
   LessonLanguage,
+  MAX_ATTACHMENT_CHARS,
   parseLesson,
   Question,
   tutorRequestSchema,
@@ -56,6 +57,12 @@ const excerptOf = (p: Passage): Excerpt => ({
   text: p.text.length > EXCERPT_MAX ? p.text.slice(0, EXCERPT_MAX) : p.text,
   page: p.page,
 });
+
+/** A photo or PDF attached to one question (its text). */
+export interface Attachment {
+  name: string;
+  text: string;
+}
 
 /** Another document of the same course (lesson, exam, exercises, notes): searched like the lesson. */
 export interface CourseText {
@@ -159,6 +166,7 @@ export function buildContext(
   responseMode: Mode,
   history: History,
   course: readonly CourseText[] = [],
+  attachment?: Attachment,
 ): ContextualTutorRequest {
   const { lesson, sectionId, item } = focus;
   const section = lesson.sections.find((s) => s.id === sectionId);
@@ -215,6 +223,11 @@ export function buildContext(
             ...attempts.flatMap((a) => (a.variant ? [a.variant] : [])).slice(-3),
           ].map((q) => q.prompt)
         : undefined,
+    // For this question only; never kept in the conversation sent next time.
+    attachment: attachment && {
+      name: attachment.name.slice(0, 200),
+      text: attachment.text.slice(0, MAX_ATTACHMENT_CHARS),
+    },
   });
   if (!request.success) throw overflow();
   return request.data;
@@ -308,10 +321,12 @@ export class ContextBuilderService {
     mode: Mode,
     history: History,
     online: boolean,
+    attachment?: Attachment,
   ): Promise<TutorResponse> {
     const course = this.courses.siblings(focus.lesson.documentId).map((d) => ({ name: d.name, text: d.text }));
-    const input = buildContext(focus, id, message, language, mode, history, course);
-    if (focus.lesson.source === 'demo' && !online) return demoGuide(focus, input);
+    const input = buildContext(focus, id, message, language, mode, history, course, attachment);
+    // An attached file needs the AI: the offline guide cannot read it.
+    if (focus.lesson.source === 'demo' && !online && !attachment) return demoGuide(focus, input);
     return this.api.post(
       'tutor',
       input,

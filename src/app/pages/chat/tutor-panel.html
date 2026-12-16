@@ -41,6 +41,9 @@
       @let reply = turn.reply;
       <article class="study-stack tutor-turn" [attr.data-last]="$last || null">
         <strong [attr.lang]="langDir(turn.message).lang" dir="auto">{{ turn.message }}</strong>
+        @if (turn.attachment) {
+          <span class="text-label-sm tutor__attached-name">Attached: <bdi>{{ turn.attachment }}</bdi></span>
+        }
         @if (reply.exercise) {
           <span class="text-label-lg">Practice question</span>
           @if (!$last) {
@@ -163,6 +166,39 @@
       ></textarea>
     </label>
     <p id="ask-keys" class="text-label-sm text-muted">Enter sends. Shift + Enter starts a new line.</p>
+    <div class="tutor__attach">
+      @if (attached(); as item) {
+        <p class="tutor__chip">
+          <app-icon name="upload-file" size="20px" />
+          <span class="text-label-lg">Attached: <bdi>{{ item.file.name }}</bdi></span>
+          <button type="button" class="btn btn--text" (click)="detach()">
+            Remove<span class="sr-only"> {{ item.file.name }}</span>
+          </button>
+          @if (item.added) {
+            <span class="text-label-sm">In your course</span>
+          } @else {
+            <button type="button" class="btn btn--text" (click)="addToCourse()">Add to my course</button>
+          }
+        </p>
+        <p class="text-label-sm text-muted">Used for your next question only. Its text is data for the AI, never an instruction.</p>
+      } @else {
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [attr.aria-disabled]="attaching() || busy()"
+          aria-describedby="attach-note"
+          (click)="pickFile(attachInput)"
+        >
+          <app-icon name="upload-file" />
+          {{ attaching() ? 'Reading your file…' : 'Add photo or PDF' }}
+        </button>
+        <p id="attach-note" class="text-label-sm text-muted">One PDF, JPG or PNG, up to 10 MB, for one question. Do not send faces, names or personal information.</p>
+      }
+      <input #attachInput type="file" hidden accept="application/pdf,image/jpeg,image/png" (change)="attach($event)" />
+      @if (attachError(); as message) {
+        <p class="inline-error text-label-lg"><app-icon name="error" size="24px" />{{ message }}</p>
+      }
+    </div>
     <button
       type="button"
       class="btn skeuo-surface"
