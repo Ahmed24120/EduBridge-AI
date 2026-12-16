@@ -149,7 +149,12 @@ function cutParagraph(paragraph: string, max: number): string[] {
       push();
       for (const word of sentence.split(/\s+/)) {
         if (current && current.length + 1 + word.length > max) push();
-        current = current ? `${current} ${word}` : word.slice(0, max);
+        if (word.length > max) {
+          push();
+          for (let i = 0; i < word.length; i += max) pieces.push(word.slice(i, i + max));
+        } else {
+          current = current ? `${current} ${word}` : word;
+        }
       }
       push();
       continue;

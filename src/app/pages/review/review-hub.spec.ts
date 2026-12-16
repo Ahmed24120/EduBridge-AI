@@ -74,7 +74,7 @@ describe('Review page', () => {
     const { fixture, el } = await render();
     const row = el.querySelector('.review-hub__row')!;
     expect(row.querySelector('span[lang="en"]')?.textContent).toContain('What makes water evaporate?');
-    const remove = row.querySelector<HTMLButtonElement>('button')!;
+    const remove = row.querySelector<HTMLButtonElement>('.review-hub__remove')!;
     expect(remove.getAttribute('aria-label')).toBe('Remove this question: What makes water evaporate?');
     remove.click();
     await fixture.whenStable();

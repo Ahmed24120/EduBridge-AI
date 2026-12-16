@@ -1,5 +1,8 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, computed, inject } from '@angular/core';
+import { TutorPanel } from '../chat/tutor-panel';
+import { ContextBuilderService, TutorFocus } from '../../core/context-builder.service';
+import { Conversations } from '../../core/conversations';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { historyOf, MistakeNotebook, revisionStatus, SavedMistake } from '../../core/mistake-notebook';
 import { WordNotebook } from '../../core/word-notebook';
@@ -10,7 +13,7 @@ import { textLangDir } from '../../shared/language-ui';
 /** /review (v2.2): what to practise again — the questions answered wrongly, and the words looked up. */
 @Component({
   selector: 'app-review-hub',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, TutorPanel],
   templateUrl: './review-hub.html',
   styleUrl: './review-hub.scss',
 })
@@ -24,6 +27,15 @@ export class ReviewHub {
   protected readonly langDir = textLangDir;
   protected readonly mistakes = this.mistakesStore.mistakes;
   protected readonly dueQuestions = computed(() => this.mistakesStore.dueCount(this.now));
+  private readonly context = inject(ContextBuilderService);
+  private readonly conversations = inject(Conversations);
+  protected readonly focus = signal<TutorFocus | null>(null);
+  protected readonly previous = computed(() => this.conversations.all().find(t=>t.itemId===this.focus()?.item?.id));
+
+  protected openTutor(m: SavedMistake): void {
+    this.focus.set(this.focus()?.item?.id === m.id ? null : this.context.revision(m));
+  }
+
   protected readonly storageFailed = this.mistakesStore.storageFailed;
   protected readonly revisionStatus = revisionStatus;
   protected readonly groups = computed(() => [

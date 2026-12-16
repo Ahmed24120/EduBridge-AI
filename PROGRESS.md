@@ -84,6 +84,8 @@ Ajout du 2026-12-15, 21 h (v2.2, demande de la propriétaire) : étapes 38 à 45
 
 - **Phase 4 · mohameden · 2026-12-16** — My Revision Lab, correction, partage par état et accès individuel validés. 279 tests Angular, lint et build verts. Actions du tuteur à raccorder en phase 5.
 
+- **Phase 5 · mohameden · 2026-12-16** — Catalogue de leçons et pages, contexte par section, révision guidée et nouvel exercice avec tutor. 281 tests Angular et 90 serveur, lint et build verts. OCR et modèle réels à vérifier après déploiement.
+
 ## Journal (une ligne par étape terminée, la plus récente en haut)
 
 | Date heure | Prénom | Étape | Résumé | Commit |

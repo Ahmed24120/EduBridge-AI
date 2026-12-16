@@ -32,7 +32,8 @@ import { SectionReader } from './section-reader';
 export class LessonPage {
   protected readonly flow = inject(LessonFlowService);
   /** "Part 2 of 5" when the lesson is one part of a long text. */
-  protected readonly part = inject(LessonParts).current;
+  protected readonly parts = inject(LessonParts);
+  protected readonly part = this.parts.current;
   private readonly title = viewChild<ElementRef<HTMLElement>>('lessonTitle');
   /** Honest reading time of the current bite, from its text length. */
   protected readonly minutes = computed(() => {
