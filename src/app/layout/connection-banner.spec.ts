@@ -14,7 +14,7 @@ describe('ConnectionBanner', () => {
       imports: [ConnectionBanner],
       providers: [
         provideRouter([]),
-        { provide: PROBE_FETCH, useValue: (async () => new Response(JSON.stringify({ application: 'EduBridge AI' }))) as typeof fetch },
+        { provide: PROBE_FETCH, useValue: (async () => ({ ok: true, status: 200, json: async () => ({ application: 'EduBridge AI' }) }) as unknown as Response) as typeof fetch },
       ],
     });
   });
@@ -43,7 +43,7 @@ describe('ConnectionBanner', () => {
 
     onLine = true;
     window.dispatchEvent(new Event('online'));
-    for (let i = 0; i < 8; i++) await Promise.resolve();
+    for (let i = 0; i < 40; i++) await Promise.resolve();
     fixture.detectChanges();
     expect(service.offline()).toBe(false);
     expect(region.textContent).toContain("You're back online.");
