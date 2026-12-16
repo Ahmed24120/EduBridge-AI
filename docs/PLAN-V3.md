@@ -145,3 +145,17 @@ Pour chaque étape : SYNC → réserver (🔄) → réfléchir (au moins 2 appro
 
 # 8. RAPPORT FINAL (quand tout est fait ou au gel)
 Liste : ce qui est fini et vérifié, ce qui reste, ce que JE dois faire à la main (écouter les voix en arabe/français/anglais, tester Safari, lecteur d'écran, commande Supabase à lancer, décision sur les quotas), et les risques restants pour le jour de la soumission.
+
+# Constats vérifiés / corrigés (V3-0 · 16 décembre, 13:50)
+
+1. ✅ Colonne étroite confirmée : `--page-max: 720px` (_tokens.scss), `.page--wide` (_components.scss), `.page-container` (_base.scss).
+2. ✅ Lecteur lourd confirmé : `section-audio.html` fait 414 lignes (mode, deux notes, curseur, ±10 s, volume, « Voice settings », voix de l'appareil).
+3. ✅ Bug Safari **reproduit dans WebKit** (Playwright 1.66, WebKit 2405) sur le site en ligne : clic sur « Preview voice » → « Playback was interrupted. Press play to resume. ». Dans le même essai : « Your browser may not save audio or progress. » (le cache IndexedDB a refusé l'enregistrement dans WebKit) : à vérifier dans Safari réel.
+4. ✅ Kore par défaut (choix de V2 : `narration.ts`, `gemini-voice.ts`), style en phrase longue, segments joints par `\n`. Les genres écrits en dur sont à vérifier dans la doc (V3-2).
+5. ✅ « Ask about this part » est un lien `routerLink="/chat"` (`lesson-page.html` ligne 10) : il fait quitter la leçon. `TutorPanel` existe (`tutor-panel.ts` 120 lignes, `.html` 177).
+6. ✅ Import d'un seul fichier : `start.html` ligne 41, `<input type="file">` sans `multiple`.
+7. ✅ Quotas : `setup.ts` lignes 43-44 (40 par heure et par visiteur, 200 par jour). **Correction** : c'est **un seul compteur pour toutes les fonctions** (`try_consume_llm_call` compte toutes les lignes de `llm_calls`), et `narrate` compte aussi la **liste des voix** Gemini, qui n'appelle pas l'IA : un aperçu de voix coûte donc 2 unités. 200 par jour pour toute l'app est le risque principal pour le jury.
+8. ✅ Conversations dans `edubridge.conversations` (`conversations.ts`), sources et leçons dans `edubridge.source.*` / `edubridge.lesson.*`. Estimation : 9 textes de 60 000 caractères ≈ 1,1 Mo en UTF-16, plus les leçons générées ; sous la limite habituelle de 5 Mo seule, mais le risque existe avec les conversations et plusieurs lots : un `DocumentStore` IndexedDB est justifié (V3-6).
+9. ✅ `context-builder.service.ts` (350 lignes) : section + extraits par mots communs + tentatives + échanges, sans normalisation arabe.
+10. Hypothèse « 9 fichiers par lot » : compatible avec le code (un appel `extract-text` par fichier, 10 Mo chacun ; Supabase ne répond plus au-delà d'environ 11 Mo par envoi, donc on garde un envoi par fichier). Mais 9 fichiers = 9 unités sur 40 par heure **et** sur les 200 par jour de toute l'app.
+11. État de référence (commit 84a4e2a) : 312 tests Angular, 107 tests des fonctions, lint, types et build (301,93 kB) verts ; test navigateur vert sur `main` (CI 49798457402).
