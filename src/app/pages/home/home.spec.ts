@@ -33,7 +33,7 @@ describe('Learn screen', () => {
   it('lists the demo lessons as rows (title, bites, language) and starts one', async () => {
     const el = await render();
     const rows = el.querySelectorAll<HTMLButtonElement>('#demo-lessons .demo-card');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('The water cycle');
     expect(rows[0].textContent).toContain('4 bites · English');
 

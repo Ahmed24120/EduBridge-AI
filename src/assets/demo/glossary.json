@@ -123,5 +123,35 @@
     "ar": { "translation": "دورة", "meaning": "سلسلة من المراحل تتكرر من جديد بالترتيب نفسه." },
     "fr": { "translation": "cycle", "meaning": "Une suite d'étapes qui recommence toujours dans le même ordre." },
     "en": { "meaning": "A set of steps that starts again and again in the same order." }
+  },
+  "البناء الضوئي": {
+    "ar": { "meaning": "عملية تصنع بها النبتة الخضراء غذاءها في أوراقها باستعمال ضوء الشمس." },
+    "fr": { "translation": "photosynthèse", "meaning": "La façon dont une plante verte fabrique sa nourriture dans ses feuilles, avec la lumière du soleil." },
+    "en": { "translation": "photosynthesis", "meaning": "How a green plant makes its food in its leaves, using sunlight." }
+  },
+  "الجذور": {
+    "ar": { "meaning": "جزء النبتة الذي تحت التربة، يمتص الماء." },
+    "fr": { "translation": "les racines", "meaning": "La partie de la plante sous la terre : elle puise l'eau." },
+    "en": { "translation": "the roots", "meaning": "The part of the plant under the soil: it takes in water." }
+  },
+  "ثاني أكسيد الكربون": {
+    "ar": { "meaning": "غاز في الهواء تأخذه النبتة من فتحات صغيرة في أوراقها." },
+    "fr": { "translation": "dioxyde de carbone", "meaning": "Un gaz de l'air que la plante fait entrer par de petites ouvertures de ses feuilles." },
+    "en": { "translation": "carbon dioxide", "meaning": "A gas in the air that enters the plant through small openings in its leaves." }
+  },
+  "سكر": {
+    "ar": { "meaning": "الغذاء الذي تصنعه النبتة، يعطيها الطاقة لتنمو." },
+    "fr": { "translation": "sucre", "meaning": "La nourriture que la plante fabrique : elle lui donne l'énergie pour grandir." },
+    "en": { "translation": "sugar", "meaning": "The food the plant makes: it gives the plant energy to grow." }
+  },
+  "الأكسجين": {
+    "ar": { "meaning": "غاز في الهواء تطلقه النباتات، ونحتاجه لنتنفس." },
+    "fr": { "translation": "l'oxygène", "meaning": "Un gaz de l'air que les plantes libèrent et que nous respirons." },
+    "en": { "translation": "oxygen", "meaning": "A gas in the air that plants release and that we breathe." }
+  },
+  "نتنفس": {
+    "ar": { "meaning": "ندخل الهواء إلى الرئتين ثم نخرجه." },
+    "fr": { "translation": "nous respirons", "meaning": "Nous faisons entrer l'air dans nos poumons, puis sortir." },
+    "en": { "translation": "we breathe", "meaning": "We take air into our lungs and let it out again." }
   }
 }

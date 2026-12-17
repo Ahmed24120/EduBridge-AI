@@ -31,6 +31,16 @@ describe('ExplainService (word bubbles)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('Demo mode: an Arabic key word is explained offline in English (no translation into Arabic)', async () => {
+    const service = TestBed.inject(ExplainService);
+    const context = 'تصنع النباتات الخضراء غذاءها بنفسها. تسمى هذه العملية البناء الضوئي.';
+    const en = await service.explain({ kind: 'word', text: 'البناء الضوئي', context, textLanguage: 'ar', helpLanguage: 'en' });
+    expect(en).toMatchObject({ language: 'en', translation: 'photosynthesis' });
+    const ar = await service.explain({ kind: 'word', text: 'البناء الضوئي', context, textLanguage: 'ar', helpLanguage: 'ar' });
+    expect(ar.translation).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('another word without network: the short message, never a raw error', async () => {
     const service = TestBed.inject(ExplainService);
     await expect(
