@@ -50,7 +50,7 @@
         <button type="button" class="btn skeuo-amber" (click)="reveal()">Show answer</button>
       } @else {
         <button type="button" class="btn btn--secondary" (click)="answer(false)">Not yet</button>
-        <button type="button" class="btn skeuo-amber" (click)="answer(true)">Yes, I remember</button>
+        <button type="button" class="btn btn--confirm" (click)="answer(true)"><app-icon name="check" />Yes, I remember</button>
       }
     </div>
   } @else {
@@ -68,7 +68,7 @@
     </section>
 
     <div class="action-bar">
-      <a routerLink="/words" class="btn skeuo-amber">Back to Words</a>
+      <a routerLink="/words" class="btn btn--confirm">Back to Words</a>
     </div>
   }
 </div>

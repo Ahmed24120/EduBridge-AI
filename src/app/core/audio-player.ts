@@ -48,8 +48,18 @@ interface AudioPlaybackState {
  * 30 ms of silent WAV. Playing it inside the click "unlocks" the shared element: Safari then lets the same
  * element play the real recording later, after the asynchronous download.
  */
-const SILENCE =
-  'data:audio/wav;base64,UklGRhQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YfAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=';
+const SILENCE_WAV =
+  'UklGRhQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YfAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=';
+// As a blob: URL, because the site's Content-Security-Policy allows media from 'self' and blob: only (a data: URL
+// is blocked there, which silently broke the unlock). Made once, on the first click.
+let silenceUrl: string | null = null;
+function silence(): string {
+  if (!silenceUrl) {
+    const bytes = Uint8Array.from(atob(SILENCE_WAV), (c) => c.charCodeAt(0));
+    silenceUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+  }
+  return silenceUrl;
+}
 
 // A compact synchronous index for a resume hint. Only the full SHA-256 recording key authorizes a seek.
 function index(track: Track, settings: VoiceSettings) {
@@ -321,7 +331,7 @@ export class AudioPlaybackService implements OnDestroy {
     if (this.unlocked) return;
     this.unlocked = true;
     try {
-      audio.src = SILENCE;
+      audio.src = silence();
       void audio.play()?.catch(() => undefined);
     } catch {
       /* The real play() below still works in most browsers. */

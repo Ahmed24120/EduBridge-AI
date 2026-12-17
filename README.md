@@ -4,6 +4,8 @@
 
 Ryze Hacks 2026 · Accessible Education track · Team Kryptos
 
+**Try it (no account):** https://edubridge-ai.pages.dev · three demo lessons work without the AI service (two in English, one in Arabic, right to left).
+
 ## The problem
 
 When a student does not understand a lesson, the usual tools change *everything* the same way: simpler text, a translation of the whole page, or text to speech for every paragraph. The student still does not know **where** they got lost, and the help is not aimed at **why**.
@@ -50,7 +52,7 @@ Around the loop, four small aids (all on the device, no account, no points, no b
 
 **My Revision Lab** keeps individual attempts and lets students revisit a mistake, see the reasoning, ask for an example and try a new exercise. EduBridge AI Chat can reopen an earlier conversation in its original lesson. Generated audio supports seeking and a saved position per lesson, section and language. The device voice is also available.
 
-**Demo mode** works without any network: two demo lessons with their questions, adaptations, translations and a small glossary are bundled in the app.
+**Demo mode** works without any network: three demo lessons (two in English, one in Arabic) with their questions, adaptations, translations, a small glossary and prepared recordings are bundled in the app.
 
 ## Offline mode (review only)
 
@@ -84,6 +86,17 @@ EduBridge keeps working without a connection for **review**: once the site has b
 **v3 checks (16 December).** A grid of 144 automated runs: Chrome and WebKit (Safari's engine), 360, 768, 1280 and 1920 px, light, dark and high contrast, reduced motion, on Learn, New lesson (with a file list and Arabic text), a lesson, Review, Insights and Settings: no horizontal overflow, and axe found nothing except a button partly under the sticky action bar at one scroll position (it passes once scrolled). On the public site we replayed: paste a text, send 3 files (PDF, PDF, photo), listen with Pause, Resume and Start over, answer wrong and read the explanation, ask in the right panel of Review, change the reply language, reload and find the lesson, the course and the chats, and delete the data. Screenshots: `docs/design-review/v3-qa/`.
 
 **What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver), Safari on a real iPhone, and a human listen to the voices are still on our list. In WebKit, links are skipped by Tab unless the Safari setting is on, so the "Skip to content" link is reached with Option+Tab.
+
+## Limits
+
+We prefer to say what does not work well yet:
+
+- **The free Gemini service can be slow or busy.** An analysis usually takes a few seconds, but we have seen more than a minute when Google's free models are saturated, and some calls fail and must be retried. Demo lessons never depend on it.
+- **Daily quotas.** All AI features share one counter: a limit per visitor per hour and a cap per day for the whole app (`LLM_PER_HOUR`, `LLM_DAILY_CAP`). Google also applies its own free-tier limits, per project, which it does not publish in its documentation; the voice (text to speech) runs out first. When a limit is reached, the app says so calmly and demo lessons keep working.
+- **Offline is for review only.** The site must have been opened once with internet. Then saved lessons, Review, Insights, Settings and the demo lessons open offline; new lessons, questions to the AI and new audio need a connection. Safari may clear saved data after a week without use.
+- **Voices depend on the service and on the device.** Demo lessons play prepared recordings. Other lessons use the Gemini voice when it is available; otherwise the student can use the device's voice, whose quality and languages depend on the phone or computer (some have no Arabic voice, and the app says so).
+- **The AI can be wrong.** Questions, explanations, translations and text read from a photo are generated and may contain mistakes; a blurry photo or handwriting can be misread. The barrier type is a hypothesis checked by the next question, never a diagnosis.
+- **Human checks still to do:** a test with a real screen reader, Safari on a real iPhone, and a review of the demo translations and of the Arabic demo lesson by a native speaker.
 
 ## AI usage
 

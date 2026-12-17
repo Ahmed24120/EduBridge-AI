@@ -1,8 +1,9 @@
 // v3 (DESIGN.md « Shell adaptatif »). Phones (< 640px): a small top bar with the brand, and the
 // 4 tabs in a bar fixed at the bottom (thumb reach). 640px and up: one sticky top bar, brand + tabs.
 .app-bar {
+  box-shadow: var(--glass-highlight);
   border-bottom: 1px solid var(--outline-variant);
-  background: var(--surface-container);
+  background: var(--glass-bg);
   color: var(--on-surface);
 }
 
@@ -43,7 +44,10 @@
   z-index: 40;
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--outline-variant);
-  background: var(--surface-container);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .app-bar__list {
@@ -105,10 +109,13 @@
 }
 
 @media (min-width: 640px) {
+  // The whole bar is glass here (on phones a blur on it would trap the fixed tab bar inside it).
   .app-bar {
     position: sticky;
     top: 0;
     z-index: 40;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
 
   .app-bar__nav {
@@ -117,6 +124,9 @@
     padding-bottom: 0;
     border-top: 0;
     background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   :host-context([data-theme='high-contrast']) .app-bar__nav {

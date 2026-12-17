@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AudioPlaybackService, Track } from '../../core/audio-player';
-import { LOCAL_SPEECH, SAMPLE, SpeechSource } from '../../core/narration';
+import { LOCAL_SPEECH, SAMPLE, SpeechSource, hasDemoRecording } from '../../core/narration';
 import { Lesson, LessonLanguage, LESSON_LANGUAGES } from '../../shared/models';
 import { ProviderId } from '../../shared/speech-contract';
 import { ReadAloud } from './read-aloud';
@@ -49,19 +49,23 @@ export class SectionAudio {
   protected readonly section = computed(() =>
     this.compact() ? undefined : this.lesson()?.sections.find((s) => s.id === this.sectionId()),
   );
-  // Only the two public courses have prepared versions. A private lesson never
-  // requests a file by its ID or sends its text to a static host.
-  protected readonly prepared = computed(() => {
+  /** Prepared recordings of this demo bite, original language first (only those in the manifest). */
+  protected readonly editions = computed<LessonLanguage[]>(() => {
     const lesson = this.lesson();
-    return (
-      !this.local &&
-      this.section() &&
-      lesson?.source === 'demo' &&
-      ['water-cycle', 'adding-fractions'].includes(lesson.id) &&
-      this.mode() === 'original'
-    );
+    if (this.local || !this.section() || lesson?.source !== 'demo' || this.mode() !== 'original') return [];
+    const order = [lesson.language, ...LESSON_LANGUAGES.filter((l) => l !== lesson.language)];
+    return order.filter((l) => hasDemoRecording([lesson.id, this.sectionId(), l].join('-')));
   });
-  protected readonly edition = signal<LessonLanguage | 'custom'>('en');
+  // Only demo lessons with a recording in the manifest are prepared. A private lesson never
+  // requests a file by its ID or sends its text to a static host.
+  protected readonly prepared = computed(() => this.editions().length > 0);
+  /** null = the original (the lesson's own language). */
+  private readonly chosenEdition = signal<LessonLanguage | 'custom' | null>(null);
+  protected readonly edition = computed<LessonLanguage | 'custom'>(() => {
+    const chosen = this.chosenEdition();
+    if (chosen === 'custom') return 'custom';
+    return chosen && this.editions().includes(chosen) ? chosen : (this.editions()[0] ?? 'custom');
+  });
   protected readonly recorded = computed(() => this.prepared() && this.edition() !== 'custom');
   protected readonly simple = computed(
     () => this.section()?.adaptations.VOCABULARY?.paragraphs.join('\n\n') || this.simplified(),
@@ -73,7 +77,7 @@ export class SectionAudio {
     return choice === 'auto' ? (this.preview() ? this.previewLanguage() : this.lang()) : choice;
   });
   protected readonly content = computed(() => {
-    if (this.recorded() && this.edition() !== 'en') {
+    if (this.recorded() && this.edition() !== this.lesson()?.language) {
       return (
         this.section()?.adaptations.LANGUAGE?.translations.find((t) => t.lang === this.edition())
           ?.paragraphs ?? []
@@ -156,8 +160,14 @@ export class SectionAudio {
       /* The voice list stays empty; the device voice is still offered. */
     }
   }
+  /** "English · original", "Français · traduction", "العربية · ترجمة": each label in its own language. */
+  protected editionLabel(code: LessonLanguage, original: boolean): string {
+    const kind = { en: ['original', 'translation'], fr: ['original', 'traduction'], ar: ['الأصل', 'ترجمة'] }[code];
+    return this.languageNames[code] + ' · ' + kind[original ? 0 : 1];
+  }
+
   protected chooseEdition(edition: LessonLanguage | 'custom') {
-    this.edition.set(edition);
+    this.chosenEdition.set(edition);
     if (edition === 'custom') void this.discover();
   }
   protected setProvider(provider: ProviderId) {

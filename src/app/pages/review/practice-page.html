@@ -75,7 +75,7 @@
       @if (!checked()) {
         <button type="submit" form="practice-form" class="btn skeuo-amber">Check</button>
       } @else {
-        <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
+        <button #nextButton type="button" class="btn" [class.skeuo-amber]="!right()" [class.btn--confirm]="right()" (click)="next()">
           {{ index() + 1 >= queue().length ? 'See how it went' : 'Next question' }}
           <app-icon name="arrow-forward" />
         </button>

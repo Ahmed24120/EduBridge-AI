@@ -4,7 +4,7 @@ import { AUDIO_ELEMENT, AudioPlayer, NARRATOR } from './audio-player';
 describe('section media clock', () => {
   const track = { key: 'water|s1', text: 'Water rises.', language: 'en' as const };
   const generate = vi.fn();
-  /** The player shares one element; its first play() is the silent unlock (data: URI), not a real start. */
+  /** The player shares one element; its first play() is the silent unlock (a small WAV blob), not a real start. */
   function media() {
     const real: string[] = [];
     return {
@@ -12,7 +12,7 @@ describe('section media clock', () => {
       currentTime: 0,
       duration: 65,
       play: vi.fn(function (this: { src: string }) {
-        if (!this.src.startsWith('data:')) real.push(this.src);
+        if (this.src !== 'blob:silence') real.push(this.src);
         return Promise.resolve();
       }),
       pause: vi.fn(),
@@ -39,8 +39,8 @@ describe('section media clock', () => {
     vi.stubGlobal(
       'URL',
       class extends URL {
-        static override createObjectURL() {
-          return 'blob:test';
+        static override createObjectURL(blob: Blob) {
+          return blob.type === 'audio/wav' && blob.size < 400 ? 'blob:silence' : 'blob:test';
         }
         static override revokeObjectURL() {
           return undefined;
@@ -213,7 +213,7 @@ describe('section media clock', () => {
     const pending = player.play();
     // Synchronous part of the click: the silent sound was started on the shared element.
     expect(audio.play).toHaveBeenCalledOnce();
-    expect(audio.src).toMatch(/^data:audio\/wav/);
+    expect(audio.src).toBe('blob:silence');
     expect(player.state()).toBe('preparing');
     finish({ data: new Blob(['mp3']), key: 'mock', provider: 'gemini', cues: [], segments: [], stored: true });
     await pending;

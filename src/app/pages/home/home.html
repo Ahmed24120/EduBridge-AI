@@ -1,9 +1,37 @@
 <div class="page page--wide learn">
-  <header class="page-header">
-    <h1 id="learn-title" class="text-headline-lg" tabindex="-1">Learn</h1>
-    <p class="text-body-lg">Find where the lesson stops making sense.</p>
-    <a class="btn btn--text" routerLink="/chat">EduBridge AI Chat</a>
+  <!-- v4 (DESIGN.md « Verre réduit »): hero on glass. No button here: the one primary action stays below. -->
+  <header class="page-header glass learn__hero">
+    <div class="learn__hero-text">
+      <p class="text-label-lg learn__eyebrow">Learn</p>
+      <h1 id="learn-title" class="text-display learn__title" tabindex="-1">
+        <span class="rise">Every</span>&ngsp;<span class="rise">lesson,</span>&ngsp;<span class="rise">made</span>&ngsp;
+        <span class="rise learn__mark">readable.</span>
+      </h1>
+      <p class="text-body-lg">
+        EduBridge finds the exact point where a lesson stops making sense and shows that part another way.
+      </p>
+      <a class="btn btn--text" routerLink="/chat">EduBridge AI Chat</a>
+    </div>
+    <svg class="learn__art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
+      <rect x="16" y="44" width="128" height="176" rx="14" fill="#EBE6D8" stroke="#737875" stroke-width="1.5" />
+      <rect x="28" y="60" width="84" height="7" rx="3.5" fill="#434845" />
+      @for (line of [76, 85, 94, 103, 112, 121, 130, 139, 148, 157, 166, 175]; track line) {
+        <rect x="28" [attr.y]="line" [attr.width]="line % 2 === 0 ? 104 : 92" height="4" rx="2" fill="#737875" />
+      }
+      <path class="learn__bridge" pathLength="1" d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
+      <path d="M140 132 L 280 132" fill="none" stroke="#6FD3AD" stroke-width="2" stroke-dasharray="5 5" />
+      <circle cx="210" cy="79" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
+      <rect x="276" y="44" width="128" height="176" rx="18" fill="#FFFCF6" stroke="#1B2420" stroke-width="2" />
+      <circle cx="302" cy="70" r="10" fill="#6FD3AD" />
+      <path d="M297 70 L300.5 73.5 L307 66.5" fill="none" stroke="#1B2420" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="320" y="65" width="66" height="10" rx="5" fill="#1B2420" />
+      <rect x="292" y="98" width="96" height="9" rx="4.5" fill="#434845" />
+      <rect x="292" y="118" width="84" height="9" rx="4.5" fill="#434845" />
+      <rect x="292" y="138" width="90" height="9" rx="4.5" fill="#434845" />
+      <rect x="292" y="172" width="96" height="28" rx="14" fill="#F2B544" />
+    </svg>
   </header>
+
 
   @if (resume; as point) {
     <section class="card card--forest learn__resume" aria-labelledby="resume-title">
@@ -43,34 +71,32 @@
   }
 
   <section class="card learn__start" aria-labelledby="own-title">
-    <svg class="learn__art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
-      <rect x="16" y="44" width="128" height="176" rx="14" fill="#EBE6D8" stroke="#737875" stroke-width="1.5" />
-      <rect x="28" y="60" width="84" height="7" rx="3.5" fill="#434845" />
-      @for (line of [76, 85, 94, 103, 112, 121, 130, 139, 148, 157, 166, 175]; track line) {
-        <rect x="28" [attr.y]="line" [attr.width]="line % 2 === 0 ? 104 : 92" height="4" rx="2" fill="#737875" />
-      }
-      <path d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
-      <path d="M140 132 L 280 132" fill="none" stroke="#6FD3AD" stroke-width="2" stroke-dasharray="5 5" />
-      <circle cx="210" cy="79" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
-      <rect x="276" y="44" width="128" height="176" rx="18" fill="#FFFCF6" stroke="#1B2420" stroke-width="2" />
-      <circle cx="302" cy="70" r="10" fill="#6FD3AD" />
-      <path d="M297 70 L300.5 73.5 L307 66.5" fill="none" stroke="#1B2420" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <rect x="320" y="65" width="66" height="10" rx="5" fill="#1B2420" />
-      <rect x="292" y="98" width="96" height="9" rx="4.5" fill="#434845" />
-      <rect x="292" y="118" width="84" height="9" rx="4.5" fill="#434845" />
-      <rect x="292" y="138" width="90" height="9" rx="4.5" fill="#434845" />
-      <rect x="292" y="172" width="96" height="28" rx="14" fill="#F2B544" />
-    </svg>
     <div class="learn__start-text">
       <h2 id="own-title" class="text-title-lg">Bring your own lesson</h2>
       <p class="text-body-md">
-        Paste a text, or import a PDF or a photo. EduBridge finds the exact point where it stops making sense and shows
-        that part another way.
+        Use your own course. You can check and edit its text before the questions start.
       </p>
       <a routerLink="/start" class="btn learn__cta" [class.skeuo-amber]="next === 'start'" [class.btn--secondary]="next !== 'start'">Start a lesson</a>
+      <!-- Secondary: the demo lessons work without the AI service, so a judge can try the loop at once. -->
+      <a routerLink="/" fragment="demo-lessons" class="btn btn--secondary learn__cta learn__demo-link">Try a demo lesson (no AI needed)</a>
     </div>
   </section>
 
+  <section class="learn__how" aria-labelledby="how-title">
+    <h2 id="how-title" class="text-title-lg">How it works</h2>
+    <ol class="learn__steps">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="glass glass--still learn__step">
+          <span class="learn__step-head" aria-hidden="true">
+            <span class="text-headline-md">0{{ i + 1 }}</span>
+            <span class="learn__step-icon" [attr.data-tone]="step.tone"><app-icon [name]="step.icon" size="24px" /></span>
+          </span>
+          <h3 class="text-title-lg">{{ step.title }}</h3>
+          <p class="text-body-md">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
   <section id="demo-lessons" class="learn__demos" aria-labelledby="demo-title" tabindex="-1">
     <h2 id="demo-title" class="text-title-lg">Try a demo lesson</h2>
     <p class="text-body-md text-muted">Ready-made lessons that work without the AI service.</p>
@@ -89,15 +115,4 @@
     </ul>
   </section>
 
-  <details class="card how">
-    <summary class="text-title-md">How it works</summary>
-    <ol class="how__list">
-      @for (step of steps; track step.title) {
-        <li>
-          <h3 class="text-title-md">{{ step.title }}</h3>
-          <p class="text-body-md">{{ step.text }}</p>
-        </li>
-      }
-    </ol>
-  </details>
 </div>

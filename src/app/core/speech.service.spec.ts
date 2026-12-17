@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SPEECH_RATE_STORAGE_KEY, SpeechService } from './speech.service';
+import { SPEECH_RATE_STORAGE_KEY, SpeechService, pickVoice } from './speech.service';
 
 class FakeUtterance {
   lang = '';
@@ -127,5 +127,34 @@ describe('SpeechService', () => {
 
     speech.speak('a', ['Try again.'], 'en'); // a new try clears the message
     expect(speech.failure()).toBeNull();
+  });
+});
+
+describe('pickVoice (clearest device voice)', () => {
+  const v = (name: string, lang: string, extra: Partial<SpeechSynthesisVoice> = {}) =>
+    ({ name, lang, localService: true, default: false, voiceURI: name, ...extra }) as SpeechSynthesisVoice;
+
+  it('prefers a Natural or Online voice over the first old local one', () => {
+    const voices = [
+      v('Microsoft David - English (United States)', 'en-US', { default: true }),
+      v('Microsoft Aria Online (Natural) - English (United States)', 'en-US', { localService: false }),
+      v('Google US English', 'en-US', { localService: false }),
+    ];
+    expect(pickVoice(voices, 'en')?.name).toContain('Aria Online (Natural)');
+  });
+
+  it('keeps to the language, and finds Arabic voices written ar_SA', () => {
+    const voices = [v('Google français', 'fr-FR', { localService: false }), v('Maged', 'ar_SA')];
+    expect(pickVoice(voices, 'ar')?.name).toBe('Maged');
+    expect(pickVoice(voices, 'en')).toBeNull();
+  });
+
+  it('never picks a macOS novelty voice when a normal one exists', () => {
+    const voices = [v('Bubbles', 'en-US', { default: true }), v('Samantha', 'en-US')];
+    expect(pickVoice(voices, 'en')?.name).toBe('Samantha');
+  });
+
+  it('on a tie keeps the device order', () => {
+    expect(pickVoice([v('Thomas', 'fr-FR'), v('Amélie', 'fr-CA')], 'fr')?.name).toBe('Thomas');
   });
 });

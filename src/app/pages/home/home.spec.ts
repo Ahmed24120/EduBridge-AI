@@ -19,20 +19,46 @@ describe('Learn screen', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('has one h1 "Learn" and one primary button that links to /start', async () => {
+  it('has one h1 (the hero, under a "Learn" line) and one primary button that links to /start', async () => {
     const el = await render();
     expect(el.querySelectorAll('h1')).toHaveLength(1);
-    expect(el.querySelector('h1')?.textContent).toContain('Learn');
+    expect(el.querySelector('h1')?.textContent).toContain('Every lesson, made readable.');
+    expect(el.querySelector('.learn__eyebrow')?.textContent).toContain('Learn');
     const primary = el.querySelectorAll<HTMLAnchorElement>('.skeuo-amber');
     expect(primary).toHaveLength(1);
     expect(primary[0].textContent?.trim()).toBe('Start a lesson');
     expect(primary[0].getAttribute('href')).toBe('/start');
   });
 
+  it('a secondary "Try a demo lesson (no AI needed)" sits with "Start a lesson" and leads to the demo list', async () => {
+    const el = await render();
+    const card = el.querySelector('.learn__start')!;
+    const demo = Array.from(card.querySelectorAll<HTMLAnchorElement>('a')).find((a) => a.textContent?.trim() === 'Try a demo lesson (no AI needed)')!;
+    expect(demo).toBeTruthy();
+    expect(demo.getAttribute('href')).toBe('/#demo-lessons');
+    expect(demo.classList).toContain('btn--secondary');
+    expect(demo.classList).not.toContain('skeuo-amber');
+    expect(el.querySelector('#demo-lessons')).not.toBeNull();
+    // Still one primary action on the screen.
+    expect(el.querySelectorAll('.skeuo-amber')).toHaveLength(1);
+  });
+
+  it('the hero and the "Bring your own lesson" card each say one different thing', async () => {
+    const el = await render();
+    const hero = el.querySelector('.learn__hero-text p.text-body-lg')!.textContent!.replace(/\s+/g, ' ').trim();
+    const card = el.querySelector('.learn__start-text p')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(hero).toBe('EduBridge finds the exact point where a lesson stops making sense and shows that part another way.');
+    expect(card).toBe('Use your own course. You can check and edit its text before the questions start.');
+    // No sentence is said twice: hero, card and the 3 "How it works" cards are all different.
+    const steps = Array.from(el.querySelectorAll('ol.learn__steps li p')).map((p) => p.textContent!.trim());
+    for (const text of [hero, ...steps]) expect(text).not.toContain(card);
+    for (const text of [card, ...steps]) expect(text).not.toMatch(/stops making sense/);
+  });
+
   it('lists the demo lessons as rows (title, bites, language) and starts one', async () => {
     const el = await render();
     const rows = el.querySelectorAll<HTMLButtonElement>('#demo-lessons .demo-card');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('The water cycle');
     expect(rows[0].textContent).toContain('4 bites · English');
 
@@ -42,11 +68,11 @@ describe('Learn screen', () => {
     expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
 
-  it('explains the loop in 4 ordered steps, in a collapsible block', async () => {
+  it('explains the loop in 3 ordered glass cards (v4)', async () => {
     const el = await render();
-    expect(el.querySelector('details.how summary')?.textContent).toContain('How it works');
-    const titles = Array.from(el.querySelectorAll('ol li h3')).map((h) => h.textContent?.trim());
-    expect(titles).toEqual(['Read', 'Check', 'Adapt', 'Track']);
+    expect(el.querySelector('#how-title')?.textContent).toContain('How it works');
+    const titles = Array.from(el.querySelectorAll('ol.learn__steps li.glass h3')).map((h) => h.textContent?.trim());
+    expect(titles).toEqual(['Paste or import', 'Check & re-explain', 'Review, even offline']);
   });
 
   it('the illustration is decorative (hidden from screen readers)', async () => {
