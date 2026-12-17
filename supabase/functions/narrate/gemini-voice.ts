@@ -157,7 +157,7 @@ export class GeminiVoice {
       input.expressive === false
         ? { type: 'text', text }
         : { type: 'text', text, annotations: [{ type: 'speech_metadata', style: readingStyle(input.rate) }] };
-    let last = 0;
+    let busy = false;
     for (const model of this.models) {
       const response = await this.send(GEMINI_TTS_ENDPOINT, {
         method: 'POST',
@@ -176,8 +176,9 @@ export class GeminiVoice {
           generation_config: { speech_config: [{ voice }] },
         }),
       });
-      last = response.status;
-      // Busy or not available on this key: try the next model.
+      // Busy or not available on this key: try the next model. A busy model (429) is remembered: if no model
+      // can answer, the student must read « limit reached » (try later), not a vague « unavailable ».
+      if (response.status === 429) busy = true;
       if (response.status === 429 || response.status === 404 || response.status >= 500) continue;
       if (!response.ok) break;
       const data = readAudio(await response.json());
@@ -189,6 +190,6 @@ export class GeminiVoice {
         headers: { 'content-type': 'audio/wav', 'x-audio-cues': JSON.stringify(estimateCues(input.segments, duration)) },
       });
     }
-    return new Response(null, { status: last === 429 ? 429 : 502 });
+    return new Response(null, { status: busy ? 429 : 502 });
   }
 }

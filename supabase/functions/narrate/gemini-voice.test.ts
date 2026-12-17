@@ -145,6 +145,16 @@ describe('Gemini voice', () => {
     send.mockReset().mockResolvedValue(new Response(null, { status: 429 }));
     expect((await voice.request(request, signal())).status).toBe(429);
   });
+  it('one model busy (429) and the next one missing (404) still reads « limit reached », not « unavailable » (seen in Settings, 17 December)', async () => {
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const voice = new GeminiVoice('key', send, ['a', 'b']);
+    expect((await voice.request(request, signal())).status).toBe(429);
+    send.mockReset().mockResolvedValue(new Response(null, { status: 503 }));
+    expect((await voice.request(request, signal())).status).toBe(502); // nobody was busy: really unavailable
+  });
   it('refuses an answer without audio and a text longer than one bite', async () => {
     const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ steps: [] }));
     const voice = new GeminiVoice('key', send, ['a']);

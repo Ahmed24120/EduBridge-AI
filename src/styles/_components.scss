@@ -634,7 +634,7 @@ app-section-audio, app-tutor-panel {
   gap: var(--space-1) var(--space-2);
   padding: var(--space-1) var(--space-3);
   border: 2px solid var(--outline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md); // a long file name wraps: a pill would cut it
   background: var(--surface-container);
   color: var(--on-surface);
   overflow-wrap: anywhere;
