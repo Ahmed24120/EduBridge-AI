@@ -42,3 +42,8 @@ node docs/video-kit/build-kit.mjs
 - The interface of the product is in **English** by design; only the lesson contents and the help are Arabic, French or English. The Arabic video says so and does not try to translate the interface.
 - The Arabic lesson is a demo lesson (photosynthesis). It was written with the AI and still needs a review by an Arabic speaker (see PROGRESS.md, step 65).
 - Not shown (not done or not testable here): Safari on an iPhone, VoiceOver, a human listening to the voices.
+
+## Made with FilmCraft (17 Dec)
+The two videos were also built here, with the FilmCraft editor driven from the command line: see `filmcraft/README.md`
+(voice, stills, edit, export). Results: `~/Documents/EduBridge-Video/EduBridge-en.mp4` and `EduBridge-ar.mp4` (not in Git). ·
+تم أيضاً بناء الفيديوين هنا بمحرّر FilmCraft (الصوت، الصور الثابتة، التركيب، التصدير): انظر `filmcraft/README.md`.
