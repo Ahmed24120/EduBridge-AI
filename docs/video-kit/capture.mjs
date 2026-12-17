@@ -208,7 +208,7 @@ try {
   await page.locator('#demo-lessons button').nth(2).click();
   await page.waitForURL('**/lesson');
   await page.getByRole('button', { name: 'Check my understanding' }).waitFor();
-  await shot('ar-lesson-reader', { focus: 'main', note: 'Arabic lesson: the whole layout flips (plan on the right, Ask on the left), text and quiz in RTL.' });
+  await shot('ar-lesson-reader', { focus: 'main', note: 'Arabic lesson: the lesson text, title and words run right to left; the app menu and buttons stay in English.' });
   const arWord = page.locator('span.w').filter({ hasText: /^(الجذور|البناء)$/ }).first();
   if (await arWord.count()) {
     await arWord.scrollIntoViewIfNeeded();

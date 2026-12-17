@@ -1,0 +1,151 @@
+1
+00:00:00,300 --> 00:00:04,971
+When a student stops understanding a lesson, most tools change everything.
+
+2
+00:00:05,021 --> 00:00:07,650
+EduBridge AI finds exactly where, and why.
+
+3
+00:00:08,300 --> 00:00:15,735
+Start on Learn: paste your own course, or try a demo lesson that works without the AI.
+
+4
+00:00:15,785 --> 00:00:17,650
+One is even in Arabic.
+
+5
+00:00:18,300 --> 00:00:19,435
+Paste any text.
+
+6
+00:00:19,485 --> 00:00:28,912
+The language is detected, and you choose your own language for translations and explanations: Arabic, French or English.
+
+7
+00:00:28,962 --> 00:00:33,650
+The text stays editable, so you can fix it before you start.
+
+8
+00:00:34,300 --> 00:00:38,061
+Or import PDFs and photos, up to nine at once.
+
+9
+00:00:38,111 --> 00:00:42,204
+Mark each one as lesson, exam, exercises or notes.
+
+10
+00:00:42,254 --> 00:00:48,501
+They are read two at a time and kept together as one course, on your device.
+
+11
+00:00:48,551 --> 00:00:51,650
+An exam can become practice questions.
+
+12
+00:00:52,300 --> 00:00:56,071
+The lesson is cut into short bites.
+
+13
+00:00:56,121 --> 00:01:04,479
+Click any word to see it in your language, with its meaning in this sentence.
+
+14
+00:01:04,529 --> 00:01:07,754
+Ask for a simpler explanation.
+
+15
+00:01:07,804 --> 00:01:13,650
+Or listen: a soft voice, with pause, resume and speed.
+
+16
+00:01:14,300 --> 00:01:17,934
+Then check your understanding.
+
+17
+00:01:17,984 --> 00:01:22,722
+A hint helps without giving the answer.
+
+18
+00:01:22,772 --> 00:01:33,650
+A wrong answer is a clue, not a grade: it explains, kindly, why that answer does not fit.
+
+19
+00:01:34,300 --> 00:01:42,024
+EduBridge guesses the barrier: hard words, language, a missing step, or too much at once.
+
+20
+00:01:42,074 --> 00:01:46,217
+It shows that part another way, then asks again.
+
+21
+00:01:46,267 --> 00:01:49,710
+When you get it, the barrier is cleared.
+
+22
+00:01:49,760 --> 00:01:55,650
+It is a hypothesis, checked by the next question, never a diagnosis.
+
+23
+00:01:56,300 --> 00:01:58,063
+Ask about this part.
+
+24
+00:01:58,113 --> 00:02:08,670
+The helper answers from your lesson, shows the sentence that proves it, and says when something is not in the lesson.
+
+25
+00:02:08,720 --> 00:02:15,650
+Attach a photo or PDF to a single question: it is data, never an instruction.
+
+26
+00:02:16,300 --> 00:02:25,253
+Arabic works too, right to left, in the text, the quiz and the explanations.
+
+27
+00:02:25,303 --> 00:02:31,650
+At the end: your lesson in three lines, with no score.
+
+28
+00:02:32,300 --> 00:02:41,904
+Every mistake and every word you looked up comes back after one, three and seven days.
+
+29
+00:02:41,954 --> 00:02:47,629
+Insights shows what was hard and what you got past.
+
+30
+00:02:47,679 --> 00:02:49,650
+Nothing is graded.
+
+31
+00:02:50,300 --> 00:02:56,524
+Make it comfortable: text size, spacing and three themes, including high contrast.
+
+32
+00:02:56,574 --> 00:03:01,650
+Everything stays on your device, and you can delete it at any time.
+
+33
+00:03:02,300 --> 00:03:09,129
+No connection? What you saved still opens, and Review keeps working.
+
+34
+00:03:09,179 --> 00:03:14,693
+What needs the AI says so, calmly, and nothing is lost.
+
+35
+00:03:14,743 --> 00:03:19,650
+When the connection returns, you are back online.
+
+36
+00:03:20,300 --> 00:03:29,650
+On a phone it is the same product: one column, a tab bar, and Ask in a full-screen sheet.
+
+37
+00:03:30,300 --> 00:03:31,516
+EduBridge AI.
+
+38
+00:03:31,566 --> 00:03:37,650
+Find where a lesson stops making sense, and remove the barrier.
