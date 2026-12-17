@@ -28,8 +28,13 @@
     min-width: var(--touch-min);
   }
 
-  .review-hub__text > span {
+  // The room for the ✕ button is on the side of the CARD (its direction), not of the text: an Arabic
+  // question (right to left) runs under the button otherwise.
+  .review-hub__text {
     padding-inline-end: var(--space-6);
+  }
+
+  .review-hub__text > span {
     overflow-wrap: anywhere;
   }
 }

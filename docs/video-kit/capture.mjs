@@ -160,45 +160,47 @@ try {
     'Plants make their own food through photosynthesis. In the leaves, a green substance called chlorophyll captures energy from sunlight.\n\n' +
     'The plant takes in carbon dioxide from the air through small openings called stomata, and water from the soil through its roots.\n\n' +
     'Using the light energy, the plant turns carbon dioxide and water into glucose, a sugar it uses for energy and growth. Oxygen is released into the air as a by-product.';
-  await page.goto(BASE + '/start');
-  await heading();
-  await shot('start-empty', { focus: '.start__card, main', note: 'New lesson: paste a text, or import a PDF or a photo.' });
-  await page.locator('textarea').fill(TEXT);
-  await page.locator('#lesson-text').scrollIntoViewIfNeeded();
-  await shot('start-text-pasted', { focus: 'textarea', note: 'The text is detected (English) and stays editable.' });
-  await page.locator('fieldset', { hasText: 'Text language' }).scrollIntoViewIfNeeded();
-  await shot('start-languages', { focus: page.locator('fieldset', { hasText: 'My language' }), note: 'Text language is detected; My language (Arabic, French or English) is used for translations and explanations.' });
-  await page.locator('textarea').scrollIntoViewIfNeeded();
-  const files = ['lesson-volcanoes.pdf', 'exam-volcanoes.pdf', 'notes-volcanoes.png'].map((f) => join(here, 'assets', f));
-  await page.locator('input[type=file][multiple]').setInputFiles(files);
-  await page.locator('.queue__row').first().waitFor();
-  await page.locator('.queue').scrollIntoViewIfNeeded();
-  await shot('start-file-queue', { focus: '.queue', note: 'Up to 9 files at once: type (Lesson / Exam / Exercises / Notes), size, state. Uses 3 of the hourly AI uses.' });
-  await page.getByRole('button', { name: /^Read 3 files/ }).click();
-  await page.waitForFunction(() => /3 of 3 ready/.test(document.querySelector('#queue-progress')?.textContent ?? ''), null, { timeout: 180000 });
-  await shot('start-files-ready', { focus: '.queue', note: 'Two at a time; each file becomes a document of one course.' });
-  await page.locator('.course').scrollIntoViewIfNeeded();
-  await shot('start-course-documents', { focus: '.course', note: 'The course keeps all documents on the device; "Practice this exam" turns an exam into questions.' });
-  await page.locator('textarea').scrollIntoViewIfNeeded();
-  await page.getByRole('button', { name: 'Start this lesson' }).click();
-  await page.waitForURL('**/lesson', { timeout: 180000 });
-  await page.getByRole('button', { name: 'Check my understanding' }).waitFor();
-  await shot('own-lesson-reader', { focus: 'app-section-reader, main', note: 'The student\'s own text became a lesson: bites, hard words, the Ask column (real AI).' });
-  const dock = page.locator('aside.ask-dock');
-  await dock.getByLabel('Reply language').selectOption('en');
-  await dock.getByLabel('Ask AI').fill('Why do plants need sunlight?');
-  await dock.getByRole('button', { name: 'Send question' }).click();
-  await dock.locator('p[lang]').first().waitFor({ timeout: 120000 });
-  await shot('ask-answer', { focus: 'aside.ask-dock', note: 'A short answer from the lesson, with the sentence that proves it ("From the lesson"); it refuses off-topic questions.' });
-  await dock.locator('.tutor__attach input[type=file]').setInputFiles(join(here, 'assets', 'worksheet-photosynthesis.png'));
-  await dock.locator('.tutor__chip').waitFor({ timeout: 120000 });
-  await dock.getByLabel('Ask AI').fill('How do I answer exercise 2 of my worksheet?');
-  await shot('ask-attach-chip', { focus: dock.locator('.tutor__attach'), note: 'A photo or PDF can be attached to ONE question; its text is data, never an instruction.' });
-  const answers = await dock.locator('p[lang]').count();
-  await dock.getByRole('button', { name: 'Send question' }).click();
-  await page.waitForFunction((c) => document.querySelectorAll('aside.ask-dock p[lang]').length > c, answers, { timeout: 120000 });
-  await shot('ask-attachment-answer', { focus: 'aside.ask-dock', note: 'The answer uses the attached worksheet; the file is not kept for the next question.' });
-  if (done('scene5')) throw 'stop';
+  if (!process.env.SKIP_AI) {
+    await page.goto(BASE + '/start');
+    await heading();
+    await shot('start-empty', { focus: '.start__card, main', note: 'New lesson: paste a text, or import a PDF or a photo.' });
+    await page.locator('textarea').fill(TEXT);
+    await page.locator('#lesson-text').scrollIntoViewIfNeeded();
+    await shot('start-text-pasted', { focus: 'textarea', note: 'The text is detected (English) and stays editable.' });
+    await page.locator('fieldset', { hasText: 'Text language' }).scrollIntoViewIfNeeded();
+    await shot('start-languages', { focus: page.locator('fieldset', { hasText: 'My language' }), note: 'Text language is detected; My language (Arabic, French or English) is used for translations and explanations.' });
+    await page.locator('textarea').scrollIntoViewIfNeeded();
+    const files = ['lesson-volcanoes.pdf', 'exam-volcanoes.pdf', 'notes-volcanoes.png'].map((f) => join(here, 'assets', f));
+    await page.locator('input[type=file][multiple]').setInputFiles(files);
+    await page.locator('.queue__row').first().waitFor();
+    await page.locator('.queue').scrollIntoViewIfNeeded();
+    await shot('start-file-queue', { focus: '.queue', note: 'Up to 9 files at once: type (Lesson / Exam / Exercises / Notes), size, state. Uses 3 of the hourly AI uses.' });
+    await page.getByRole('button', { name: /^Read 3 files/ }).click();
+    await page.waitForFunction(() => /3 of 3 ready/.test(document.querySelector('#queue-progress')?.textContent ?? ''), null, { timeout: 180000 });
+    await shot('start-files-ready', { focus: '.queue', note: 'Two at a time; each file becomes a document of one course.' });
+    await page.locator('.course').scrollIntoViewIfNeeded();
+    await shot('start-course-documents', { focus: '.course', note: 'The course keeps all documents on the device; "Practice this exam" turns an exam into questions.' });
+    await page.locator('textarea').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Start this lesson' }).click();
+    await page.waitForURL('**/lesson', { timeout: 180000 });
+    await page.getByRole('button', { name: 'Check my understanding' }).waitFor();
+    await shot('own-lesson-reader', { focus: 'app-section-reader, main', note: 'The student\'s own text became a lesson: bites, hard words, the Ask column (real AI).' });
+    const dock = page.locator('aside.ask-dock');
+    await dock.getByLabel('Reply language').selectOption('en');
+    await dock.getByLabel('Ask AI').fill('Why do plants need sunlight?');
+    await dock.getByRole('button', { name: 'Send question' }).click();
+    await dock.locator('p[lang]').first().waitFor({ timeout: 120000 });
+    await shot('ask-answer', { focus: 'aside.ask-dock', note: 'A short answer from the lesson, with the sentence that proves it ("From the lesson"); it refuses off-topic questions.' });
+    await dock.locator('.tutor__attach input[type=file]').setInputFiles(join(here, 'assets', 'worksheet-photosynthesis.png'));
+    await dock.locator('.tutor__chip').waitFor({ timeout: 120000 });
+    await dock.getByLabel('Ask AI').fill('How do I answer exercise 2 of my worksheet?');
+    await shot('ask-attach-chip', { focus: dock.locator('.tutor__attach'), note: 'A photo or PDF can be attached to ONE question; its text is data, never an instruction.' });
+    const answers = await dock.locator('p[lang]').count();
+    await dock.getByRole('button', { name: 'Send question' }).click();
+    await page.waitForFunction((c) => document.querySelectorAll('aside.ask-dock p[lang]').length > c, answers, { timeout: 120000 });
+    await shot('ask-attachment-answer', { focus: 'aside.ask-dock', note: 'The answer uses the attached worksheet; the file is not kept for the next question.' });
+    if (done('scene5')) throw 'stop';
+  }
 
   // ============ Scene 6 · Arabic demo lesson (right to left) ============
   scene = 'scene6-arabic';
@@ -284,6 +286,30 @@ try {
   await page.goto(BASE + '/settings');
   await heading();
   await shot('settings-light', { focus: 'main', note: 'Settings: text size, line spacing, theme, voice, language, your data.' });
+  // The four soft voices, really played (this is also the check that every voice works in Settings).
+  const voiceSelect = page.locator('.audio-compare select').first();
+  const player = page.locator('app-section-audio').first();
+  const voiceLog = [];
+  for (const voice of (process.env.SKIP_AI ? [] :  ['Achernar', 'Vindemiatrix', 'Sulafat', 'Despina'])) {
+    await voiceSelect.selectOption({ value: voice });
+    await player.scrollIntoViewIfNeeded();
+    await player.getByRole('button', { name: /^(Listen|Resume|Play)/ }).first().click();
+    const outcome = await page
+      .waitForFunction(() => {
+        const box = document.querySelector('app-section-audio');
+        if (box?.querySelector('.inline-error')) return 'error: ' + box.querySelector('.inline-error').textContent.trim();
+        return /Playing/.test(box?.innerText ?? '') ? 'playing' : false;
+      }, null, { timeout: 60000 })
+      .then((h) => h.jsonValue())
+      .catch(() => 'timeout');
+    voiceLog.push(voice + ': ' + outcome);
+    if (voice === 'Sulafat') await shot('settings-voice', { focus: player, note: 'Voice preview: four soft voices (Soft, Gentle, Warm, Smooth), calm teacher style on or off.' });
+    const pauseBtn = player.getByRole('button', { name: /^Pause/ }).first();
+    if (await pauseBtn.count()) await pauseBtn.click();
+    await page.waitForTimeout(300);
+  }
+  console.log('VOICES', voiceLog.join(' | '));
+  await voiceSelect.selectOption({ value: '' });
   const slider = page.locator('input[type=range]').first();
   await slider.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
