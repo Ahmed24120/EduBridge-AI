@@ -629,3 +629,19 @@ app-section-audio, app-tutor-panel {
 .tutor__attached-name {
   color: var(--on-surface-muted);
 }
+
+// ---------- v4 reduced glass (DESIGN.md « Verre réduit ») ----------
+// Only for the nav, the Learn hero and the 3 "How it works" cards. Never for text to study.
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--on-surface);
+}
+
+[data-theme='high-contrast'] .glass {
+  border-width: 2px;
+}

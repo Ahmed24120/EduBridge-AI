@@ -19,10 +19,11 @@ describe('Learn screen', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('has one h1 "Learn" and one primary button that links to /start', async () => {
+  it('has one h1 (the hero, under a "Learn" line) and one primary button that links to /start', async () => {
     const el = await render();
     expect(el.querySelectorAll('h1')).toHaveLength(1);
-    expect(el.querySelector('h1')?.textContent).toContain('Learn');
+    expect(el.querySelector('h1')?.textContent).toContain('Every lesson, made readable.');
+    expect(el.querySelector('.learn__eyebrow')?.textContent).toContain('Learn');
     const primary = el.querySelectorAll<HTMLAnchorElement>('.skeuo-amber');
     expect(primary).toHaveLength(1);
     expect(primary[0].textContent?.trim()).toBe('Start a lesson');
@@ -42,11 +43,11 @@ describe('Learn screen', () => {
     expect(navigate).toHaveBeenCalledWith(['/lesson']);
   });
 
-  it('explains the loop in 4 ordered steps, in a collapsible block', async () => {
+  it('explains the loop in 3 ordered glass cards (v4)', async () => {
     const el = await render();
-    expect(el.querySelector('details.how summary')?.textContent).toContain('How it works');
-    const titles = Array.from(el.querySelectorAll('ol li h3')).map((h) => h.textContent?.trim());
-    expect(titles).toEqual(['Read', 'Check', 'Adapt', 'Track']);
+    expect(el.querySelector('#how-title')?.textContent).toContain('How it works');
+    const titles = Array.from(el.querySelectorAll('ol.learn__steps li.glass h3')).map((h) => h.textContent?.trim());
+    expect(titles).toEqual(['Paste or import', 'Check & re-explain', 'Review, even offline']);
   });
 
   it('the illustration is decorative (hidden from screen readers)', async () => {

@@ -10,6 +10,7 @@ import { LessonFlowService } from '../../flow/lesson-flow.service';
 import { dirOf } from '../../shared/language';
 import { LessonLanguage } from '../../shared/models';
 import { Icon } from '../../shared/icon/icon';
+import { IconName } from '../../shared/icon/icons';
 
 const LANGUAGE_NAMES: Record<LessonLanguage, string> = { en: 'English', fr: 'Français', ar: 'العربية' };
 
@@ -51,14 +52,26 @@ export class Home {
 
   protected readonly demoLessons = DEMO_LESSONS;
 
-  protected readonly steps = [
-    { title: 'Read', text: 'Paste a lesson or pick a demo. Choose any word you want to understand.' },
-    { title: 'Check', text: 'Check each idea with a short quiz. A wrong answer is a clue, not a grade.' },
+  /** v4 (DESIGN.md « Verre réduit »): the loop in 3 cards. The tone is the colour of the icon's pill. */
+  protected readonly steps: readonly { title: string; text: string; icon: IconName; tone: 'amber' | 'mint' | 'coral' }[] = [
     {
-      title: 'Adapt',
-      text: 'EduBridge guesses what got in the way (the words, the language, a missing step or too much at once) and shows that part again in another way.',
+      title: 'Paste or import',
+      text: 'Paste a text, or import a PDF or a photo, in English, French or Arabic. Or pick a demo lesson.',
+      icon: 'upload-file',
+      tone: 'amber',
     },
-    { title: 'Track', text: 'A new question checks if the barrier is gone. Your barrier map shows what was hard and what you cleared.' },
+    {
+      title: 'Check & re-explain',
+      text: 'Short questions find the part that is hard. A wrong answer is a clue, not a grade: that part comes back another way.',
+      icon: 'lightbulb',
+      tone: 'mint',
+    },
+    {
+      title: 'Review, even offline',
+      text: 'Your mistakes and words come back after 1, 3 and 7 days. What is saved on this device opens without internet.',
+      icon: 'replay',
+      tone: 'coral',
+    },
   ];
 
   protected languageName(code: LessonLanguage): string {
