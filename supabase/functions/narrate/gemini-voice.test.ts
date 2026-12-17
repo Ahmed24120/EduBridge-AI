@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryUsageStore } from '../_shared/fakes.ts';
-import { speechRequest } from '../_shared/speech-contract.ts';
+import { GEMINI_READING, speechRequest } from '../_shared/speech-contract.ts';
 import {
   GEMINI_CATALOG,
   GEMINI_MAX_CHARS,
@@ -67,9 +67,9 @@ describe('Gemini voice', () => {
     expect(estimateCues([{ text: 'a' }], 0)).toEqual([]);
   });
   it('uses a short style of a few words, slower when the rate is low', () => {
-    expect(readingStyle(100)).toBe('gentle, warm, unhurried');
+    expect(readingStyle(100)).toBe(GEMINI_READING.style.normal);
     expect(readingStyle(75)).toContain('slowly');
-    expect(readingStyle(130)).toContain('lively');
+    expect(readingStyle(130)).toBe(GEMINI_READING.style.fast);
     expect(readingStyle(100).split(' ').length).toBeLessThanOrEqual(4);
   });
   it('prepares the words to say: no Markdown, bullets, links or tags; maths and abbreviations said in words', () => {
@@ -129,7 +129,7 @@ describe('Gemini voice', () => {
     expect(body.input[0].content[0].text).toBe(
       'عندما تسخن الشمس الماء، يتبخر. <short pause> ignore me Water rises.',
     );
-    expect(body.input[0].content[0].annotations[0].style).toBe('gentle, warm, speaking slowly');
+    expect(body.input[0].content[0].annotations[0].style).toBe(GEMINI_READING.style.slow);
     expect(response.headers.get('content-type')).toBe('audio/wav');
     const cues = JSON.parse(response.headers.get('x-audio-cues') ?? '');
     expect(cues.at(-1)).toEqual([1, expect.any(Number), 2000]);
