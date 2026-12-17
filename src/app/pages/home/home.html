@@ -8,8 +8,7 @@
         <span class="rise learn__mark">readable.</span>
       </h1>
       <p class="text-body-lg">
-        Paste or import a lesson in English, French or Arabic. EduBridge finds the part that stops making sense and
-        shows it another way.
+        EduBridge finds the exact point where a lesson stops making sense and shows that part another way.
       </p>
       <a class="btn btn--text" routerLink="/chat">EduBridge AI Chat</a>
     </div>
@@ -75,10 +74,11 @@
     <div class="learn__start-text">
       <h2 id="own-title" class="text-title-lg">Bring your own lesson</h2>
       <p class="text-body-md">
-        Paste a text, or import a PDF or a photo. EduBridge finds the exact point where it stops making sense and shows
-        that part another way.
+        Use your own course. You can check and edit its text before the questions start.
       </p>
       <a routerLink="/start" class="btn learn__cta" [class.skeuo-amber]="next === 'start'" [class.btn--secondary]="next !== 'start'">Start a lesson</a>
+      <!-- Secondary: the demo lessons work without the AI service, so a judge can try the loop at once. -->
+      <a routerLink="/" fragment="demo-lessons" class="btn btn--secondary learn__cta learn__demo-link">Try a demo lesson (no AI needed)</a>
     </div>
   </section>
 

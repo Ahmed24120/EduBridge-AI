@@ -157,6 +157,11 @@
   min-width: 0;
 }
 
+// Space between "Close lesson" / "Ask about this part" and the lesson title (the buttons touched an Arabic title).
+.lesson__header > .study-actions {
+  margin-block-end: var(--space-3);
+}
+
 .lesson__close {
   align-self: flex-start;
   // Lined up with the text edge, not with the button padding.
