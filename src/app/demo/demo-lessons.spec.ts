@@ -10,9 +10,10 @@ describe('demo lessons', () => {
     expect(DEMO_LESSONS.length).toBe(RAW_DEMO_LESSONS.length);
   });
 
-  it('has 2 demo lessons with unique ids', () => {
+  it('has 3 demo lessons (two in English, one in Arabic) with unique ids', () => {
     const ids = DEMO_LESSONS.map((l) => l.id);
-    expect(ids).toEqual(['water-cycle', 'adding-fractions']);
+    expect(ids).toEqual(['water-cycle', 'adding-fractions', 'photosynthesis-ar']);
+    expect(getDemoLesson('photosynthesis-ar')?.language).toBe('ar');
     expect(getDemoLesson('adding-fractions')?.title).toContain('fractions');
     expect(getDemoLesson('unknown')).toBeUndefined();
   });
@@ -27,10 +28,10 @@ describe('demo lessons', () => {
         }
       });
 
-      it('has French and Arabic translations for LANGUAGE', () => {
+      it('has LANGUAGE translations into the two other languages', () => {
         for (const section of lesson.sections) {
           const langs = section.adaptations.LANGUAGE?.translations.map((t) => t.lang).sort();
-          expect(langs, section.id).toEqual(['ar', 'fr']);
+          expect(langs, section.id).toEqual(['ar', 'en', 'fr'].filter((l) => l !== lesson.language));
         }
       });
 

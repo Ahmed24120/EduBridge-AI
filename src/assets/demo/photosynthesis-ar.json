@@ -1,0 +1,271 @@
+{
+  "id": "photosynthesis-ar",
+  "title": "كيف تصنع النباتات غذاءها",
+  "language": "ar",
+  "source": "demo",
+  "sections": [
+    {
+      "id": "what-is-photosynthesis",
+      "title": "ما هو البناء الضوئي؟",
+      "paragraphs": [
+        "تصنع النباتات الخضراء غذاءها بنفسها. تسمى هذه العملية البناء الضوئي، وهي تحدث في الأوراق.",
+        "تحتاج النبتة إلى ثلاثة أشياء: ضوء الشمس، والماء الذي تمتصه الجذور من التربة، وغاز ثاني أكسيد الكربون الذي يدخل من فتحات صغيرة في الورقة."
+      ],
+      "keyTerms": ["البناء الضوئي", "الجذور", "ثاني أكسيد الكربون"],
+      "check": {
+        "id": "ps-needs",
+        "prompt": "ما هي الأشياء الثلاثة التي تحتاجها النبتة لتصنع غذاءها؟",
+        "options": [
+          { "id": "a", "text": "ضوء الشمس والماء وثاني أكسيد الكربون" },
+          { "id": "b", "text": "ضوء الشمس والتربة والأكسجين", "barrier": "VOCABULARY", "why": "التربة تحمل الماء فقط، والأكسجين ليس من مواد البناء الضوئي: النبتة تأخذ ثاني أكسيد الكربون من الهواء." },
+          { "id": "c", "text": "الماء فقط، لأن الجذور تكفي", "barrier": "MISSING_PREREQUISITE", "why": "الجذور تأتي بالماء، لكن النبتة تحتاج أيضا ضوء الشمس وثاني أكسيد الكربون." },
+          { "id": "d", "text": "الأوراق والجذور والفتحات الصغيرة", "barrier": "DENSITY", "why": "هذه أجزاء من النبتة، وليست الأشياء التي تحتاجها لتصنع غذاءها." }
+        ],
+        "correctOptionId": "a",
+        "hint": "اقرأ الفقرة الثانية: تبدأ بكلمة «تحتاج»."
+      },
+      "quiz": [
+        {
+          "id": "ps-needs",
+          "prompt": "ما هي الأشياء الثلاثة التي تحتاجها النبتة لتصنع غذاءها؟",
+          "options": [
+            { "id": "a", "text": "ضوء الشمس والماء وثاني أكسيد الكربون" },
+            { "id": "b", "text": "ضوء الشمس والتربة والأكسجين", "barrier": "VOCABULARY", "why": "التربة تحمل الماء فقط، والأكسجين ليس من مواد البناء الضوئي: النبتة تأخذ ثاني أكسيد الكربون من الهواء." },
+            { "id": "c", "text": "الماء فقط، لأن الجذور تكفي", "barrier": "MISSING_PREREQUISITE", "why": "الجذور تأتي بالماء، لكن النبتة تحتاج أيضا ضوء الشمس وثاني أكسيد الكربون." },
+            { "id": "d", "text": "الأوراق والجذور والفتحات الصغيرة", "barrier": "DENSITY", "why": "هذه أجزاء من النبتة، وليست الأشياء التي تحتاجها لتصنع غذاءها." }
+          ],
+          "correctOptionId": "a",
+          "hint": "اقرأ الفقرة الثانية: تبدأ بكلمة «تحتاج»."
+        },
+        {
+          "id": "ps-where",
+          "prompt": "أين يحدث البناء الضوئي؟",
+          "options": [
+            { "id": "a", "text": "في الجذور", "barrier": "VOCABULARY", "why": "الجذور تمتص الماء، أما البناء الضوئي فيحدث في الأوراق." },
+            { "id": "b", "text": "في الأوراق" },
+            { "id": "c", "text": "في التربة", "barrier": "MISSING_PREREQUISITE", "why": "التربة خارج النبتة؛ النبتة تصنع غذاءها داخل أوراقها." },
+            { "id": "d", "text": "في الشمس", "barrier": "LANGUAGE", "why": "الشمس تعطي الضوء فقط؛ العملية تحدث في الورقة." }
+          ],
+          "correctOptionId": "b",
+          "hint": "الجواب في آخر الفقرة الأولى."
+        },
+        {
+          "id": "ps-gas-in",
+          "prompt": "من أين يدخل ثاني أكسيد الكربون إلى النبتة؟",
+          "options": [
+            { "id": "a", "text": "من الجذور مع الماء", "barrier": "DENSITY", "why": "الجذور تأخذ الماء من التربة، أما الغاز فيدخل من فتحات الورقة." },
+            { "id": "b", "text": "من ضوء الشمس", "barrier": "VOCABULARY", "why": "ضوء الشمس طاقة وليس غازا." },
+            { "id": "c", "text": "من فتحات صغيرة في الورقة" },
+            { "id": "d", "text": "لا تحتاجه النبتة", "barrier": "MISSING_PREREQUISITE", "why": "النص يذكر أن النبتة تحتاج هذا الغاز لتصنع غذاءها." }
+          ],
+          "correctOptionId": "c"
+        }
+      ],
+      "recheck": [
+        {
+          "id": "ps-roots",
+          "prompt": "ماذا تفعل الجذور في البناء الضوئي؟",
+          "options": [
+            { "id": "a", "text": "تصنع الغذاء من الضوء", "barrier": "VOCABULARY", "why": "الغذاء يصنع في الأوراق؛ الجذور تأتي بالماء." },
+            { "id": "b", "text": "تمتص الماء من التربة" },
+            { "id": "c", "text": "تأخذ ثاني أكسيد الكربون من الهواء", "barrier": "DENSITY", "why": "هذا الغاز يدخل من فتحات الورقة، لا من الجذور." },
+            { "id": "d", "text": "تصنع ضوء الشمس", "barrier": "MISSING_PREREQUISITE", "why": "الضوء يأتي من الشمس، لا من النبتة." }
+          ],
+          "correctOptionId": "b"
+        },
+        {
+          "id": "ps-meaning",
+          "prompt": "ما معنى «البناء الضوئي»؟",
+          "options": [
+            { "id": "a", "text": "أن تصنع النبتة غذاءها مستعملة الضوء" },
+            { "id": "b", "text": "أن تبني النبتة بيتا من الضوء", "barrier": "VOCABULARY", "why": "كلمة «البناء» هنا تعني صنع الغذاء، لا بناء بيت." },
+            { "id": "c", "text": "أن تأكل النبتة الحشرات", "barrier": "MISSING_PREREQUISITE", "why": "النباتات الخضراء تصنع غذاءها بنفسها." },
+            { "id": "d", "text": "أن تنام النبتة في الليل", "barrier": "LANGUAGE", "why": "العملية تحتاج الضوء، فهي تحدث في النهار." }
+          ],
+          "correctOptionId": "a"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "النبتة الخضراء لا تشتري غذاءها ولا تأكله: إنها تصنعه في أوراقها. اسم هذا العمل البناء الضوئي (البناء هنا يعني الصنع، والضوئي يعني بالضوء).",
+            "لتصنع غذاءها تأخذ النبتة الضوء من الشمس، والماء من التربة عن طريق الجذور، وغازا من الهواء اسمه ثاني أكسيد الكربون."
+          ],
+          "glossary": [
+            { "term": "البناء الضوئي", "definition": "صنع الغذاء باستعمال ضوء الشمس." },
+            { "term": "الجذور", "definition": "جزء النبتة الذي تحت التربة، يمتص الماء." },
+            { "term": "ثاني أكسيد الكربون", "definition": "غاز في الهواء، يدخل إلى النبتة من أوراقها." }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "en",
+              "paragraphs": [
+                "Green plants make their own food. This process is called photosynthesis, and it happens in the leaves.",
+                "The plant needs three things: sunlight, water that the roots take from the soil, and carbon dioxide gas, which enters through small openings in the leaf."
+              ]
+            },
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "Les plantes vertes fabriquent elles-mêmes leur nourriture. Ce processus s'appelle la photosynthèse, et il se passe dans les feuilles.",
+                "La plante a besoin de trois choses : la lumière du soleil, l'eau que les racines puisent dans le sol, et le dioxyde de carbone, un gaz qui entre par de petites ouvertures de la feuille."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "ما هو الغذاء بالنسبة إلى النبتة؟",
+          "explanation": "كل كائن حي يحتاج إلى غذاء ليعيش وينمو. الإنسان يأكل طعامه، أما النبتة الخضراء فتصنع طعامها بنفسها، وهذا الطعام نوع من السكر.",
+          "example": "مثلا: الخبز يعطيك طاقة لتلعب. والسكر الذي تصنعه النبتة يعطيها طاقة لتنمو لها أوراق وثمار جديدة."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "النباتات الخضراء تصنع غذاءها بنفسها.",
+            "اسم هذه العملية: البناء الضوئي.",
+            "تحدث في الأوراق.",
+            "تحتاج إلى ضوء الشمس.",
+            "وتحتاج إلى الماء، تمتصه الجذور من التربة.",
+            "وتحتاج إلى غاز ثاني أكسيد الكربون، يدخل من فتحات صغيرة في الورقة."
+          ]
+        }
+      }
+    },
+    {
+      "id": "what-plants-give",
+      "title": "ماذا تعطينا النباتات؟",
+      "paragraphs": [
+        "خلال البناء الضوئي، تحول النبتة الماء وثاني أكسيد الكربون إلى سكر، بمساعدة طاقة الضوء. تستعمل النبتة هذا السكر لتنمو.",
+        "وتطلق النبتة أيضا غاز الأكسجين في الهواء. نحن والحيوانات نتنفس هذا الأكسجين، لذلك نحتاج إلى النباتات لنعيش."
+      ],
+      "keyTerms": ["سكر", "الأكسجين", "نتنفس"],
+      "check": {
+        "id": "pg-sugar",
+        "prompt": "ماذا تصنع النبتة من الماء وثاني أكسيد الكربون؟",
+        "options": [
+          { "id": "a", "text": "ماء جديدا", "barrier": "VOCABULARY", "why": "الماء من المواد التي تأخذها النبتة، والنتيجة هي السكر." },
+          { "id": "b", "text": "ضوءا", "barrier": "MISSING_PREREQUISITE", "why": "الضوء هو مصدر الطاقة، وليس ما تصنعه النبتة." },
+          { "id": "c", "text": "سكرا تستعمله لتنمو" },
+          { "id": "d", "text": "تربة", "barrier": "DENSITY", "why": "النبتة لا تصنع التربة؛ النص يذكر السكر." }
+        ],
+        "correctOptionId": "c",
+        "hint": "ابحث في الفقرة الأولى عن الكلمة التي بعد «إلى»."
+      },
+      "quiz": [
+        {
+          "id": "pg-sugar",
+          "prompt": "ماذا تصنع النبتة من الماء وثاني أكسيد الكربون؟",
+          "options": [
+            { "id": "a", "text": "ماء جديدا", "barrier": "VOCABULARY", "why": "الماء من المواد التي تأخذها النبتة، والنتيجة هي السكر." },
+            { "id": "b", "text": "ضوءا", "barrier": "MISSING_PREREQUISITE", "why": "الضوء هو مصدر الطاقة، وليس ما تصنعه النبتة." },
+            { "id": "c", "text": "سكرا تستعمله لتنمو" },
+            { "id": "d", "text": "تربة", "barrier": "DENSITY", "why": "النبتة لا تصنع التربة؛ النص يذكر السكر." }
+          ],
+          "correctOptionId": "c",
+          "hint": "ابحث في الفقرة الأولى عن الكلمة التي بعد «إلى»."
+        },
+        {
+          "id": "pg-gas-out",
+          "prompt": "أي غاز تطلقه النبتة في الهواء؟",
+          "options": [
+            { "id": "a", "text": "الأكسجين" },
+            { "id": "b", "text": "ثاني أكسيد الكربون", "barrier": "VOCABULARY", "why": "هذا الغاز تأخذه النبتة؛ أما الذي تطلقه فهو الأكسجين." },
+            { "id": "c", "text": "الهيدروجين", "barrier": "DENSITY", "why": "النص لا يذكر هذا الغاز؛ النبتة تطلق الأكسجين." },
+            { "id": "d", "text": "لا تطلق أي غاز", "barrier": "MISSING_PREREQUISITE", "why": "الفقرة الثانية تقول إن النبتة تطلق الأكسجين." }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "pg-why-need",
+          "prompt": "لماذا نحتاج إلى النباتات لنعيش؟",
+          "options": [
+            { "id": "a", "text": "لأنها تأخذ الأكسجين منا", "barrier": "LANGUAGE", "why": "العكس: النبتة تطلق الأكسجين في الهواء." },
+            { "id": "b", "text": "لأنها تصنع ضوء الشمس", "barrier": "MISSING_PREREQUISITE", "why": "الضوء يأتي من الشمس، لا من النبتة." },
+            { "id": "c", "text": "لأنها تشرب الماء", "barrier": "VOCABULARY", "why": "شرب الماء لا يفسر حاجتنا إليها؛ السبب هو الأكسجين." },
+            { "id": "d", "text": "لأنها تطلق الأكسجين الذي نتنفسه" }
+          ],
+          "correctOptionId": "d"
+        }
+      ],
+      "recheck": [
+        {
+          "id": "pg-energy",
+          "prompt": "ما الذي يعطي النبتة الطاقة لتصنع السكر؟",
+          "options": [
+            { "id": "a", "text": "ضوء الشمس" },
+            { "id": "b", "text": "الأكسجين", "barrier": "VOCABULARY", "why": "الأكسجين تطلقه النبتة، والطاقة تأتي من الضوء." },
+            { "id": "c", "text": "التربة", "barrier": "MISSING_PREREQUISITE", "why": "التربة تحمل الماء فقط." },
+            { "id": "d", "text": "الحيوانات", "barrier": "DENSITY", "why": "الحيوانات تتنفس الأكسجين، ولا تعطي النبتة طاقة." }
+          ],
+          "correctOptionId": "a"
+        },
+        {
+          "id": "pg-use-sugar",
+          "prompt": "ماذا تفعل النبتة بالسكر الذي تصنعه؟",
+          "options": [
+            { "id": "a", "text": "ترميه في التربة", "barrier": "MISSING_PREREQUISITE", "why": "النص يقول إن النبتة تستعمل السكر لتنمو." },
+            { "id": "b", "text": "تستعمله لتنمو" },
+            { "id": "c", "text": "تحوله إلى ضوء", "barrier": "VOCABULARY", "why": "الضوء طاقة تأتي من الشمس." },
+            { "id": "d", "text": "تطلقه في الهواء", "barrier": "DENSITY", "why": "الذي تطلقه النبتة في الهواء هو الأكسجين." }
+          ],
+          "correctOptionId": "b"
+        }
+      ],
+      "adaptations": {
+        "VOCABULARY": {
+          "type": "VOCABULARY",
+          "paragraphs": [
+            "النبتة تأخذ الماء وثاني أكسيد الكربون، وبفضل ضوء الشمس تصنع منهما سكرا. السكر هو غذاؤها: به تكبر.",
+            "وفي أثناء ذلك تخرج النبتة غازا اسمه الأكسجين. الأكسجين هو الغاز الذي ندخله إلى صدورنا حين نتنفس."
+          ],
+          "glossary": [
+            { "term": "سكر", "definition": "الغذاء الذي تصنعه النبتة، يعطيها الطاقة." },
+            { "term": "الأكسجين", "definition": "غاز في الهواء نحتاجه لنعيش." },
+            { "term": "نتنفس", "definition": "ندخل الهواء إلى الرئتين ثم نخرجه." }
+          ]
+        },
+        "LANGUAGE": {
+          "type": "LANGUAGE",
+          "translations": [
+            {
+              "lang": "en",
+              "paragraphs": [
+                "During photosynthesis, the plant turns water and carbon dioxide into sugar, with the help of light energy. The plant uses this sugar to grow.",
+                "The plant also releases oxygen gas into the air. We and animals breathe this oxygen, so we need plants to live."
+              ]
+            },
+            {
+              "lang": "fr",
+              "paragraphs": [
+                "Pendant la photosynthèse, la plante transforme l'eau et le dioxyde de carbone en sucre, grâce à l'énergie de la lumière. La plante utilise ce sucre pour grandir.",
+                "La plante libère aussi de l'oxygène dans l'air. Nous et les animaux respirons cet oxygène : nous avons donc besoin des plantes pour vivre."
+              ]
+            }
+          ]
+        },
+        "MISSING_PREREQUISITE": {
+          "type": "MISSING_PREREQUISITE",
+          "concept": "ما هو الغاز؟",
+          "explanation": "الغاز مادة لا نراها في الغالب، مثل الهواء من حولنا. والهواء خليط من غازات، منها الأكسجين وثاني أكسيد الكربون.",
+          "example": "عندما تنفخ في بالون فإنك تملؤه بغاز: هو الهواء الخارج من رئتيك."
+        },
+        "DENSITY": {
+          "type": "DENSITY",
+          "steps": [
+            "النبتة تأخذ الماء وثاني أكسيد الكربون.",
+            "ضوء الشمس يعطيها الطاقة.",
+            "تصنع منهما سكرا.",
+            "تستعمل السكر لتنمو.",
+            "وتطلق غاز الأكسجين في الهواء.",
+            "نحن والحيوانات نتنفس هذا الأكسجين."
+          ]
+        }
+      }
+    }
+  ]
+}

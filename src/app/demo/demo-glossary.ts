@@ -6,17 +6,13 @@ import glossaryJson from '../../assets/demo/glossary.json';
  * work in Demo mode without any network. Imported in the bundle and checked at start-up:
  * an invalid entry is dropped, never shown.
  */
-const help = z.object({ translation: z.string().trim().min(1), meaning: z.string().trim().min(1) });
-const entrySchema = z.object({
-  ar: help,
-  fr: help,
-  en: z.object({ meaning: z.string().trim().min(1) }),
-});
-export interface GlossaryEntry {
-  ar: z.infer<typeof help>;
-  fr: z.infer<typeof help>;
-  en: { translation?: string; meaning: string };
-}
+// A word is English (water cycle, fractions) or Arabic (photosynthesis): exactly one language, its own,
+// has no translation; the two others have one.
+const help = z.object({ translation: z.string().trim().min(1).optional(), meaning: z.string().trim().min(1) });
+const entrySchema = z
+  .object({ ar: help, fr: help, en: help })
+  .refine((e) => [e.ar, e.fr, e.en].filter((h) => !h.translation).length === 1);
+export type GlossaryEntry = z.infer<typeof entrySchema>;
 
 function load(data: Record<string, unknown>): Map<string, GlossaryEntry> {
   const map = new Map<string, GlossaryEntry>();

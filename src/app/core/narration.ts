@@ -55,6 +55,11 @@ export const DEFAULTS: VoiceSettings = {
   highlight: true,
   expressive: true,
 };
+/** True when a prepared demo recording exists for this id (lesson-section-language). */
+export function hasDemoRecording(id: string): boolean {
+  return Object.hasOwn(demos, id);
+}
+
 export const SAMPLE = {
   ar: 'تساعدنا الشبكات الحاسوبية على تبادل المعلومات والموارد بين الأجهزة بطريقة منظمة وآمنة.',
   fr: 'Un réseau informatique permet aux appareils de communiquer et de partager des ressources.',

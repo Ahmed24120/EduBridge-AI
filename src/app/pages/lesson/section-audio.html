@@ -110,9 +110,9 @@
           <label class="audio-field"
             >Demo recording
             <select class="study-select" [value]="edition()" (change)="chooseEdition($any($event.target).value)">
-              <option value="en">English · original</option>
-              <option value="fr">Français · traduction</option>
-              <option value="ar">العربية · ترجمة</option>
+              @for (code of editions(); track code; let first = $first) {
+                <option [value]="code" [attr.lang]="code">{{ editionLabel(code, first) }}</option>
+              }
               <option value="custom">Generated voice · original text</option>
             </select>
           </label>

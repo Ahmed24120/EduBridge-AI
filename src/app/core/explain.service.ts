@@ -81,9 +81,11 @@ export class ExplainService {
 
   /** Pre-written explanations of the demo lessons' words (no network needed). */
   private glossary(text: string, textLanguage: LessonLanguage, helpLanguage: LessonLanguage): Explanation | null {
-    if (textLanguage !== 'en') return null;
+    // Demo words are English (water cycle, fractions) or Arabic (photosynthesis): no translation into the
+    // word's own language.
     const entry = DEMO_GLOSSARY.get(text.toLowerCase())?.[helpLanguage];
     if (!entry) return null;
-    return { kind: 'word', text, language: helpLanguage, translation: helpLanguage === 'en' ? null : (entry.translation ?? null), meaning: entry.meaning };
+    const translation = helpLanguage === textLanguage ? null : (entry.translation ?? null);
+    return { kind: 'word', text, language: helpLanguage, translation, meaning: entry.meaning };
   }
 }
