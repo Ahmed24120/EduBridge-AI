@@ -774,9 +774,16 @@ app-section-audio, app-tutor-panel {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
-// Phones: a compact lesson header, so the bite starts higher on the first screen.
+// Phones: the lesson header stays flat (no glass box), so the bite and its buttons keep the first screen
+// and nothing slides under the sticky action bar. The navigation bar keeps its glass.
 @media (max-width: 639px) {
-  .lesson__header {
-    padding: var(--space-2) 12px;
+  .lesson__header,
+  [data-theme='high-contrast'] .lesson__header {
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
   }
 }
