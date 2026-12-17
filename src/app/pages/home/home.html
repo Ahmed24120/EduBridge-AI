@@ -32,22 +32,6 @@
     </svg>
   </header>
 
-  <section class="learn__how" aria-labelledby="how-title">
-    <h2 id="how-title" class="text-title-lg">How it works</h2>
-    <ol class="learn__steps">
-      @for (step of steps; track step.title; let i = $index) {
-        <li class="glass learn__step">
-          <span class="learn__step-head" aria-hidden="true">
-            <span class="text-headline-md">0{{ i + 1 }}</span>
-            <span class="learn__step-icon" [attr.data-tone]="step.tone"><app-icon [name]="step.icon" size="24px" /></span>
-          </span>
-          <h3 class="text-title-lg">{{ step.title }}</h3>
-          <p class="text-body-md">{{ step.text }}</p>
-        </li>
-      }
-    </ol>
-  </section>
-
 
   @if (resume; as point) {
     <section class="card card--forest learn__resume" aria-labelledby="resume-title">
@@ -97,6 +81,21 @@
     </div>
   </section>
 
+  <section class="learn__how" aria-labelledby="how-title">
+    <h2 id="how-title" class="text-title-lg">How it works</h2>
+    <ol class="learn__steps">
+      @for (step of steps; track step.title; let i = $index) {
+        <li class="glass learn__step">
+          <span class="learn__step-head" aria-hidden="true">
+            <span class="text-headline-md">0{{ i + 1 }}</span>
+            <span class="learn__step-icon" [attr.data-tone]="step.tone"><app-icon [name]="step.icon" size="24px" /></span>
+          </span>
+          <h3 class="text-title-lg">{{ step.title }}</h3>
+          <p class="text-body-md">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
   <section id="demo-lessons" class="learn__demos" aria-labelledby="demo-title" tabindex="-1">
     <h2 id="demo-title" class="text-title-lg">Try a demo lesson</h2>
     <p class="text-body-md text-muted">Ready-made lessons that work without the AI service.</p>

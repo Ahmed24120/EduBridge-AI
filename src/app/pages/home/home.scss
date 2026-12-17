@@ -88,7 +88,7 @@
   display: grid;
   gap: var(--space-4);
   align-items: center;
-  padding: var(--space-4) 20px;
+  padding: var(--space-3) 20px;
   box-shadow: var(--glass-highlight), var(--glass-lift);
 
   @media (min-width: 768px) {
@@ -188,7 +188,9 @@
   border: 2px solid #000000;
 }
 
-// From 1024px, two columns under the hero and the cards. Start: bring your own lesson.
+// Page order (phones, screen readers): hero, next action, how it works, demos: the primary button comes
+// right after the hero. From 1024px the grid puts the 3 cards back under the hero (they hold no control,
+// so the keyboard order does not change). Start: bring your own lesson.
 // End: continue, review, demo lessons. Phones keep the DOM order.
 @media (min-width: 1024px) {
   .learn {
@@ -200,8 +202,13 @@
     row-gap: var(--space-4);
     max-width: 1200px;
 
-    > .learn__hero,
+    > .learn__hero {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+
     > .learn__how {
+      grid-row: 2;
       grid-column: 1 / -1;
     }
   }
