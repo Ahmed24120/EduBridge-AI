@@ -156,3 +156,47 @@
   --barrier-density-fg: #000000;
   --barrier-density-border: #000000;
 }
+
+// ---------- v4 reduced glass (DESIGN.md « Verre réduit ») ----------
+// Glass is a set of variables, so every fallback lives here: components only read them.
+:root,
+[data-theme='light'] {
+  --glass-bg: rgb(246 241 228 / 78%);
+  --glass-edge: rgb(255 255 255 / 72%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 85%);
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-lift: 0 18px 42px rgb(27 36 32 / 16%);
+}
+
+[data-theme='dark'] {
+  --glass-bg: rgb(27 36 32 / 72%);
+  --glass-edge: rgb(246 241 228 / 18%);
+  --glass-highlight: inset 0 1px 0 rgb(246 241 228 / 16%);
+  --glass-lift: 0 18px 42px rgb(0 0 0 / 36%);
+}
+
+// No blur support, or the student asked for less transparency: solid surfaces.
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme] {
+    --glass-bg: var(--surface-container);
+    --glass-blur: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme] {
+    --glass-bg: var(--surface-container);
+    --glass-blur: none;
+  }
+}
+
+// High contrast: no blur, no transparency, no shadow (declared last, so it always wins).
+[data-theme='high-contrast'] {
+  --glass-bg: #ffffff;
+  --glass-edge: #000000;
+  --glass-highlight: none;
+  --glass-blur: none;
+  --glass-lift: none;
+}

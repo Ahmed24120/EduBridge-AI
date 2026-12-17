@@ -22,6 +22,28 @@ body {
   overflow-x: hidden;
 }
 
+// v4 (DESIGN.md « Verre réduit »): three soft, still shapes behind everything, so the glass has
+// something to blur. Drawn with gradients (no blur filter): cheap on modest phones, no motion.
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 6% 2%, rgb(242 181 68 / 30%), transparent 30rem),
+    radial-gradient(circle at 98% 36%, rgb(111 211 173 / 25%), transparent 30rem),
+    radial-gradient(circle at 28% 100%, rgb(232 115 90 / 20%), transparent 28rem);
+}
+
+[data-theme='dark'] body {
+  background: #1b2420 linear-gradient(170deg, #151d1a 0%, #1b2420 50%, #232d28 100%);
+}
+
+[data-theme='high-contrast'] body::before {
+  display: none;
+}
+
 h1,
 h2,
 h3,
