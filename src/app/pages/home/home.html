@@ -4,7 +4,8 @@
     <div class="learn__hero-text">
       <p class="text-label-lg learn__eyebrow">Learn</p>
       <h1 id="learn-title" class="text-display learn__title" tabindex="-1">
-        Every lesson, made <span class="learn__mark">readable.</span>
+        <span class="rise">Every</span>&ngsp;<span class="rise">lesson,</span>&ngsp;<span class="rise">made</span>&ngsp;
+        <span class="rise learn__mark">readable.</span>
       </h1>
       <p class="text-body-lg">
         Paste or import a lesson in English, French or Arabic. EduBridge finds the part that stops making sense and
@@ -18,7 +19,7 @@
       @for (line of [76, 85, 94, 103, 112, 121, 130, 139, 148, 157, 166, 175]; track line) {
         <rect x="28" [attr.y]="line" [attr.width]="line % 2 === 0 ? 104 : 92" height="4" rx="2" fill="#737875" />
       }
-      <path d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
+      <path class="learn__bridge" pathLength="1" d="M136 132 C 175 68, 245 68, 284 132" fill="none" stroke="#F2B544" stroke-width="10" stroke-linecap="round" />
       <path d="M140 132 L 280 132" fill="none" stroke="#6FD3AD" stroke-width="2" stroke-dasharray="5 5" />
       <circle cx="210" cy="79" r="9" fill="#E8735A" stroke="#1B2420" stroke-width="2" />
       <rect x="276" y="44" width="128" height="176" rx="18" fill="#FFFCF6" stroke="#1B2420" stroke-width="2" />
@@ -85,7 +86,7 @@
     <h2 id="how-title" class="text-title-lg">How it works</h2>
     <ol class="learn__steps">
       @for (step of steps; track step.title; let i = $index) {
-        <li class="glass learn__step">
+        <li class="glass glass--still learn__step">
           <span class="learn__step-head" aria-hidden="true">
             <span class="text-headline-md">0{{ i + 1 }}</span>
             <span class="learn__step-icon" [attr.data-tone]="step.tone"><app-icon [name]="step.icon" size="24px" /></span>

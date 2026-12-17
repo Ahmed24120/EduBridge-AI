@@ -22,25 +22,43 @@ body {
   overflow-x: hidden;
 }
 
-// v4 (DESIGN.md « Verre réduit »): three soft, still shapes behind everything, so the glass has
-// something to blur. Drawn with gradients (no blur filter): cheap on modest phones, no motion.
-body::before {
+// v4 / v4.1 (DESIGN.md « Verre »): soft shapes behind everything, so the glass has something to blur.
+// Two layers (amber + coral, then mint), drawn with gradients (no blur filter), drifting slowly (22 and 26 s):
+// transform only, so the phone's compositor moves them without repainting. Still with reduced motion.
+body::before,
+body::after {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -48px;
   z-index: -1;
   pointer-events: none;
+}
+body::before {
   background:
     radial-gradient(circle at 6% 2%, rgb(242 181 68 / 30%), transparent 30rem),
-    radial-gradient(circle at 98% 36%, rgb(111 211 173 / 25%), transparent 30rem),
     radial-gradient(circle at 28% 100%, rgb(232 115 90 / 20%), transparent 28rem);
+  animation: orb-drift-a 22s ease-in-out infinite;
 }
-
+body::after {
+  background: radial-gradient(circle at 98% 36%, rgb(111 211 173 / 25%), transparent 30rem);
+  animation: orb-drift-b 26s ease-in-out infinite;
+}
+@keyframes orb-drift-a {
+  0%,
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+}
+@keyframes orb-drift-b {
+  0%,
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-24px, 26px, 0) scale(1.05); }
+}
 [data-theme='dark'] body {
   background: #1b2420 linear-gradient(170deg, #151d1a 0%, #1b2420 50%, #232d28 100%);
 }
 
-[data-theme='high-contrast'] body::before {
+[data-theme='high-contrast'] body::before,
+[data-theme='high-contrast'] body::after {
   display: none;
 }
 
@@ -168,6 +186,12 @@ textarea {
 .text-reading {
   font-size: var(--reading-size);
   line-height: var(--reading-leading);
+}
+// v4.1: Arabic reading text never under 19px / 34px (Cairo needs the room), whatever the setting.
+.text-reading:lang(ar),
+.text-reading :lang(ar) {
+  font-size: max(19px, var(--reading-size));
+  line-height: max(34px, calc(var(--reading-size) * var(--reading-leading)));
 }
 
 .text-muted {

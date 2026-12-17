@@ -1,5 +1,6 @@
 // Shared components (DESIGN.md v2, §3): one family. Card, button, chip, action bar, list row, empty state.
-// Relief exists only on the primary button. No glass, no orbs, no card shadows other than --shadow-card.
+// v4.1 (DESIGN.md « Verre étendu »): three raised buttons (amber, mint, neutral), reading surfaces,
+// glass only on the page header and the lesson header (the navigation bar has its own file).
 
 // ---------- Page layout ----------
 .page {
@@ -53,10 +54,10 @@
 .card,
 .reading-surface {
   padding: var(--space-3) 20px;
-  background: var(--surface-reading);
+  background: var(--reading-bg);
   border: var(--card-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--reading-shadow);
   color: var(--on-surface);
 
   @media (min-width: 768px) {
@@ -117,40 +118,49 @@
   }
 }
 
-// PRIMARY: the only element with relief. One per screen. Text stays deep forest.
-.skeuo-amber,
-.btn--primary {
-  background: linear-gradient(180deg, #f8c967 0%, var(--amber) 55%, #e3a22c 100%);
-  color: var(--deep-forest);
+// Raised buttons: amber = the primary action (one per screen), mint = a confirmation (right answer,
+// next bite, "Yes, I remember"), neutral = secondary. Each one carries its meaning in words or an icon.
+@mixin raised($fill, $edge, $fg) {
+  background: $fill;
+  color: $fg;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 58%),
-    0 3px 0 var(--amber-edge);
-
+    var(--btn-highlight),
+    0 3px 0 $edge,
+    var(--btn-drop);
   &:hover {
     transform: translateY(-1px);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 68%),
-      0 4px 0 var(--amber-edge);
+      var(--btn-highlight),
+      0 4px 0 $edge,
+      var(--btn-drop);
   }
-
   &:active {
     transform: translateY(2px);
     box-shadow:
-      inset 0 2px 4px rgb(27 36 32 / 26%),
-      0 1px 0 var(--amber-edge);
+      var(--btn-press),
+      0 1px 0 $edge;
   }
 }
-
-// SECONDARY: outline only, flat.
+.skeuo-amber,
+.btn--primary {
+  @include raised(var(--btn-amber), var(--amber-edge), var(--deep-forest));
+}
+.skeuo-mint,
+.btn--confirm {
+  @include raised(var(--btn-mint), var(--btn-mint-edge), var(--deep-forest));
+}
+// Neutral keeps a 1px --outline edge (>= 3:1), so the button is found without relying on the relief.
 .skeuo-surface,
 .btn--secondary {
-  background: transparent;
-  color: var(--on-surface);
-  border: 2px solid var(--outline);
-  box-shadow: none;
-
-  &:hover {
-    background: var(--surface-container);
+  @include raised(var(--btn-neutral), var(--btn-neutral-edge), var(--btn-neutral-fg));
+  border: 1px solid var(--outline);
+}
+[data-theme='high-contrast'] :is(.skeuo-amber, .btn--primary, .skeuo-mint, .btn--confirm, .skeuo-surface, .btn--secondary) {
+  border: 2px solid #000000;
+  color: #000000;
+  &:hover,
+  &:active {
+    transform: none;
   }
 }
 
@@ -317,38 +327,42 @@ a.list-row {
   }
 }
 
-// ---------- Range slider (reading settings): simple track, amber thumb ----------
+// ---------- Range slider: a dial in a groove (track hollowed, round amber knob 28px) ----------
 input[type='range'].skeuo-slider {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
-  height: 8px;
+  height: 12px;
   border-radius: var(--radius-pill);
-  background: var(--outline-variant);
+  background: var(--groove);
+  box-shadow: var(--groove-shadow);
   cursor: pointer;
-
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 28px;
     height: 28px;
     border-radius: var(--radius-pill);
-    background: var(--amber);
+    background: var(--knob);
     border: 2px solid var(--deep-forest);
+    box-shadow:
+      0 3px 6px rgb(27 36 32 / 30%),
+      inset 0 1px 0 rgb(255 255 255 / 70%);
   }
-
   &::-moz-range-thumb {
     width: 28px;
     height: 28px;
     border-radius: var(--radius-pill);
-    background: var(--amber);
+    background: var(--knob);
     border: 2px solid var(--deep-forest);
+    box-shadow: 0 3px 6px rgb(27 36 32 / 30%);
   }
 }
-
 [data-theme='high-contrast'] input[type='range'].skeuo-slider {
-  background: #ffffff;
   border: 2px solid #000000;
+  &::-webkit-slider-thumb {
+    box-shadow: none;
+  }
 }
 
 // ---------- Inline error / warning line (v2.1): icon + text, never colour alone ----------
@@ -644,4 +658,125 @@ app-section-audio, app-tutor-panel {
 
 [data-theme='high-contrast'] .glass {
   border-width: 2px;
+}
+
+// ---------- v4.1 glass headers (DESIGN.md « Verre étendu ») ----------
+// The page header (top of each page) and the lesson header: blurred glass. With the navigation bar,
+// that is at most 2 blurred surfaces on screen (the rule allows 3). Never under lesson text.
+.page > header.page-header:not(.glass),
+.lesson__header {
+  padding: var(--space-3) 20px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight);
+}
+[data-theme='high-contrast'] :is(.page > header.page-header:not(.glass), .lesson__header) {
+  border-width: 2px;
+}
+// Glass tint without blur (Learn's step cards): keeps the count of blurred surfaces down.
+// A light sheen crosses it on hover (450ms).
+.glass--still {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+    transform: translateX(-110%);
+    transition: transform var(--dur-sheen) ease-out;
+    pointer-events: none;
+  }
+  &:hover::after {
+    transform: translateX(110%);
+  }
+}
+
+// ---------- Switch: a checkbox drawn as a raised toggle (still a checkbox for screen readers) ----------
+// The state shows by the knob's place (start = off, end = on) and the label's frame, not colour only.
+.study-choice input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(circle at 13px 50%, #fffcf6 0 9px, var(--deep-forest) 9.5px 10.5px, transparent 11px),
+    var(--groove);
+  box-shadow: var(--groove-shadow);
+  cursor: pointer;
+  transition: background-position var(--dur-press) var(--ease-standard);
+  &:checked {
+    background:
+      radial-gradient(circle at calc(100% - 13px) 50%, #f2b544 0 9px, var(--deep-forest) 9.5px 10.5px, transparent 11px),
+      var(--btn-mint);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+[data-theme='high-contrast'] .study-choice input[type='checkbox'] {
+  border: 2px solid #000000;
+}
+
+// ---------- Listening: sound-wave bars next to the written state « Playing » ----------
+.wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  margin-inline-end: var(--space-1);
+  vertical-align: middle;
+  i {
+    width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--on-surface);
+    transform-origin: bottom;
+    animation: wave-bar 520ms ease-in-out infinite;
+    &:nth-child(2) { animation-delay: -130ms; }
+    &:nth-child(3) { animation-delay: -260ms; }
+    &:nth-child(4) { animation-delay: -390ms; }
+  }
+}
+@keyframes wave-bar {
+  0%,
+  100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+// ---------- Learn: title words rise (550ms), the bridge is drawn (600ms). Off with reduced motion. ----------
+.rise {
+  display: inline-block;
+  animation: word-rise var(--dur-word) cubic-bezier(0.22, 1, 0.36, 1) both;
+  &:nth-child(2) { animation-delay: 60ms; }
+  &:nth-child(3) { animation-delay: 120ms; }
+  &:nth-child(4) { animation-delay: 180ms; }
+}
+@keyframes word-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.learn__bridge {
+  stroke-dasharray: 1;
+  animation: draw-bridge 600ms ease-out both;
+}
+@keyframes draw-bridge {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+// Phones: a compact lesson header, so the bite starts higher on the first screen.
+@media (max-width: 639px) {
+  .lesson__header {
+    padding: var(--space-2) 12px;
+  }
 }

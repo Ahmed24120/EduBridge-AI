@@ -169,7 +169,7 @@
 }
 
 [data-theme='dark'] {
-  --glass-bg: rgb(27 36 32 / 72%);
+  --glass-bg: rgb(27 36 32 / 68%);
   --glass-edge: rgb(246 241 228 / 18%);
   --glass-highlight: inset 0 1px 0 rgb(246 241 228 / 16%);
   --glass-lift: 0 18px 42px rgb(0 0 0 / 36%);
@@ -199,4 +199,55 @@
   --glass-highlight: none;
   --glass-blur: none;
   --glass-lift: none;
+}
+
+// ---------- v4.1 extended glass (DESIGN.md « Verre étendu ») ----------
+// Reading surfaces (>= 92 % opaque), raised buttons, slider and switch: values from docs/mockup/code.html.
+:root,
+[data-theme='light'] {
+  --reading-bg: rgb(255 252 246 / 96%);
+  --reading-shadow: 0 22px 48px rgb(27 36 32 / 14%);
+  --btn-amber: linear-gradient(180deg, #f8c967 0%, #f2b544 55%, #e3a22c 100%);
+  --btn-mint: linear-gradient(180deg, #88dfbe 0%, #6fd3ad 60%, #52ba93 100%);
+  --btn-mint-edge: #006c50;
+  --btn-neutral: linear-gradient(180deg, #fffcf6 0%, #ebe6d8 100%);
+  --btn-neutral-edge: #cbc6ba;
+  --btn-neutral-fg: #1b2420;
+  --btn-highlight: inset 0 1px 0 rgb(255 255 255 / 58%);
+  --btn-drop: 0 8px 18px rgb(27 36 32 / 18%);
+  --btn-press: inset 0 2px 4px rgb(27 36 32 / 26%);
+  --groove: linear-gradient(180deg, #cbc6ba 0%, #ebe6d8 100%);
+  --groove-shadow: inset 0 2px 3px rgb(27 36 32 / 25%);
+  --knob: linear-gradient(180deg, #f8c967 0%, #f2b544 100%);
+  --sheen: rgb(255 255 255 / 36%);
+}
+[data-theme='dark'] {
+  --reading-bg: rgb(35 45 40 / 96%);
+  --reading-shadow: 0 22px 48px rgb(0 0 0 / 42%);
+  --btn-neutral: linear-gradient(180deg, #33403a 0%, #232d28 100%);
+  --btn-neutral-edge: #151d1a;
+  --btn-neutral-fg: #f6f1e4;
+  --btn-highlight: inset 0 1px 0 rgb(246 241 228 / 14%);
+  --btn-drop: 0 6px 14px rgb(0 0 0 / 35%);
+  --groove: linear-gradient(180deg, #151d1a 0%, #29322e 100%);
+  --groove-shadow: inset 0 2px 3px rgb(0 0 0 / 45%);
+  --sheen: rgb(246 241 228 / 12%);
+}
+// High contrast: no transparency, no gradient, no shadow; 2px black edges (set in the components).
+[data-theme='high-contrast'] {
+  --reading-bg: #ffffff;
+  --reading-shadow: none;
+  --btn-amber: #f2b544;
+  --btn-mint: #6fd3ad;
+  --btn-mint-edge: #000000;
+  --btn-neutral: #ffffff;
+  --btn-neutral-edge: #000000;
+  --btn-neutral-fg: #000000;
+  --btn-highlight: 0 0 0 0 transparent;
+  --btn-drop: 0 0 0 0 transparent;
+  --btn-press: 0 0 0 0 transparent;
+  --groove: #ffffff;
+  --groove-shadow: 0 0 0 0 transparent;
+  --knob: #f2b544;
+  --sheen: transparent;
 }
