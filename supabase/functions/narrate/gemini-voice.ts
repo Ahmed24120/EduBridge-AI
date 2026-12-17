@@ -2,6 +2,7 @@ import {
   GEMINI_ALL_VOICES,
   GEMINI_CATALOG,
   GEMINI_MAX_CHARS,
+  GEMINI_READING,
   type SpeechRequest,
 } from '../_shared/speech-contract.ts';
 
@@ -21,9 +22,10 @@ export const PAUSE_TAG = { short: '<short pause>', long: '<long pause>' } as con
 
 /** A short style, never a long instruction (the docs: keep it short; it is never read aloud). */
 export function readingStyle(rate: number): string {
-  if (rate <= 85) return 'gentle, warm, speaking slowly';
-  if (rate >= 120) return 'warm, lively';
-  return 'gentle, warm, unhurried';
+  const style = GEMINI_READING.style;
+  if (rate <= 85) return style.slow;
+  if (rate >= 120) return style.fast;
+  return style.normal;
 }
 
 /** "<" and ">" left in a lesson (maths) are said in words, so they can never form a tag. */

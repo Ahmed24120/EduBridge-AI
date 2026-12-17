@@ -244,3 +244,31 @@ Le lecteur regroupe le titre, la durée et les commandes à proximité du texte.
 Le temps vient de l’élément audio. Pause conserve sa position, Resume la retrouve, Restart repart au début. L’encadré de la phrase en cours utilise le fond de lecture, une barre ambre du côté du début de ligne, lang et dir=auto. Sans repère fiable, le texte reste consultable et l’interface précise la limite. Aucun effet de mouvement n’est requis.
 
 La vitesse de lecture et le volume sont directement accessibles. Le volet Voice settings contient le fournisseur, l’état, le choix de langue et de voix, le débit de synthèse, le gain, la hauteur si disponible et le surlignage. Settings propose un aperçu sur une phrase publique et l’effacement du cache. Les commandes réutilisent les boutons, espacements, fonds et anneaux de focus du produit. Le choix en ligne indique la destination du passage. Un changement de fournisseur est annoncé avant lecture.
+
+## Verre réduit (v4 · 17 décembre)
+
+Demande de hadrami après l'audit du 17 décembre (voie « verre réduit », PROJECT.md §8). Ce bloc **remplace** pour ces seuls éléments les règles v2 « plus de verre, plus d'orbes » (§1 principe 4, §3 « Supprimés », §4 « plus de dégradé de fond ») ; tout le reste de ce fichier reste valable. Styles repris de `docs/mockup/code.html` (`.glass-nav`, `.glass-surface`, `.ambient-canvas`, replis), sans Tailwind.
+
+- **Où il y a du verre** : la barre de navigation (haut et onglets du bas), le panneau du héros de Learn et les 3 cartes « How it works ». **Nulle part ailleurs.** Texte de leçon, questions, champs, bulles, cartes de lecture : surfaces opaques comme avant.
+- **Verre** : fond crème `rgb(246 241 228 / 78%)` (dark : `rgb(27 36 32 / 72%)`), `backdrop-filter: blur(20px) saturate(165%)`, bord `1px` blanc à 72 % (dark : crème à 18 %), reflet `inset 0 1px 0` blanc. Ombre de la maquette `0 18px 42px rgb(27 36 32 / 16%)` seulement sur le panneau du héros.
+- **Replis obligatoires** : sans `backdrop-filter` (`@supports not`), avec `prefers-reduced-transparency: reduce`, et en High contrast → fond opaque (`--surface-container`), pas de flou ; High contrast : bord 2 px noir, pas de dégradé, pas de formes.
+- **Fond** : `--surface` + 3 formes floues **fixes** (ambre 30 %, menthe 25 %, corail 20 %, `aria-hidden`, derrière tout, `pointer-events: none`), aucune animation. Dark : dégradé de la maquette `#151D1A → #1B2420 → #232D28`. High contrast : blanc uni.
+- **Héros de Learn** : petite ligne « Learn », `h1` « Every lesson, made readable. » (Playfair, le mot « readable. » souligné d'un trait ambre : forme + texte, jamais du texte ambre sur fond clair), une phrase qui décrit la vraie boucle, et l'illustration du pont (≥ 640 px seulement). **Pas de bouton** dans le héros : le seul bouton principal reste la prochaine action (§5 écran 1).
+- **3 cartes** (remplacent le `<details>` « How it works ») : **01 Paste or import** · **02 Check & re-explain** · **03 Review, even offline**. Numéro, icône dans une pastille de couleur de marque à 25 %, titre `title-lg`, une phrase. Pas « Simplify » ni « Take it offline » (§4).
+- **Mouvement** : aucune nouvelle animation.
+
+## Verre étendu à toutes les pages (v4.1 · 17 décembre)
+
+Demande de hadrami (PROJECT.md §8) ; **accord de la propriétaire nécessaire avant la fusion dans `main`**. Ce bloc complète « Verre réduit (v4) » et remplace, pour ces seuls points, les règles v2 « relief seulement sur le bouton principal » (§1 principe 4, §2 « Ajouts v2 », §3 `button`) et « Mouvement : rien d'autre » (§2). Valeurs reprises de `docs/mockup/code.html`, traduites en variables SCSS (pas de Tailwind, pas de CDN, nos icônes SVG et nos polices `@fontsource`).
+
+- **Où il y a du flou** : la barre de navigation, le haut de page (`page-header`) et la barre du haut de la leçon. **Au plus 3 surfaces floues visibles en même temps** ; jamais sous du texte de leçon ni sur une liste qui défile. Les cartes d'étapes de Learn gardent la teinte du verre **sans flou** (`glass--still`). Sur téléphone, la barre du haut n'a toujours pas de flou (la barre d'onglets fixée en bas en dépend) et l'en-tête de la leçon reste à plat (la bite garde le premier écran, rien ne glisse sous la barre d'action).
+- **Surface de lecture** (texte de leçon, QCM, cartes de révision, champs, bulles du chat, explications) : `rgb(255 252 246 / 96%)`, bord `#CBC6BA`, ombre `0 22px 48px rgb(27 36 32 / 14%)` ; sombre `rgb(35 45 40 / 96%)`, bord `#3F4944`. Toujours ≥ 92 % opaque.
+- **Boutons en relief (3)**, tous avec une icône ou un texte qui porte le sens (jamais la couleur seule) :
+  - **ambre** (principal) : dégradé `#F8C967 → #F2B544 → #E3A22C`, bord bas `0 3px 0 #BD8714`, texte `#1B2420` ;
+  - **menthe** (confirmation : bonne réponse, « Next bite », « Yes, I remember », « Review done ») : `#88DFBE → #6FD3AD → #52BA93`, bord bas `#006C50`, texte `#1B2420` ;
+  - **neutre** (secondaire) : `#FFFCF6 → #EBE6D8`, bord bas `#CBC6BA`, plus un bord fin `--outline` (≥ 3:1) ; sombre `#33403A → #232D28`, bord bas `#151D1A`, texte crème.
+  - Survol : monte de 1 px ; pression : descend de 2 px avec une ombre intérieure (150 ms).
+- **Réglages** : curseurs en molette (piste en creux, pouce rond ambre 28 px, bord `#1B2420`) ; cases à cocher en interrupteur en relief (la case reste une case pour le lecteur d'écran ; l'état se voit à la place du bouton rond, début = non, fin = oui, et au cadre de l'étiquette, pas seulement à la couleur).
+- **Mouvement** (tout coupé par `prefers-reduced-motion`) : pression 150 ms ; reflet de survol 450 ms sur les surfaces en verre ; apparition des mots du titre de Learn 550 ms ; tracé du pont 600 ms ; barres d'onde 520 ms pendant l'écoute, **avec le texte « Playing »** ; 3 formes d'ambiance au plus, en dégradés (pas de `filter: blur`), qui dérivent lentement (22 et 26 s).
+- **High contrast** : aucune transparence, aucun flou, aucun dégradé, aucune ombre, aucun mouvement de fond ; bordures noires de 2 px ; boutons à fond uni.
+- **Arabe** : Cairo, au moins 19 px, interligne au moins 34 px, RTL inchangé.

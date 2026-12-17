@@ -181,14 +181,14 @@
 
   <div class="action-bar">
     @if (answered()) {
-      <button #nextButton type="button" class="btn skeuo-amber" (click)="nextQuestion()">
+      <button #nextButton type="button" class="btn" [class.skeuo-amber]="!lastAnswer()?.correct" [class.btn--confirm]="lastAnswer()?.correct" (click)="nextQuestion()">
         {{ isLastQuizQuestion() ? 'Finish the quiz' : 'Next question' }}
         <app-icon name="arrow-forward" />
       </button>
     } @else if (!passed()) {
       <button type="submit" form="question-form" class="btn skeuo-amber">Submit</button>
     } @else {
-      <button #nextButton type="button" class="btn skeuo-amber" (click)="next()">
+      <button #nextButton type="button" class="btn btn--confirm" (click)="next()">
         {{ isLastSection() ? 'See your barrier map' : 'Next bite' }}
         <app-icon name="arrow-forward" />
       </button>

@@ -12,19 +12,29 @@ const fractions = require('../src/assets/demo/adding-fractions.json');
 const root = process.env.EDUBRIDGE_URL || 'http://localhost:4200';
 const work = mkdtempSync(join(tmpdir(), 'edu-check-'));
 const audio = join(work, 'clock.mp3');
-execFileSync('ffmpeg', [
-  '-loglevel',
-  'error',
-  '-f',
-  'lavfi',
-  '-i',
-  'anullsrc=r=24000:cl=mono',
-  '-t',
-  '45',
-  '-b:a',
-  '48k',
-  audio,
-]);
+try {
+  execFileSync('ffmpeg', [
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'anullsrc=r=24000:cl=mono',
+    '-t',
+    '45',
+    '-b:a',
+    '48k',
+    audio,
+  ]);
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  // No ffmpeg on this machine (Windows): the same 45 s of silence, encoded with the dev dependency lamejs.
+  const encode = `import { Mp3Encoder } from '@breezystack/lamejs'; import { writeFileSync } from 'node:fs';
+    const e = new Mp3Encoder(1, 24000, 48); const pcm = new Int16Array(24000 * 45); const parts = [];
+    for (let i = 0; i < pcm.length; i += 1152) parts.push(e.encodeBuffer(pcm.subarray(i, i + 1152)));
+    parts.push(e.flush()); writeFileSync(process.argv[1], Buffer.concat(parts.map((p) => Buffer.from(p))));`;
+  execFileSync(process.execPath, ['--input-type=module', '-e', encode, audio], { cwd: join(__dirname, '..') });
+}
 // Gemini (the default voice) answers with WAV: 45 s of 24 kHz mono 16-bit silence.
 const wave = join(work, 'clock.wav');
 {

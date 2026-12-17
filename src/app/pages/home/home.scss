@@ -38,28 +38,6 @@
   overflow-wrap: anywhere;
 }
 
-.learn__start {
-  display: grid;
-  gap: var(--space-4);
-
-  @media (min-width: 768px) {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-}
-
-.learn__art {
-  width: 100%;
-  max-height: 220px;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-container);
-
-  @media (min-width: 768px) {
-    order: 2;
-  }
-}
-
 .learn__start-text {
   display: flex;
   flex-direction: column;
@@ -105,20 +83,75 @@
   gap: var(--space-1);
 }
 
-.how {
-  summary {
-    min-height: var(--touch-min);
-    display: flex;
-    align-items: center;
-    cursor: pointer;
+// v4 (DESIGN.md « Verre réduit »): hero and the 3 loop cards on glass.
+.learn__hero {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 20px;
+  box-shadow: var(--glass-highlight), var(--glass-lift);
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    padding: var(--space-5);
   }
 }
 
-.how__list {
+.learn__hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.learn__eyebrow {
+  color: var(--on-surface-muted);
+}
+
+.learn__title {
+  text-wrap: balance;
+}
+
+// Amber is never text on a light surface: "readable." gets an amber underline (a shape) instead.
+.learn__mark {
+  text-decoration: underline 0.12em var(--amber);
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: none;
+}
+
+.learn__art {
+  display: none;
+  width: 100%;
+  max-height: 240px;
+
+  @media (min-width: 640px) {
+    display: block;
+  }
+}
+
+.learn__how {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.learn__steps {
   display: grid;
   gap: var(--space-3);
-  margin: var(--space-3) 0 0;
-  padding-inline-start: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.learn__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 20px;
 
   h3,
   p {
@@ -126,8 +159,39 @@
   }
 }
 
-// v3 (DESIGN.md « Shell adaptatif »): from 1024px, two columns. Start: bring your own lesson and
-// how it works. End: continue, review, demo lessons. Phones keep the DOM order (next action first).
+.learn__step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.learn__step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(242 181 68 / 25%);
+
+  &[data-tone='mint'] {
+    background: rgb(111 211 173 / 25%);
+  }
+
+  &[data-tone='coral'] {
+    background: rgb(232 115 90 / 25%);
+  }
+}
+
+:host-context([data-theme='high-contrast']) .learn__step-icon {
+  background: transparent;
+  border: 2px solid #000000;
+}
+
+// Page order (phones, screen readers): hero, next action, how it works, demos: the primary button comes
+// right after the hero. From 1024px the grid puts the 3 cards back under the hero (they hold no control,
+// so the keyboard order does not change). Start: bring your own lesson.
+// End: continue, review, demo lessons. Phones keep the DOM order.
 @media (min-width: 1024px) {
   .learn {
     display: grid;
@@ -138,7 +202,13 @@
     row-gap: var(--space-4);
     max-width: 1200px;
 
-    > .page-header {
+    > .learn__hero {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+
+    > .learn__how {
+      grid-row: 2;
       grid-column: 1 / -1;
     }
   }
@@ -148,13 +218,13 @@
     grid-row: span 3;
   }
 
-  .how {
-    grid-column: 1;
-  }
-
   .learn__resume,
   .learn__review,
   .learn__demos {
     grid-column: 2;
   }
+}
+
+:host-context([data-theme='high-contrast']) .learn__mark {
+  text-decoration-color: #000000;
 }

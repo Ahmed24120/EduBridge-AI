@@ -7,6 +7,7 @@ import { detectLanguage } from '../shared/language';
 import {
   Catalog,
   GEMINI_CATALOG,
+  GEMINI_READING,
   ProviderId,
   SpeechRequest,
   catalogSchema,
@@ -54,6 +55,11 @@ export const DEFAULTS: VoiceSettings = {
   highlight: true,
   expressive: true,
 };
+/** True when a prepared demo recording exists for this id (lesson-section-language). */
+export function hasDemoRecording(id: string): boolean {
+  return Object.hasOwn(demos, id);
+}
+
 export const SAMPLE = {
   ar: 'تساعدنا الشبكات الحاسوبية على تبادل المعلومات والموارد بين الأجهزة بطريقة منظمة وآمنة.',
   fr: 'Un réseau informatique permet aux appareils de communiquer et de partager des ressources.',
@@ -121,7 +127,7 @@ function sentenceList(track: Track, override: AudioLanguage) {
 }
 
 const preferred: Record<ProviderId, Record<LessonLanguage, string>> = {
-  gemini: { en: 'Achernar', fr: 'Achernar', ar: 'Achernar' },
+  gemini: GEMINI_READING.voice,
   edge: { en: 'en-US-JennyNeural', fr: 'fr-FR-YvetteNeural', ar: 'ar-SA-HamedNeural' },
   piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-medium', ar: 'ar_JO-clartts-medium' },
 };
