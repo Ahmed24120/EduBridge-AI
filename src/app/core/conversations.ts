@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import * as z from 'zod';
 import { lessonLanguageSchema, tutorResponseSchema } from '../shared/models';
 import type { TutorFocus } from './context-builder.service';
@@ -82,7 +82,14 @@ export class Conversations {
 
   constructor() {
     // Leaving the page writes at once what is waiting.
-    globalThis.addEventListener?.('pagehide', () => this.flush());
+    const onPageHide = () => this.flush();
+    globalThis.addEventListener?.('pagehide', onPageHide);
+    // When the service ends (the app, or a test), write what is waiting now and leave no timer
+    // or listener behind: a late write must never bring a key back after it was removed.
+    inject(DestroyRef).onDestroy(() => {
+      this.flush();
+      globalThis.removeEventListener?.('pagehide', onPageHide);
+    });
   }
 
   /** Writes now what is waiting (also used by tests). */
