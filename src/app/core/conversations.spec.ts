@@ -42,4 +42,36 @@ describe('Conversations (v3: bounded history, delayed writes)', () => {
     vi.advanceTimersByTime(1000);
     expect(localStorage.getItem('edubridge.conversations')).toBeNull();
   });
+
+  it('when the service is destroyed, what is waiting is written at once', () => {
+    const store = TestBed.inject(Conversations);
+    store.append(store.start({ lesson, sectionId: lesson.sections[0].id }), turn(1));
+    expect(localStorage.getItem('edubridge.conversations')).toBeNull(); // still waiting
+    TestBed.resetTestingModule(); // destroys the root injector, like the end of a test
+    const saved = JSON.parse(localStorage.getItem('edubridge.conversations')!);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].turns[0].at).toBe(1);
+  });
+
+  it('after destruction, no late write brings the key back once storage is cleared', () => {
+    const store = TestBed.inject(Conversations);
+    store.append(store.start({ lesson, sectionId: lesson.sections[0].id }), turn(1));
+    TestBed.resetTestingModule();
+    localStorage.clear(); // e.g. the next test, or « Delete my data »
+    vi.advanceTimersByTime(1000);
+    globalThis.dispatchEvent(new Event('pagehide'));
+    expect(localStorage.getItem('edubridge.conversations')).toBeNull();
+  });
+
+  it('removes exactly the pagehide listener it added', () => {
+    const add = vi.spyOn(globalThis, 'addEventListener');
+    const remove = vi.spyOn(globalThis, 'removeEventListener');
+    TestBed.inject(Conversations);
+    const added = add.mock.calls.find(([type]) => type === 'pagehide')?.[1];
+    expect(added).toBeTypeOf('function');
+    TestBed.resetTestingModule();
+    expect(remove).toHaveBeenCalledWith('pagehide', added);
+    add.mockRestore();
+    remove.mockRestore();
+  });
 });
