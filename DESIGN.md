@@ -244,3 +244,15 @@ Le lecteur regroupe le titre, la durée et les commandes à proximité du texte.
 Le temps vient de l’élément audio. Pause conserve sa position, Resume la retrouve, Restart repart au début. L’encadré de la phrase en cours utilise le fond de lecture, une barre ambre du côté du début de ligne, lang et dir=auto. Sans repère fiable, le texte reste consultable et l’interface précise la limite. Aucun effet de mouvement n’est requis.
 
 La vitesse de lecture et le volume sont directement accessibles. Le volet Voice settings contient le fournisseur, l’état, le choix de langue et de voix, le débit de synthèse, le gain, la hauteur si disponible et le surlignage. Settings propose un aperçu sur une phrase publique et l’effacement du cache. Les commandes réutilisent les boutons, espacements, fonds et anneaux de focus du produit. Le choix en ligne indique la destination du passage. Un changement de fournisseur est annoncé avant lecture.
+
+## Verre réduit (v4 · 17 décembre)
+
+Demande de hadrami après l'audit du 17 décembre (voie « verre réduit », PROJECT.md §8). Ce bloc **remplace** pour ces seuls éléments les règles v2 « plus de verre, plus d'orbes » (§1 principe 4, §3 « Supprimés », §4 « plus de dégradé de fond ») ; tout le reste de ce fichier reste valable. Styles repris de `docs/mockup/code.html` (`.glass-nav`, `.glass-surface`, `.ambient-canvas`, replis), sans Tailwind.
+
+- **Où il y a du verre** : la barre de navigation (haut et onglets du bas), le panneau du héros de Learn et les 3 cartes « How it works ». **Nulle part ailleurs.** Texte de leçon, questions, champs, bulles, cartes de lecture : surfaces opaques comme avant.
+- **Verre** : fond crème `rgb(246 241 228 / 78%)` (dark : `rgb(27 36 32 / 72%)`), `backdrop-filter: blur(20px) saturate(165%)`, bord `1px` blanc à 72 % (dark : crème à 18 %), reflet `inset 0 1px 0` blanc. Ombre de la maquette `0 18px 42px rgb(27 36 32 / 16%)` seulement sur le panneau du héros.
+- **Replis obligatoires** : sans `backdrop-filter` (`@supports not`), avec `prefers-reduced-transparency: reduce`, et en High contrast → fond opaque (`--surface-container`), pas de flou ; High contrast : bord 2 px noir, pas de dégradé, pas de formes.
+- **Fond** : `--surface` + 3 formes floues **fixes** (ambre 30 %, menthe 25 %, corail 20 %, `aria-hidden`, derrière tout, `pointer-events: none`), aucune animation. Dark : dégradé de la maquette `#151D1A → #1B2420 → #232D28`. High contrast : blanc uni.
+- **Héros de Learn** : petite ligne « Learn », `h1` « Every lesson, made readable. » (Playfair, le mot « readable. » souligné d'un trait ambre : forme + texte, jamais du texte ambre sur fond clair), une phrase qui décrit la vraie boucle, et l'illustration du pont (≥ 640 px seulement). **Pas de bouton** dans le héros : le seul bouton principal reste la prochaine action (§5 écran 1).
+- **3 cartes** (remplacent le `<details>` « How it works ») : **01 Paste or import** · **02 Check & re-explain** · **03 Review, even offline**. Numéro, icône dans une pastille de couleur de marque à 25 %, titre `title-lg`, une phrase. Pas « Simplify » ni « Take it offline » (§4).
+- **Mouvement** : aucune nouvelle animation.
