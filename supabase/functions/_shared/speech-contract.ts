@@ -102,3 +102,17 @@ export const GEMINI_CATALOG: Catalog = {
     GEMINI_VOICES.map((v) => ({ id: v.id, language, version: GEMINI_TTS_VERSION, style: v.style })),
   ),
 };
+
+/**
+ * THE place to change how Gemini reads (app and `narrate` share this file: run `npm run functions:sync`
+ * after a change, then deploy `narrate`). Voice per language: a name from GEMINI_VOICES. Style: a few words,
+ * never read aloud (Google's docs advise short styles). "slow" is used at the Slower speed, "fast" at Faster.
+ */
+export const GEMINI_READING = {
+  voice: { en: 'Achernar', fr: 'Achernar', ar: 'Achernar' },
+  style: {
+    slow: 'calm, clear, speaking slowly',
+    normal: 'calm, clear, unhurried',
+    fast: 'calm, clear, a bit faster',
+  },
+} as const;

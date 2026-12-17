@@ -7,6 +7,7 @@ import { detectLanguage } from '../shared/language';
 import {
   Catalog,
   GEMINI_CATALOG,
+  GEMINI_READING,
   ProviderId,
   SpeechRequest,
   catalogSchema,
@@ -121,7 +122,7 @@ function sentenceList(track: Track, override: AudioLanguage) {
 }
 
 const preferred: Record<ProviderId, Record<LessonLanguage, string>> = {
-  gemini: { en: 'Achernar', fr: 'Achernar', ar: 'Achernar' },
+  gemini: GEMINI_READING.voice,
   edge: { en: 'en-US-JennyNeural', fr: 'fr-FR-YvetteNeural', ar: 'ar-SA-HamedNeural' },
   piper: { en: 'en_US-ljspeech-medium', fr: 'fr_FR-siwis-medium', ar: 'ar_JO-clartts-medium' },
 };

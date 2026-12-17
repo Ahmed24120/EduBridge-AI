@@ -12,6 +12,42 @@ export const SPEECH_RATES = [
 ] as const;
 const DEFAULT_RATE = 0.95;
 
+/** macOS joke voices: they speak the language but are not meant for reading a lesson. */
+const NOVELTY_VOICES =
+  /\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+
+/** Score of a voice: neural and online voices are much clearer than the old local ones. */
+function voiceScore(voice: SpeechSynthesisVoice): number {
+  const name = voice.name;
+  if (NOVELTY_VOICES.test(name)) return -10;
+  let score = 0;
+  if (/natural|neural/i.test(name)) score += 8; // Edge, Windows 11 "Natural" voices
+  if (/online/i.test(name)) score += 6; // Edge "Microsoft … Online (Natural)"
+  if (/premium|enhanced/i.test(name)) score += 5; // Apple downloaded voices
+  if (/google/i.test(name)) score += 4; // Chrome's Google voices
+  if (!voice.localService) score += 2;
+  if (voice.default) score += 1;
+  return score;
+}
+
+/**
+ * The clearest voice for a language: only voices of that language, best score first; on a tie the
+ * device's own order wins (it usually lists its preferred voice first). Null when there is none.
+ */
+export function pickVoice(voices: readonly SpeechSynthesisVoice[], lang: LessonLanguage): SpeechSynthesisVoice | null {
+  let best: SpeechSynthesisVoice | null = null;
+  let bestScore = -Infinity;
+  for (const voice of voices) {
+    if (!voice.lang.toLowerCase().replace('_', '-').startsWith(lang)) continue;
+    const score = voiceScore(voice);
+    if (score > bestScore) {
+      best = voice;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
 /** What is being read right now: which block (key) and which paragraph/step in it. */
 export interface SpeechPosition {
   key: string;
@@ -53,9 +89,9 @@ export class SpeechService {
     }
   }
 
-  /** A voice for this language, if the device has one. */
+  /** The clearest voice for this language on this device, if it has one (see `pickVoice`). */
   voiceFor(lang: LessonLanguage): SpeechSynthesisVoice | null {
-    return this.voices().find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null;
+    return pickVoice(this.voices(), lang);
   }
 
   /** Null when audio works for this language, else a short message for the student. */
