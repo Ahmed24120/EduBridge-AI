@@ -113,6 +113,7 @@ Ordre décidé le 2026-12-15 : 17 (règles) → 18 (bugs de langue) → 19-20 (m
 | 59 | OFF-3 · Service Worker + manifeste + CSP + mises à jour + sortie de secours `/?reset-offline=1` (règle de repli : pas dans `main` si non prouvé stable jeudi 09:00) | test hors ligne sur build de production | | ✅ 02831d1 (+ 42c09bd) |
 | 60 | OFF-4 · Stockage sûr (`storage.persist`, estimation, note Safari) | tests | | ✅ f1e8e5c |
 | 61 | OFF-5 · Tests hors ligne Chromium + WebKit, test de fumée étendu, README, captures | `npm run test:offline` | Safari iPhone en mode avion, VoiceOver | ✅ f1e8e5c · 👤 Safari sur iPhone, VoiceOver |
+| 62 | V4 · Verre réduit (demande de hadrami, voie choisie après l'audit) : barre de navigation en verre avec replis (pas de flou, transparence réduite, contraste élevé), fond doux avec 3 formes floues fixes, héros « Every lesson, made readable. » + 3 cartes de la boucle sur Learn ; surfaces de lecture opaques ; DESIGN.md mis à jour avant le code | build + tests + axe 3 thèmes × 390/1440 | Accord de la propriétaire sur le retour du verre | 🔄 hadrami · 2026-12-17 00:20 |
 
 Ajout du 2026-12-15 (demande de la propriétaire, Vatimetou) : refonte « plus organisée, plus jolie, moins ennuyeuse » = étapes 25 à 30, **à l'intérieur de la boucle** (PROJECT.md §3). Les étapes 1 à 24 sont finies : la refonte n'entre en conflit avec aucune. Ordre de coupe si le temps manque : série douce, audio partout, résumé de fin, répétition espacée ; jamais la boucle, ni le Demo mode, ni l'accessibilité. Gel : jeudi 17 décembre à midi.
 
