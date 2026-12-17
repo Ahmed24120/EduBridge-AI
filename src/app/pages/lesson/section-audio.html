@@ -83,7 +83,7 @@
           {{ player.blocked() ? 'Ready · press Play' : 'Ready' }}
         }
         @case ('playing') {
-          Playing
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Playing
         }
         @case ('paused') {
           Paused

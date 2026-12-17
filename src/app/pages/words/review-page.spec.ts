@@ -78,7 +78,10 @@ describe('Word review', () => {
       'Not yet',
       'Yes, I remember',
     ]);
-    expect(el.querySelectorAll('.skeuo-amber')).toHaveLength(1);
+    // One primary action: « Yes, I remember » is a confirmation (mint), never a second amber button.
+    expect(el.querySelectorAll('.skeuo-amber')).toHaveLength(0);
+    const confirm = el.querySelectorAll('.btn--confirm');
+    expect(Array.from(confirm).map((b) => b.textContent?.trim())).toEqual(['Yes, I remember']);
   });
 
   it('"Yes" goes to the next card and schedules the word 1 day later', async () => {
