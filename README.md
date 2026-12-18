@@ -81,9 +81,9 @@ EduBridge keeps working without a connection for **review**: once the site has b
 - Three themes (light, dark, high contrast), text size and line spacing settings, `prefers-reduced-motion` respected (the "barrier cleared" arch is simply drawn, nothing moves), 44 px touch targets, one primary button per screen kept within thumb reach, self-hosted fonts (Atkinson Hyperlegible, Cairo, Playfair Display).
 - Every state (barrier, success, error, current page) uses an icon, a shape or text, never colour alone.
 
-**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (start, continue, review), new lesson, a bite, word bubble, reasons, the four adaptations, question with hints, "Why not this answer", re-check, barrier cleared, end summary, Words (empty and full), word review, Insights (empty and full), Settings. Each run reads the theme and the width **inside the page**, and we ran light, dark and high contrast at 360 px and 1280 px: no violations (log in `docs/design-review/axe-audit-v2.1.txt`). An earlier version of our audit script passed the theme wrongly and only tested the light theme on desktop; that is fixed and written down in PROGRESS.md. We also walked through Learn, a bite and a question with the keyboard only (visible focus everywhere, no trap), checked that nothing moves when reduced motion is requested, and ran real lessons in Arabic (right to left) and French (left to right) with the AI. Before and after screenshots are in `docs/design-review/`.
+**What we checked:** an automated audit with axe-core 4.14 (WCAG 2.0, 2.1 and 2.2, levels A and AA) on every screen: Learn (start, continue, review), new lesson, a bite, word bubble, reasons, the four adaptations, question with hints, "Why not this answer", re-check, barrier cleared, end summary, Words (empty and full), word review, Insights (empty and full), Settings. Each run reads the theme and the width **inside the page**, and we ran light, dark and high contrast at 360 px and 1280 px: no violations. An earlier version of our audit script passed the theme wrongly and only tested the light theme on desktop; that is fixed. We also walked through Learn, a bite and a question with the keyboard only (visible focus everywhere, no trap), checked that nothing moves when reduced motion is requested, and ran real lessons in Arabic (right to left) and French (left to right) with the AI.
 
-**v3 checks (16 December).** A grid of 144 automated runs: Chrome and WebKit (Safari's engine), 360, 768, 1280 and 1920 px, light, dark and high contrast, reduced motion, on Learn, New lesson (with a file list and Arabic text), a lesson, Review, Insights and Settings: no horizontal overflow, and axe found nothing except a button partly under the sticky action bar at one scroll position (it passes once scrolled). On the public site we replayed: paste a text, send 3 files (PDF, PDF, photo), listen with Pause, Resume and Start over, answer wrong and read the explanation, ask in the right panel of Review, change the reply language, reload and find the lesson, the course and the chats, and delete the data. Screenshots: `docs/design-review/v3-qa/`.
+**v3 checks (16 December).** A grid of 144 automated runs: Chrome and WebKit (Safari's engine), 360, 768, 1280 and 1920 px, light, dark and high contrast, reduced motion, on Learn, New lesson (with a file list and Arabic text), a lesson, Review, Insights and Settings: no horizontal overflow, and axe found nothing except a button partly under the sticky action bar at one scroll position (it passes once scrolled). On the public site we replayed: paste a text, send 3 files (PDF, PDF, photo), listen with Pause, Resume and Start over, answer wrong and read the explanation, ask in the right panel of Review, change the reply language, reload and find the lesson, the course and the chats, and delete the data.
 
 **What we did not check:** an automated tool cannot find every problem. A test with a real screen reader (VoiceOver), Safari on a real iPhone, and a human listen to the voices are still on our list. In WebKit, links are skipped by Tab unless the Safari setting is on, so the "Skip to content" link is reached with Option+Tab.
 
@@ -117,7 +117,7 @@ We prefer to say what does not work well yet:
 - With the free tier, Google may read what is sent. The app says this under the text box and asks students not to send faces, names or personal information.
 - AI output can be wrong. Explanations and adaptations are help, not truth, and the student can always check the original text.
 
-**In development.** We used AI coding assistants (Claude Code and Codex) to write and review a large part of the code and of the demo content, with rules written by the team (`AGENTS.md`, `PROJECT.md`, `DESIGN.md`). The demo glossary and the French and Arabic translations of the demo lessons were drafted with AI and are reviewed by team members. Each team member can explain each part of the code.
+**In development.** We used AI coding assistants (Claude Code and Codex) to write and review a large part of the code and of the demo content, with working rules written by the team. The demo glossary and the French and Arabic translations of the demo lessons were drafted with AI and are reviewed by team members. Each team member can explain each part of the code.
 
 ## Tools
 
@@ -143,12 +143,3 @@ npm run test:functions   # Edge Function tests with a fake model (no key, no Den
 ```
 
 Pasted and imported lessons call the Edge Functions of our Supabase project. To run your own backend, see [supabase/README.md](supabase/README.md) for the tables, the secrets and the deploy command.
-
-See [Learning engine deployment and regression checks](docs/CONTEXTUAL-AI-ARCHITECTURE.md) for Edge Functions and browser scenarios. The [speech setup](docs/TTS-DEPLOYMENT.md) includes local Ubuntu commands, model installation and secure hosting. No paid speech API key is required. See [measured samples and limitations](docs/VOICE-QUALITY-REPORT.md).
-
-## Project files
-
-- [PROJECT.md](PROJECT.md): what we build and what we do not build.
-- [DESIGN.md](DESIGN.md): the visual system and accessibility rules.
-- [docs/research-ux.md](docs/research-ux.md): the UX research behind the redesign (sources, and what we could not read).
-- [PROGRESS.md](PROGRESS.md): steps, decisions and known problems.
