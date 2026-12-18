@@ -151,5 +151,4 @@ See [Learning engine deployment and regression checks](docs/CONTEXTUAL-AI-ARCHIT
 - [PROJECT.md](PROJECT.md): what we build and what we do not build.
 - [DESIGN.md](DESIGN.md): the visual system and accessibility rules.
 - [docs/research-ux.md](docs/research-ux.md): the UX research behind the redesign (sources, and what we could not read).
-- [docs/design-review/](docs/design-review/): before and after screenshots.
 - [PROGRESS.md](PROGRESS.md): steps, decisions and known problems.
